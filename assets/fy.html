@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' ferburgen auto races';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' nije oerwinningen. '+(mode===0?'Dit foltôget ek DVD-shoots yn ’e selekteare stadia. Ferburgen autoraces bliuwe net feroare.':'Selekteare autoraces sille wurde markearre as ûntdutsen.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Karriêre modus':pf?'Profile':'Myn auto’s';
 html+='<section class="hero"><small>'+(demo?'SAMPLE · Saving útskeakele':kind+(v?' · v'+v:'')+' · '+b.length+' bytes')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('fy')+' · '+get(b,16,4).toLocaleString('fy')+' REP':pf?esc(str(b,4,15)):n+' auto’s')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · Fersifere opslaan':'PPSSPP · Net fersifere opslaan',(secure?'<p>Mode 1 ferifiearre. Op ’e nij fersifere by opslaan.</p>':'')+'<p>Bewarje fernijt de bestannen direkt. Weromsette de lêste reservekopy ûnder Triem.</p>');
+if(paired)html+=section(secure?'PPSSPP · Fersifere opslaan':'PPSSPP · Net fersifere opslaan',(secure?'<p>Mode 1 ferifiearre. Op ’e nij fersifere by opslaan.</p>':'')+'<p>Bewarje fernijt de bestannen direkt. Weromsette de lêste reservekopy ûnder Triem.</p>');
 html+='<nav>'+['Algemien','Garage','Auto races','Triem'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('Driver namme','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>Oant 15 tekens. Brûk A-Z en sifers. PSP menu details bliuwe net feroare.</p>')):tab===1?garage():tab===2?mapPage():section('Triem details','<p>'+kind+' · '+b.length+' bytes · '+(pf?'Profyl ferifiearre':'FNV-1a ferifiearre')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' bytes feroare. '+(pf?'':'Checksum updates by bewarjen.')+'</p>'+(demo?'':btn('Weromsette lêste reservekopy','save(true)','wide'))+btn('Ferwiderje alle bewurkings',"edit('Reset feroarings',()=>b=orig.slice())",'wide'))+section('Resinte bewurkings',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'Noch gjin bewurkings.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>Ungedien meitsje</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>Opnij</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Sample':'Bewarje feroarings')+'</button></footer>'}

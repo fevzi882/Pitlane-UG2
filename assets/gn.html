@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' umi carrera de automóviles kañymby';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' ogana pyahu. '+(mode===0?'Péicha avei omohu’ã DVD sesión umi etapa ojeporavóvape. Umi carrera de automóviles kañymby opyta iñambue’ỹre.':'Umi carrera de automóviles ojeporavóva oñemarkáta ojejuhúvo.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Modo carrera rehegua':pf?'Perfil rehegua':'Che mba’yrumýi';
 html+='<section class="hero"><small>'+(demo?'MUESTRA · Ñeñongatu oñemboykéva':kind+(v?' · v'+v:'')+' · '+b.length+' byte rehegua')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('gn')+' · '+get(b,16,4).toLocaleString('gn')+' REP':pf?esc(str(b,4,15)):n+' mba’yrumýi rehegua')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · Ñeñongatu cifrado':'PPSSPP · Ñeñongatu ndojejapóiva cifrado',(secure?'<p>Modo 1 ojehechauka. Ojecifra jey save-pe.</p>':'')+'<p>Oñongatu ombopyahu umi vore directamente. Emoĩjey pe jekopytyjoja paha Archivo guýpe.</p>');
+if(paired)html+=section(secure?'PPSSPP · Ñeñongatu cifrado':'PPSSPP · Ñeñongatu ndojejapóiva cifrado',(secure?'<p>Modo 1 ojehechauka. Ojecifra jey save-pe.</p>':'')+'<p>Oñongatu ombopyahu umi vore directamente. Emoĩjey pe jekopytyjoja paha Archivo guýpe.</p>');
 html+='<nav>'+['General','Garaje rehegua','Mba’yrumýi carrera rehegua','Archivo rehegua'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('Chofer réra','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>15 tai peve. Eipuru A–Z ha dígito. Umi detalle menú PSP rehegua opyta iñambue’ỹre.</p>')):tab===1?garage():tab===2?mapPage():section('Archivo detalle rehegua','<p>'+kind+' · '+b.length+' byte rehegua · '+(pf?'Perfil verificado':'FNV-1a ojehechauka')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' byte oñemoambue. '+(pf?'':'Checksum ñembopyahu save-pe.')+'</p>'+(demo?'':btn('Emoĩjey peteĩ jekopytyjoja paha','save(true)','wide'))+btn('Emboyke opaite ñemboheko',"edit('Emohenda jey umi ñemoambue',()=>b=orig.slice())",'wide'))+section('Umi edición nda’aréi ojejapóva',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'Ndaipóri gueteri edición.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>Deshacer</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>Redo jey</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Muestra rehegua':'Eñongatu umi ñemoambue')+'</button></footer>'}

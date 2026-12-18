@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["تصفير الانتصارات", "استعادة من النسخة", "استعد النتائج المختلفة أو امسح الانتصارات المحددة.", "لا توجد نسخة مطابقة. مسح الفوز لا يستعيد الترتيب السابق.", "سباقات مخفية", "نتائج ستتغير", "عدد السباقات", "لن تتغير المرحلة أو الاكتشاف أو DVD أو المال أو السمعة. اضغط حفظ."];
+const undoText=["تصفير الانتصارات", "استعادة من النسخة", "استعد النتائج المختلفة أو امسح الانتصارات المحددة.", "لا توجد نسخة مطابقة. مسح الفوز لا يستعيد الترتيب السابق.", "سباقات مخفية", "نتائج ستتغير", "عدد السباقات", "اضغط حفظ."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' سباقات مخفية';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' انتصارات جديدة. '+(mode===0?'يؤدي هذا أيضًا إلى إكمال عمليات تصوير أقراص DVD في المراحل المحددة. سباقات السيارات المخفية تبقى دون تغيير.':'سيتم وضع علامة على سباقات السيارات المحددة على أنها مكتشفة.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'الوضع الوظيفي':pf?'الملف الشخصي':'سياراتي';
 html+='<section class="hero"><small>'+(demo?'عينة · تم تعطيل الحفظ':kind+(v?' · v'+v:'')+' · '+b.length+' بايت')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('ar')+' · '+get(b,16,4).toLocaleString('ar')+' REP':pf?esc(str(b,4,15)):n+' سيارات')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · حفظ مشفر':'PPSSPP · حفظ غير مشفر',(secure?'<p>تم التحقق من الوضع 1. إعادة تشفيرها عند الحفظ.</p>':'')+'<p>حفظ تحديث الملفات مباشرة. قم باستعادة النسخة الاحتياطية الأخيرة ضمن File.</p>');
+if(paired)html+=section(secure?'PPSSPP · حفظ مشفر':'PPSSPP · حفظ غير مشفر',(secure?'<p>تم التحقق من الوضع 1. إعادة تشفيرها عند الحفظ.</p>':'')+'<p>حفظ تحديث الملفات مباشرة. قم باستعادة النسخة الاحتياطية الأخيرة ضمن File.</p>');
 html+='<nav>'+['عام','المرآب','السباقات','ملف'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('اسم السائق','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>ما يصل إلى 15 حرفا. استخدم A–Z والأرقام. تظل تفاصيل قائمة PSP دون تغيير.</p>')):tab===1?garage():tab===2?mapPage():section('تفاصيل الملف','<p>'+kind+' · '+b.length+' بايت · '+(pf?'تم التحقق من الملف الشخصي':'تم التحقق من FNV-1a')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' تغيرت بايت. '+(pf?'':'تحديثات المجموع الاختباري عند الحفظ.')+'</p>'+(demo?'':btn('استعادة النسخة الاحتياطية الأخيرة','save(true)','wide'))+btn('تجاهل كافة التعديلات',"edit('إعادة ضبط التغييرات',()=>b=orig.slice())",'wide'))+section('التعديلات الأخيرة',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'لا توجد تعديلات حتى الآن.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>تراجع</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>إعادة</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'عينة':'حفظ')+'</button></footer>'}

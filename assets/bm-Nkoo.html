@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' ߞߐ߲߬ߛߏ߬ ߜߏ߲ߘߏߣߍ߲ ߠߎ߬';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' ߛߋߞߏ ߞߎߙߊߥߵ. '+(mode===0?'ߏ߬ ߝߣߊ߫ ߓߋ߫ DVD ߖߊߓߐߟߌ ߟߊߓߊ߲ ߦߙߐ ߛߎߜ߭ߊ߲ߘߌߟߋ߲ߥߵ ߟߊ߫. ߞߐ߲߬ߛߏ߬ ߓߏ߬ߟߏ߲߬ߘߊ߬ ߘߏ߲߰ߣߍ߲ ߠߎ߬ ߕߍ߫ ߦߟߍ߬ߡߊ߲߬ ߠߊ߫.':'ߞߐ߲߬ߛߏ߬ ߛߎߥߊ߲ߘߌߣߍ߲ ߠߎ߬ ߓߍߣߊ߬ ߕߐ߰ߡߊ߬ߛߙߋ߬ߦߊ߫ ߦߏ߫ ߞߎ߲߬ߠߊߞߊ߬ߣߍ߲߫ ߠߋ߬.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'ߓߊ߯ߙߊ ߗߜ߭ߏ':pf?'ߞߐߕߐ߯ߘߐߛߙߋ':'ߒߞߊ߫ ߡߏߓߟߌ';
 html+='<section class="hero"><small>'+(demo?'ߡߌ߬ߛߊ߰ߟߌ · ߡߌ߬ߣߍ߬ߟߌ ߓߐߙߊ߫':kind+(v?' · v'+v:'')+' · '+b.length+' ߓߌߕߋ߲')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('bm-Nkoo')+' · '+get(b,16,4).toLocaleString('bm-Nkoo')+' REP':pf?esc(str(b,4,15)):n+' ߡߏߓߟߌ')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · ߡߌ߬ߣߍ߬ߟߌ ߜ߭ߎߟߏ߲ߠߋ':'PPSSPP · ߡߌ߬ߣߍ߬ߟߌ ߡߌ߲ ߡߊ߫ ߘߏߝߙߍ߫',(secure?'<p>ߗߏ߯ߦߊ ߁ ߓߘߊ߫ ߘߐߛߏ߯ߙߋ߫. ߘߏߝߙߍߕߍߦߊߣߍ߲ ߞߎߘߊߞߍ߫ ߞߎ߲߬ߘߎ߬ߟߌ ߞߊ߲߬.</p>':'')+'<p>ߞߐߕߐ߮ ߟߎ߬ ߟߊߞߎߘߦߊ ߞߎ߲߬ߘߎ߬ߟߌ ߌߞߘߐ߫. ߓߟߏߡߊߛߌ߯-ߓߊ ߟߊߛߊ߬ߦߌ߬ߟߌ ߞߐߕߐ߮ ߞߘߐ߫.</p>');
+if(paired)html+=section(secure?'PPSSPP · ߡߌ߬ߣߍ߬ߟߌ ߜ߭ߎߟߏ߲ߠߋ':'PPSSPP · ߡߌ߬ߣߍ߬ߟߌ ߡߌ߲ ߡߊ߫ ߘߏߝߙߍ߫',(secure?'<p>ߗߏ߯ߦߊ ߁ ߓߘߊ߫ ߘߐߛߏ߯ߙߋ߫. ߘߏߝߙߍߕߍߦߊߣߍ߲ ߞߎߘߊߞߍ߫ ߞߎ߲߬ߘߎ߬ߟߌ ߞߊ߲߬.</p>':'')+'<p>ߞߐߕߐ߮ ߟߎ߬ ߟߊߞߎߘߦߊ ߞߎ߲߬ߘߎ߬ߟߌ ߌߞߘߐ߫. ߓߟߏߡߊߛߌ߯-ߓߊ ߟߊߛߊ߬ߦߌ߬ߟߌ ߞߐߕߐ߮ ߞߘߐ߫.</p>');
 html+='<nav>'+['ߝߘߏ߬ߓߊ߬','ߜ߭ߊߙߛߌߞߍ','ߞߐ߲߬ߛߏ߬ ߓߏ߬ߙߌ߬','ߞߐߕߐ߮'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('ߟߊ߬ߓߏ߬ߙߟߌ߬ߟߊ ߕߐ߮','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>ߝߏ߫ ߞߊ߬ ߛߋ߫ ߛߓߍߘߋ߲߫ ߁߅ ߡߊ߬. ߊߥߵ ߦߋ߫ A–Z ߣߌ߲ ߖߊߕߋߓߐߟߊߥߵ ߟߊߓߊ߯ߙߊ߫. PSP ߟߐ߬ߥߟߊ ߕߐ߬ߝߍ߬ߦߊ߬ߟߌ ߕߍ߫ ߦߟߍ߬ߡߊ߲߬ ߠߊ߫.</p>')):tab===1?garage():tab===2?mapPage():section('ߞߐߕߐ߮ ߕߐ߬ߝߍ߬ߦߊ','<p>'+kind+' · '+b.length+' ߓߌߕߋ߲ · '+(pf?'ߞߐߕߐ߯ߘߐߛߙߋ ߓߘߊ߫ ߘߐߛߏ߯ߙߋ߫':'FNV-1a ߛߜ߭ߍߛߜ߭ߍߟߋ߲ ߘߏ߬')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' ߓߌߕߋ߲ ߝߊߟߋ߲ ߣߊ. '+(pf?'':'ߟߊ߬ߞߎ߬ߘߦߊ߬ߟߌ ߛߊߞߍߟߌ ߞߎ߲߬ߘߎ߬ߟߌ ߞߊ߲߬.')+'</p>'+(demo?'':btn('ߞߐߕߐ߯ߘߐߛߙߋ߫ ߟߊ߬ߓߊ߲ ߟߊߛߊ߬ߦߌ߬ߟߌ','save(true)','wide'))+btn('ߡߊ߬ߦߟߍ߬ߡߊ߲߬ߠߌ߲ ߡߎ߰ߡߍ ߟߊߝߟߌ߬',"edit('ߦߟߍ߬ߡߊ߲߬ߠߌ߲ ߠߎ߬ ߟߊߛߊ߬ߦߌ߲߬',()=>b=orig.slice())",'wide'))+section('ߡߊ߬ߦߟߍ߬ߡߊ߲߬ߠߌ߲߬ ߞߎߘߊ ߟߎ߬',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'ߡߝߊ߬ߟߋ߲߬ߠߌ߲߬ ߕߴߦߋ߲߬ ߡߎߣߎ߲߬.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>ߟߊߛߊ߬ߦߌ߬</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>ߞߍ߫ ߞߎߘߊߞߍ߫</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'ߡߌ߬ߛߊ߰ߟߌ':'ߦߟߍ߬ߡߊ߲߬ߠߌ߲ ߠߎ߬ ߞߎ߲߬ߘߎ߫')+'</button></footer>'}

@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' پێشبڕکێی ئۆتۆمبێلی شاراوە';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' سەرکەوتنی نوێ. '+(mode===0?'هەروەها ئەمەش وێنەگرتنی DVD لە قۆناغە هەڵبژێردراوەکاندا تەواو دەکات. پێشبڕکێی ئۆتۆمبێلی شاراوە وەک خۆی دەمێنێتەوە.':'پێشبڕکێی ئۆتۆمبێلی هەڵبژێردراو وەکو دۆزراو نیشانە دەکرێن.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'دۆخی پیشەیی':pf?'پڕۆفایلی':'ئۆتۆمبێلەکانم';
 html+='<section class="hero"><small>'+(demo?'نمونە · پاشەکەوتکردن لەکارکەوتووە':kind+(v?' · v'+v:'')+' · '+b.length+' بایتەکان')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('ckb')+' · '+get(b,16,4).toLocaleString('ckb')+' REP':pf?esc(str(b,4,15)):n+' ئۆتۆمبێل')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · پاشەکەوتکردنی کۆدکراو':'PPSSPP · پاشەکەوتکردنی بێ کۆد',(secure?'<p>دۆخی یەکەم پشتڕاستکراوەتەوە. دووبارە کۆد کراوەتەوە لەسەر سەیڤ.</p>':'')+'<p>سەیڤ ڕاستەوخۆ فایلەکان نوێ دەکاتەوە. دوا پاشەکەوت لە ژێر File بگەڕێنەرەوە.</p>');
+if(paired)html+=section(secure?'PPSSPP · پاشەکەوتکردنی کۆدکراو':'PPSSPP · پاشەکەوتکردنی بێ کۆد',(secure?'<p>دۆخی یەکەم پشتڕاستکراوەتەوە. دووبارە کۆد کراوەتەوە لەسەر سەیڤ.</p>':'')+'<p>سەیڤ ڕاستەوخۆ فایلەکان نوێ دەکاتەوە. دوا پاشەکەوت لە ژێر File بگەڕێنەرەوە.</p>');
 html+='<nav>'+['گشتی','گەراج','پێشبڕکێی ئۆتۆمبێل','فایل'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('ناوی شۆفێر','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>تا ١٥ پیت. A–Z و ژمارەکان بەکاربهێنە. وردەکارییەکانی مینیوی PSP وەک خۆی دەمێنێتەوە.</p>')):tab===1?garage():tab===2?mapPage():section('وردەکارییەکانی فایلەکە','<p>'+kind+' · '+b.length+' بایتەکان · '+(pf?'پڕۆفایلی پشتڕاستکراوەتەوە':'FNV-1a پشتڕاستکراوەتەوە')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' بایتەکان گۆڕدراون. '+(pf?'':'نوێکارییەکانی Checksum لەسەر save.')+'</p>'+(demo?'':btn('گەڕاندنەوەی دوا پاشەکەوت','save(true)','wide'))+btn('هەموو دەستکارییەکان فڕێ بدە',"edit('گۆڕانکارییەکان ڕێست بکە',()=>b=orig.slice())",'wide'))+section('دەستکارییەکانی ئەم دواییە',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'هێشتا دەستکاری نەکراوە.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>↶</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>↷</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'نمونە':'گۆڕانکارییەکان پاشەکەوت بکە')+'</button></footer>'}

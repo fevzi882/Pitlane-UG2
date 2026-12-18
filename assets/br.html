@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' redadegoù kirri kuzhet |';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' trec’hioù nevez. '+(mode===0?'Gant-se e vez echuet ivez ar filmadennoù DVD er prantadoù dibabet. Ar redadegoù kirri kuzh a chom hep cheñch.':'Merket e vo ar redadegoù kirri dibabet evel dizoloet.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Mod micherel':pf?'Profil':'Ma c’hirri';
 html+='<section class="hero"><small>'+(demo?'SKOUER · Enrollañ diweredekaet':kind+(v?' · v'+v:'')+' · '+b.length+' octetoù')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('br')+' · '+get(b,16,4).toLocaleString('br')+' REP':pf?esc(str(b,4,15)):n+' kirri |')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · Enrollañ enrineget':'PPSSPP · Enrollañ hep enrinegañ',(secure?'<p>Gwiriekaet eo bet ar mod 1. Enrineget en-dro pa vez enrollet.</p>':'')+'<p>Enrollañ a ra hizivadurioù ar restroù war-eeun. Adderaouekaat an enrolladenn ziwezhañ dindan Restr.</p>');
+if(paired)html+=section(secure?'PPSSPP · Enrollañ enrineget':'PPSSPP · Enrollañ hep enrinegañ',(secure?'<p>Gwiriekaet eo bet ar mod 1. Enrineget en-dro pa vez enrollet.</p>':'')+'<p>Enrollañ a ra hizivadurioù ar restroù war-eeun. Adderaouekaat an enrolladenn ziwezhañ dindan Restr.</p>');
 html+='<nav>'+['Hollek','Garazh','Redadegoù kirri |','Restr'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('Anv ar blenier','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>Betek 15 arouezenn. Implijit A–Z ha sifroù. Chom a ra munudoù al lañser PSP hep cheñch.</p>')):tab===1?garage():tab===2?mapPage():section('munudoù ar restr','<p>'+kind+' · '+b.length+' octetoù · '+(pf?'Gwiriekaet eo bet ar profil':'FNV-1a kadarnaet')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' bytes kemmet. '+(pf?'':'Hizivadennoù ar sammad gwiriañ pa vez enrollet.')+'</p>'+(demo?'':btn('Adtapout an enrolladenn ziwezhañ','save(true)','wide'))+btn('Dilemel an holl gemmoù',"edit('Adderaouekaat ar c’hemmoù',()=>b=orig.slice())",'wide'))+section('Kemmoù diwezhañ',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'Kemm ebet c’hoazh.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>Dizober</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>Adsevel</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Skouer':'Enrollañ ar c’hemmoù')+'</button></footer>'}

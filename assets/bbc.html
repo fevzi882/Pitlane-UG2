@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' balap mobil na buni .';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' monang baru. '+(mode===0?'On ma na mambahen singkop pemotretan DVD di tahapan na dipillit. Lomba mobil na buni tongtong do ndang muba.':'Lomba mobil na dipillit ditanda songon na didapot.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Modus karir':pf?'Profil':'Mobilku';
 html+='<section class="hero"><small>'+(demo?'CONTOH · Menyimpan ndang marfungsi':kind+(v?' · v'+v:'')+' · '+b.length+' bait')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('bbc')+' · '+get(b,16,4).toLocaleString('bbc')+' REP':pf?esc(str(b,4,15)):n+' mobil')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · Simpan na dienkripsi':'PPSSPP · Simpan na so dienkripsi',(secure?'<p>Modus 1 diverifikasi. Dienkripsihon ma muse on simpan.</p>':'')+'<p>Simpan pembaruan angka file langsung. Paulak ma cadangan na parpudi di toru ni Berkas.</p>');
+if(paired)html+=section(secure?'PPSSPP · Simpan na dienkripsi':'PPSSPP · Simpan na so dienkripsi',(secure?'<p>Modus 1 diverifikasi. Dienkripsihon ma muse on simpan.</p>':'')+'<p>Simpan pembaruan angka file langsung. Paulak ma cadangan na parpudi di toru ni Berkas.</p>');
 html+='<nav>'+['Umum','Garasi','Balap mobil','Berkas'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('Supir nama','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>Sahat tu 15 halak. Pangke ma A–Z dohot angka. Rincian menu PSP tetap do ndang muba.</p>')):tab===1?garage():tab===2?mapPage():section('Rincian berkas','<p>'+kind+' · '+b.length+' bait · '+(pf?'Profil na disahhon':'FNV-1a diverifikasi')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' bait na marganti. '+(pf?'':'Pembaruan jumlah cek di simpan.')+'</p>'+(demo?'':btn('Paulakhon cadangan na parpudi .','save(true)','wide'))+btn('Buang sude suntingan',"edit('Atur muse parubahan',()=>b=orig.slice())",'wide'))+section('Suntingan na baru',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'Dang adong dope suntingan.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>Batalhon</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>Ulang</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Contoh':'Simpan parubahan')+'</button></footer>'}

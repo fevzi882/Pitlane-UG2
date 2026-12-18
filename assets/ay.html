@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' imantat auto t’ijtäwinaka';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' machaq atipt’awinaka. '+(mode===0?'Ukhamatwa DVD ukan grabacionanakap ajllit etapas ukan tukuyaraki. Imantat auto tʼijuñanakajj janiw mayjtʼkiti.':'Ajllit auto t’ijuñanakax jikxatatanakarjamaw chimpuntatäni.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Modo de carrera ukax mä juk’a pachanakanwa':pf?'Perfil ukax mä juk’a pachanakanwa':'Nayan autonakaja';
 html+='<section class="hero"><small>'+(demo?'MUESTRA · Qhispiyañax jan ch’amanchatawa':kind+(v?' · v'+v:'')+' · '+b.length+' bytes ukanaka')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('ay')+' · '+get(b,16,4).toLocaleString('ay')+' REP':pf?esc(str(b,4,15)):n+' autonaka')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · Encriptado ukaxa mä juk’a pachanakwa lurasi':'PPSSPP · Jani encriptado qhispiyaña',(secure?'<p>Modo 1 ukax chiqapawa. Wasitat encriptado ukax imatäxiwa.</p>':'')+'<p>Save ukaxa yatiyawinakxa chiqapawa. Qhipa copia de seguridad ukax Archivo ukan kutt’ayatawa.</p>');
+if(paired)html+=section(secure?'PPSSPP · Encriptado ukaxa mä juk’a pachanakwa lurasi':'PPSSPP · Jani encriptado qhispiyaña',(secure?'<p>Modo 1 ukax chiqapawa. Wasitat encriptado ukax imatäxiwa.</p>':'')+'<p>Save ukaxa yatiyawinakxa chiqapawa. Qhipa copia de seguridad ukax Archivo ukan kutt’ayatawa.</p>');
 html+='<nav>'+['General ukhama','Garaje ukax mä jach’a uñacht’äwiwa','Auto tʼijuñanaka','Archivo'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('Choferan sutipa','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>Jisk’a 15 chimpunaka. A–Z ukat chimpunak apnaqaña. PSP menú ukan yatiyawinakapax janiw mayjt’ayatakiti.</p>')):tab===1?garage():tab===2?mapPage():section('Archivo ukan detalles ukanaka','<p>'+kind+' · '+b.length+' bytes ukanaka · '+(pf?'Perfil ukax chiqapawa':'FNV-1a ukaxa chiqapawa')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' bytes ukanakax mayjt’ayatawa. '+(pf?'':'Checksum ukax mä juk’a pachanakanwa.')+'</p>'+(demo?'':btn('Qhipa copia de seguridad ukar kutt’ayaña','save(true)','wide'))+btn('Taqi ediciones ukanakax jaqukipatawa',"edit('Mayjt’awinaka mayampi utt’ayaña',()=>b=orig.slice())",'wide'))+section('Jichha pacha mayjt’awinaka',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'Janiw kuna ediciones ukanakas utjkiti.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>↶</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>↷</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Uñacht’awi':'Mayjt’awinaka imaña')+'</button></footer>'}

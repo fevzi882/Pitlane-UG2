@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' གསང་བའི་སྣུམ་འཁོར་འགྲན་བསྡུར།';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' རྒྱལ་ཁ་གསརཔ།. '+(mode===0?'འདི་གིས་ སེལ་འཐུ་འབད་ཡོད་པའི་གནས་རིམ་ཚུ་ནང་ ཌི་ཝི་ཌི་པར་ལེན་ཚུ་ཡང་ མཇུག་བསྡུཝ་ཨིན། སྦ་བཞག་ཡོད་པའི་སྣུམ་འཁོར་འགྲན་བསྡུར་ཚུ་ འགྱུར་བ་མེད་པར་སྡོདཔ་ཨིན།':'སེལ་འཐུ་འབད་ཡོད་པའི་སྣུམ་འཁོར་འགྲན་བསྡུར་ཚུ་ འཚོལ་ཐོབ་ཡོདཔ་སྦེ་རྟགས་བཀལ་འོང་།');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'ཚེ་གཡོག་ཐབས་ལམ།':pf?'གསལ་སྡུད།':'ངའི་སྣུམ་འཁོར་ཚུ།';
 html+='<section class="hero"><small>'+(demo?'SAMPLE · སྲུང་བཞག་འབད་ནི་ ལྕོགས་མིན་བཟོ་ཡོདཔ།':kind+(v?' · v'+v:'')+' · '+b.length+' བཱའིཊ།')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('dz')+' · '+get(b,16,4).toLocaleString('dz')+' REP':pf?esc(str(b,4,15)):n+' སྣུམ་འཁོར་ཚུ།')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · གསང་བཟོས་སྲུང་སྐྱོབ།':'PPSSPP · གསང་བཟོ་མ་འབད་བའི་སྲུང་སྐྱོབ།',(secure?'<p>ཐབས་ལམ་ ༡ བདེན་དཔྱད་འབད་ཡོདཔ། སྲུང་བཞག་གུ་ལོག་སྟེ་གསང་བཟོ་འབད་ཡོདཔ།</p>':'')+'<p>གསོག་འཇོག་གིས་ ཡིག་སྣོད་ཚུ་ཐད་ཀར་དུ་དུས་མཐུན་བཟོཝ་ཨིན། ཡིག་སྣོད་འོག་ལུ་ མཇུག་གི་རྒྱབ་ཐག་འདི་སླར་གསོ་འབད།</p>');
+if(paired)html+=section(secure?'PPSSPP · གསང་བཟོས་སྲུང་སྐྱོབ།':'PPSSPP · གསང་བཟོ་མ་འབད་བའི་སྲུང་སྐྱོབ།',(secure?'<p>ཐབས་ལམ་ ༡ བདེན་དཔྱད་འབད་ཡོདཔ། སྲུང་བཞག་གུ་ལོག་སྟེ་གསང་བཟོ་འབད་ཡོདཔ།</p>':'')+'<p>གསོག་འཇོག་གིས་ ཡིག་སྣོད་ཚུ་ཐད་ཀར་དུ་དུས་མཐུན་བཟོཝ་ཨིན། ཡིག་སྣོད་འོག་ལུ་ མཇུག་གི་རྒྱབ་ཐག་འདི་སླར་གསོ་འབད།</p>');
 html+='<nav>'+['སྤྱིར་བཏང་།','མོ་ཊ་འཇོག་ས།','སྣུམ་འཁོར་འགྲན་བསྡུར།','ཡིག་སྣོད།'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('འདྲེན་བྱེད་ཀྱི་མིང་།','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>ཡིག་འབྲུ་༡༥ ཚུན། A–Z དང་ཨང་གྲངས་ཚུ་ལག་ལེན་འཐབ། པི་ཨེསི་པི་དཀར་ཆག་ཁ་གསལ་ཚུ་བསྒྱུར་བཅོས་མེདཔ་སྦེ་ལུསཔ་ཨིན།</p>')):tab===1?garage():tab===2?mapPage():section('ཡིག་སྣོད་ཁ་གསལ།','<p>'+kind+' · '+b.length+' བཱའིཊ། · '+(pf?'གསལ་སྡུད་བདེན་དཔྱད་འབད་ཡོདཔ།':'FNV-1a བདེན་དཔྱད་འབད་ཡོདཔ།')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' བཱའིཊིསི་བསྒྱུར་བཅོས་འབད་ཡོདཔ། '+(pf?'':'སྲུང་བཞག་གུ་ ཞིབ་དཔྱད་བསྡོམས་དུས་མཐུན་བཟོ།')+'</p>'+(demo?'':btn('མཇུག་གི་རྒྱབ་ཐག་སླར་གསོ་འབད།','save(true)','wide'))+btn('ཞུན་དག་ཚུ་ཆ་མཉམ་བཏོན་བཀོག་བཞག།',"edit('བསྒྱུར་བཅོས་ཚུ་སླར་སྒྲིག་འབད།',()=>b=orig.slice())",'wide'))+section('འཕྲལ་གྱི་ཞུན་དག་ཚུ།',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'ད་ལྟོ་ཡང་ཞུན་དག་མེད།');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>↶</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>↷</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'དཔེ་ཚད།':'བསྒྱུར་བཅོས་ཚུ་སྲུངས།')+'</button></footer>'}

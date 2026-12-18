@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' balapan mobil sané kaengkebang';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' kemenangan anyar. '+(mode===0?'Puniki taler muputang pemotretan DVD ring tahapan sane sampun kapilih. Balapan mobil sané kaengkebang nénten mauwah.':'Balapan mobil sané kapilih pacang kacihnayang sekadi sané sampun kapanggihin.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Mode karir':pf?'Profil':'Mobil tiangé';
 html+='<section class="hero"><small>'+(demo?'CONTOH · Nyimpen nénten kaanggén':kind+(v?' · v'+v:'')+' · '+b.length+' bait')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('ban')+' · '+get(b,16,4).toLocaleString('ban')+' REP':pf?esc(str(b,4,15)):n+' mobil')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · Simpen sané kaenkripsi':'PPSSPP · Simpen sané nénten kaenkripsi',(secure?'<p>Mode 1 sampun kaverifikasi. Kaenkripsi malih ritatkala nyimpen.</p>':'')+'<p>Simpen nganyarang berkas langsung. Waliang cadangan sané kaping untat ring sor Berkas.</p>');
+if(paired)html+=section(secure?'PPSSPP · Simpen sané kaenkripsi':'PPSSPP · Simpen sané nénten kaenkripsi',(secure?'<p>Mode 1 sampun kaverifikasi. Kaenkripsi malih ritatkala nyimpen.</p>':'')+'<p>Simpen nganyarang berkas langsung. Waliang cadangan sané kaping untat ring sor Berkas.</p>');
 html+='<nav>'+['Umum','Garasi','Balapan mobil','Berkas'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('Wastan sopir','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>Ngantos 15 aksara. Anggén A–Z miwah angka. Rincian menu PSP tetep nénten kauwah.</p>')):tab===1?garage():tab===2?mapPage():section('Rincian berkas','<p>'+kind+' · '+b.length+' bait · '+(pf?'Profil sampun kaverifikasi':'FNV-1a sampun kaverifikasi')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' byte sampun kauwah. '+(pf?'':'Pembaruan checksum ring nyimpen.')+'</p>'+(demo?'':btn('Waliang cadangan sané kaping untat','save(true)','wide'))+btn('Buang samian editan',"edit('Atur malih pauwahan',()=>b=orig.slice())",'wide'))+section('Edit sané anyar',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'Durung wénten editan.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>Batal</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>Laksanayang malih</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Conto':'Simpen pauwahan')+'</button></footer>'}

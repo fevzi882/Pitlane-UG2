@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' rasys ceir cudd';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' newydd yn ennill. '+(mode===0?'Mae hyn hefyd yn cwblhau egin DVD yn y camau a ddewiswyd. Mae rasys ceir cudd yn aros yr un fath.':'Bydd rasys ceir dethol yn cael eu marcio fel y’u darganfuwyd.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Modd gyrfa':pf?'Proffil':'Fy nghar';
 html+='<section class="hero"><small>'+(demo?'SAMPL · Arbed wedi’i analluogi':kind+(v?' · v'+v:'')+' · '+b.length+' beit')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('cy')+' · '+get(b,16,4).toLocaleString('cy')+' REP':pf?esc(str(b,4,15)):n+' ceir')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · Cadw wedi’i amgryptio':'PPSSPP · Cadw heb ei amgryptio',(secure?'<p>Modd 1 wedi’i wirio. Wedi’i ail-amgryptio wrth gadw.</p>':'')+'<p>Cadw diweddariadau y ffeiliau yn uniongyrchol. Adfer y copi wrth gefn olaf o dan Ffeil.</p>');
+if(paired)html+=section(secure?'PPSSPP · Cadw wedi’i amgryptio':'PPSSPP · Cadw heb ei amgryptio',(secure?'<p>Modd 1 wedi’i wirio. Wedi’i ail-amgryptio wrth gadw.</p>':'')+'<p>Cadw diweddariadau y ffeiliau yn uniongyrchol. Adfer y copi wrth gefn olaf o dan Ffeil.</p>');
 html+='<nav>'+['Cyffredinol','Garej','Rasys ceir','Ffeil'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('Enw gyrrwr','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>Hyd at 15 nod. Defnyddiwch A–Z a digidau. Nid yw manylion dewislen PSP wedi newid.</p>')):tab===1?garage():tab===2?mapPage():section('Manylion ffeil','<p>'+kind+' · '+b.length+' beit · '+(pf?'Proffil wedi’i wirio':'FNV-1a wedi’i wirio')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' beit wedi newid. '+(pf?'':'Diweddariadau checksum ar gadw.')+'</p>'+(demo?'':btn('Adfer copi wrth gefn diwethaf','save(true)','wide'))+btn('Taflwch bob golygiad',"edit('Ailosod newidiadau',()=>b=orig.slice())",'wide'))+section('Golygiadau diweddar',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'Dim golygiadau eto.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>Dadwneud</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>Ail-wneud</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Sampl':'Cadw newidiadau')+'</button></footer>'}

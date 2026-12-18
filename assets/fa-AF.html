@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' مسابقات موترهای پنهان';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' برد های جدید. '+(mode===0?'این همچنان فلمبرداری های DVD را در مراحل انتخاب شده تکمیل میکند. مسابقات پنهان موتر بدون تغییر باقی میماند.':'مسابقات انتخاب شده موتر به عنوان کشف شده نشانی خواهند شد.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'حالت شغلی':pf?'پروفایل':'موتر های من';
 html+='<section class="hero"><small>'+(demo?'نمونه · ذخیره کردن غیرفعال شده است':kind+(v?' · v'+v:'')+' · '+b.length+' بایت ها')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('fa-AF')+' · '+get(b,16,4).toLocaleString('fa-AF')+' REP':pf?esc(str(b,4,15)):n+' موتر ها')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · ذخیره رمزگذاری شده':'PPSSPP · ذخیره رمزگذاری نشده',(secure?'<p>حالت 1 تایید شد. در ذخیره کردن دوباره رمزگذاری شده است.</p>':'')+'<p>فایل ها را مستقیماً به روز میکند ذخیره کنید. آخرین پشتیبان گیری را تحت فایل بازیابی کنید.</p>');
+if(paired)html+=section(secure?'PPSSPP · ذخیره رمزگذاری شده':'PPSSPP · ذخیره رمزگذاری نشده',(secure?'<p>حالت 1 تایید شد. در ذخیره کردن دوباره رمزگذاری شده است.</p>':'')+'<p>فایل ها را مستقیماً به روز میکند ذخیره کنید. آخرین پشتیبان گیری را تحت فایل بازیابی کنید.</p>');
 html+='<nav>'+['جنرال','گاراژ','مسابقات موتر','فایل'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('نام راننده','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>تا به 15 حرف. از A–Z و ارقام استفاده کنید. جزئیات مینو PSP بدون تغییر باقی میماند.</p>')):tab===1?garage():tab===2?mapPage():section('جزئیات فایل','<p>'+kind+' · '+b.length+' بایت ها · '+(pf?'پروفایل تایید شد':'FNV-1a تایید شد')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' بایت ها تغییر کرد. '+(pf?'':'به روز رسانی های چک سام در ذخیره.')+'</p>'+(demo?'':btn('آخرین نسخه پشتیبان را بازیابی کنید','save(true)','wide'))+btn('تمام ویرایش ها را دور بردارید',"edit('تغییرات را تنظیم مجدد',()=>b=orig.slice())",'wide'))+section('ویرایش های اخیر',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'هنوز هیچ ویرایش وجود ندارد.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>↶</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>↷</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'نمونه':'تغییرات را ذخیره کنید')+'</button></footer>'}

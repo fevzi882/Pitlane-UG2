@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' ʋu ƒe duɖimekeke ɣaɣlawo';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' dziɖuɖu yeyewo. '+(mode===0?'Esia hã wua DVD dada nu le akpa siwo nètia me. Ʋu ƒe duɖimekeke ɣaɣlawo metrɔna o.':'Woade dzesi ʋu ƒe duɖimekeke tiatia aɖewo be woke ɖe wo ŋu.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Dɔwɔwɔ ƒe nɔnɔme':pf?'Ameŋunyatakakawo':'Nye ʋuwo';
 html+='<section class="hero"><small>'+(demo?'KPEKPEÐEŊU · Dzadzraɖo nye nuwɔametɔ':kind+(v?' · v'+v:'')+' · '+b.length+' bytewo ƒe ƒuƒoƒo')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('ee')+' · '+get(b,16,4).toLocaleString('ee')+' REP':pf?esc(str(b,4,15)):n+' ʋuwo')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · Nya ɣaɣlawo dzra ɖo':'PPSSPP · Dzraɖoƒe si wometsɔ nya ɣaɣlawo ŋlɔ o',(secure?'<p>Woɖo kpe Mɔnu 1 dzi. Gbugbɔ de nya ɣaɣlawo me le save dzi.</p>':'')+'<p>Save updates faɛlawo tẽ. Gbugbɔ gbugbɔ backup mamlɛtɔ ɖo ɖe File te.</p>');
+if(paired)html+=section(secure?'PPSSPP · Nya ɣaɣlawo dzra ɖo':'PPSSPP · Dzraɖoƒe si wometsɔ nya ɣaɣlawo ŋlɔ o',(secure?'<p>Woɖo kpe Mɔnu 1 dzi. Gbugbɔ de nya ɣaɣlawo me le save dzi.</p>':'')+'<p>Save updates faɛlawo tẽ. Gbugbɔ gbugbɔ backup mamlɛtɔ ɖo ɖe File te.</p>');
 html+='<nav>'+['Aʋafiagã','Ʋudzraɖoƒe','Ʋu ƒe duɖimekekewo','Faɛl'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('Ʋukulaa ƒe ŋkɔ','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>Ŋɔŋlɔdzesi siwo ade 15. Zã A–Z kple xexlẽdzesiwo. PSP ƒe menu ŋuti nyatakakawo metrɔ o.</p>')):tab===1?garage():tab===2?mapPage():section('Fail ŋuti nyatakakawo','<p>'+kind+' · '+b.length+' bytewo ƒe ƒuƒoƒo · '+(pf?'Woɖo kpe profile dzi':'FNV-1a ƒe kpeɖodzi')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' bytewo trɔ. '+(pf?'':'Checksum ƒe yeyewo le save dzi.')+'</p>'+(demo?'':btn('Gbugbɔ gaɖo backup mamlɛtɔ','save(true)','wide'))+btn('Tsɔ asitɔtrɔ siwo katã wowɔ la ƒu gbe',"edit('Gbugbɔ ɖo tɔtrɔwo',()=>b=orig.slice())",'wide'))+section('Wotrɔ asi le eŋu nyitsɔ laa',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'Womewɔ asitɔtrɔ aɖeke haɖe o.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>Trɔ asi le eŋu</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>Gbugbɔ wɔe</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Kpɔɖeŋu':'Dzra tɔtrɔwo ɖo')+'</button></footer>'}

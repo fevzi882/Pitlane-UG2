@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' qeltut tan birtaalih qalayli';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' qusba maysoosa. '+(mode===0?'tah kalah duudumteh DVD gasiyyo meexen caddoodal. Uqrat tan birtaalih qalayli mamilaagima.':'Doorimte birtaalî qalayli geytimteh tan innal asta heen.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Mihratih caalat':pf?'Maybalaalaqa':'Yi kokkobitte';
 html+='<section class="hero"><small>'+(demo?'CEELALO · Daagisso xagar dig':kind+(v?' · v'+v:'')+' · '+b.length+' baytitte')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('aa')+' · '+get(b,16,4).toLocaleString('aa')+' REP':pf?esc(str(b,4,15)):n+' kokkobitte')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · Fiirisen daagisiyya':'PPSSPP · fidga sinni daagisiyya',(secure?'<p>Caalat 1 diggooweh. daagissol qagitaak fidga abe.</p>':'')+'<p>Saanih sibaabi asqassaabe daagis. illacaboh kobxiseyna cibtih gubat gacis.</p>');
+if(paired)html+=section(secure?'PPSSPP · Fiirisen daagisiyya':'PPSSPP · fidga sinni daagisiyya',(secure?'<p>Caalat 1 diggooweh. daagissol qagitaak fidga abe.</p>':'')+'<p>Saanih sibaabi asqassaabe daagis. illacaboh kobxiseyna cibtih gubat gacis.</p>');
 html+='<nav>'+['Amolladih','Garaaj','Kokkobi qalayli','Siba'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('Kokkobiseh migaq','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>fanah yan kilqaaqi. A-Z kee ixximaamit doqaysima. PSP gaayimat rorsi mamilaagima.</p>')):tab===1?garage():tab===2?mapPage():section('Sibâ addatino','<p>'+kind+' · '+b.length+' baytitte · '+(pf?'Maybalaalaqa diggowteh':'FNV-1a diggowteh')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' baytitte milaagimteh. '+(pf?'':'cubbus ittat asqassaabe daagissol.')+'</p>'+(demo?'':btn('Illacaboh tiqobbaroh gacis','save(true)','wide'))+btn('inkih tan maysaraaraca qida',"edit('milaagitte qagitaak qemmis',()=>b=orig.slice())",'wide'))+section('Xayi missoysoosa',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'Uxih maysaraaraca matan.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>Gacis</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>Qagitaak aba</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Ceelallo':'milaagitte daagis')+'</button></footer>'}

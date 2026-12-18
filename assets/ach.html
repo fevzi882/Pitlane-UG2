@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' pyem ngwec me motoka ma ki kano';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' loc manyen. '+(mode===0?'Man bene tyeko mako DVD i dul ma ki yero ni. Pyem ngwec ki motoka ma ki kano pe loko.':'Pyem ngwec me motoka ma ki yero ki bi keto lanyut ni ma ki nongo.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Kit me tic':pf?'Kit ma inen kwede':'Motoka na';
 html+='<section class="hero"><small>'+(demo?'LANYUT · Gwoko ma ki juku':kind+(v?' · v'+v:'')+' · '+b.length+' bytes')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('ach')+' · '+get(b,16,4).toLocaleString('ach')+' REP':pf?esc(str(b,4,15)):n+' motoka')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · Gwok ma ki coyo':'PPSSPP · Gwoko ma pe ki coyo',(secure?'<p>Kit me 1 ki moko. Ki dwoko cen i kare ma ki gwoko.</p>':'')+'<p>Gwok jami manyen ma ki coyo ni cut cut. Dwok gin ma ki gwoko me agiki i te karatac.</p>');
+if(paired)html+=section(secure?'PPSSPP · Gwok ma ki coyo':'PPSSPP · Gwoko ma pe ki coyo',(secure?'<p>Kit me 1 ki moko. Ki dwoko cen i kare ma ki gwoko.</p>':'')+'<p>Gwok jami manyen ma ki coyo ni cut cut. Dwok gin ma ki gwoko me agiki i te karatac.</p>');
 html+='<nav>'+['I kom lok','Ka gwoko motoka','Pyem ngwec ki motoka','Karatac'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('Nying ladwo motoka','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>Ma romo coc 15. Tii ki A-Z ki namba. Jami ma ki coyo i PSP tye ma pe ki loko.</p>')):tab===1?garage():tab===2?mapPage():section('Lok ma mako karatac ni','<p>'+kind+' · '+b.length+' bytes · '+(pf?'Lok ma mako ngat moni ki moko':'FNV-1a ki moko')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' bytes ma ki loko. '+(pf?'':'Checksum medo i kom gwoko.')+'</p>'+(demo?'':btn('Dwok gin ma ki gwoko me agiki','save(true)','wide'))+btn('Kwany jami ma ki loko ni weng',"edit('dwoko aloka loka ni',()=>b=orig.slice())",'wide'))+section('Lok ma ki loko cok cok ni',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'Pe ki loko kombedi.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>dwoko cen</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>Tim odoco</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Labol':'Gwok aloka loka')+'</button></footer>'}

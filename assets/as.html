@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' লুকাই থকা গাড়ীৰ দৌৰ';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' নতুন জয়. '+(mode===0?'ইয়াৰ দ্বাৰা নিৰ্বাচিত পৰ্যায়সমূহত DVD শ্বুটসমূহো সম্পূৰ্ণ কৰা হয়। লুকাই থকা গাড়ীৰ দৌৰ অপৰিৱৰ্তিত হৈ থাকে।':'নিৰ্বাচিত গাড়ী দৌৰ আৱিষ্কাৰ কৰা বুলি চিহ্নিত কৰা হ’ব।');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'কেৰিয়াৰ মোড':pf?'প্ৰফাইল':'মোৰ গাড়ীবোৰ';
 html+='<section class="hero"><small>'+(demo?'SAMPLE · সংৰক্ষণ নিষ্ক্ৰিয় কৰা হৈছে':kind+(v?' · v'+v:'')+' · '+b.length+' বাইট')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('as')+' · '+get(b,16,4).toLocaleString('as')+' REP':pf?esc(str(b,4,15)):n+' গাড়ী')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · এনক্ৰিপ্ট কৰা সংৰক্ষণ কৰক':'PPSSPP · আনএনক্ৰিপ্ট কৰা সংৰক্ষণ কৰক',(secure?'<p>মোড ১ পৰীক্ষা কৰা হৈছে। সংৰক্ষণ কৰাৰ সময়ত পুনৰ এনক্ৰিপ্ট কৰা হৈছে।</p>':'')+'<p>সংৰক্ষণে ফাইলসমূহ প্ৰত্যক্ষভাৱে আপডেইট কৰে। ফাইলৰ অন্তৰ্গত শেষ বেকআপ পুনৰুদ্ধাৰ কৰক।</p>');
+if(paired)html+=section(secure?'PPSSPP · এনক্ৰিপ্ট কৰা সংৰক্ষণ কৰক':'PPSSPP · আনএনক্ৰিপ্ট কৰা সংৰক্ষণ কৰক',(secure?'<p>মোড ১ পৰীক্ষা কৰা হৈছে। সংৰক্ষণ কৰাৰ সময়ত পুনৰ এনক্ৰিপ্ট কৰা হৈছে।</p>':'')+'<p>সংৰক্ষণে ফাইলসমূহ প্ৰত্যক্ষভাৱে আপডেইট কৰে। ফাইলৰ অন্তৰ্গত শেষ বেকআপ পুনৰুদ্ধাৰ কৰক।</p>');
 html+='<nav>'+['সাধাৰণ','গেৰেজ','গাড়ীৰ দৌৰ','ফাইল'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('ড্ৰাইভাৰৰ নাম','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>১৫টা আখৰলৈকে। A–Z আৰু সংখ্যা ব্যৱহাৰ কৰক। PSP মেনুৰ বিৱৰণ অপৰিৱৰ্তিত হৈ আছে।</p>')):tab===1?garage():tab===2?mapPage():section('ফাইলৰ বিৱৰণ','<p>'+kind+' · '+b.length+' বাইট · '+(pf?'প্ৰফাইল পৰীক্ষা কৰা হৈছে':'FNV-1a পৰীক্ষা কৰা হৈছে')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' বাইট সলনি কৰা হৈছে। '+(pf?'':'সংৰক্ষণৰ ওপৰত চেকছাম আপডেটসমূহ।')+'</p>'+(demo?'':btn('শেষ বেকআপ পুনৰুদ্ধাৰ কৰক','save(true)','wide'))+btn('সকলো সম্পাদনা বাতিল কৰক',"edit('পৰিবৰ্তনসমূহ পুনৰায় সেট কৰক',()=>b=orig.slice())",'wide'))+section('শেহতীয়া সম্পাদনাসমূহ',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'এতিয়াও কোনো সম্পাদনা কৰা হোৱা নাই।');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>↶</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>↷</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'নমুনা':'পৰিবৰ্তনসমূহ সংৰক্ষণ কৰক')+'</button></footer>'}

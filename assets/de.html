@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Siege löschen", "Aus Sicherung laden", "Geänderte Ergebnisse wiederherstellen oder Siege löschen.", "Keine passende Sicherung. Frühere Plätze können nicht wiederhergestellt werden.", "Versteckte Rennen", "Ergebnisse ändern sich.", "Rennen", "Etappe, Entdeckung, DVD, Geld und REP bleiben gleich. Zum Übernehmen speichern."];
+const undoText=["Siege löschen", "Aus Sicherung laden", "Geänderte Ergebnisse wiederherstellen oder Siege löschen.", "Keine passende Sicherung. Frühere Plätze können nicht wiederhergestellt werden.", "Versteckte Rennen", "Ergebnisse ändern sich.", "Rennen", "Zum Übernehmen speichern."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' versteckte Rennen';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' neue Siege. '+(mode===0?'DVD-Aufnahmen dieser Stufen werden abgeschlossen. Versteckte Rennen bleiben unverändert.':'Gewählte Rennen werden als entdeckt markiert.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Karriere':pf?'Profil':'Meine Autos';
 html+='<section class="hero"><small>'+(demo?'DEMO · Speichern gesperrt':kind+(v?' · v'+v:'')+' · '+b.length+' Byte')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('de')+' · '+get(b,16,4).toLocaleString('de')+' REP':pf?esc(str(b,4,15)):n+' Autos')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · Verschlüsselt':'PPSSPP · Unverschlüsselt',(secure?'<p>Modus 1 geprüft. Beim Speichern erneut verschlüsselt.</p>':'')+'<p>Speichern ändert die Dateien direkt. Die letzte Sicherung findest du unter Datei.</p>');
+if(paired)html+=section(secure?'PPSSPP · Verschlüsselt':'PPSSPP · Unverschlüsselt',(secure?'<p>Modus 1 geprüft. Beim Speichern erneut verschlüsselt.</p>':'')+'<p>Speichern ändert die Dateien direkt. Die letzte Sicherung findest du unter Datei.</p>');
 html+='<nav>'+['Allgemein','Garage','Rennen','Datei'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('Fahrername','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>Bis zu 15 Zeichen. Nutze A–Z und Ziffern. PSP-Menüangaben bleiben gleich.</p>')):tab===1?garage():tab===2?mapPage():section('Dateidetails','<p>'+kind+' · '+b.length+' Byte · '+(pf?'Profil geprüft':'FNV-1a geprüft')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' Byte geändert. '+(pf?'':'Prüfsumme wird beim Speichern aktualisiert.')+'</p>'+(demo?'':btn('Letzte Sicherung laden','save(true)','wide'))+btn('Änderungen verwerfen',"edit('Zurücksetzen',()=>b=orig.slice())",'wide'))+section('Letzte Änderungen',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'Noch keine Änderungen.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>Zurück</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>Wiederholen</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Demo':'Speichern')+'</button></footer>'}

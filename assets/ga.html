@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' rásaí carr i bhfolach';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' Bhuaigh nua. '+(mode===0?'Críochnaíonn sé seo freisin shoots DVD sna céimeanna roghnaithe. Fanann rásaí gluaisteáin i bhfolach gan athrú.':'Déanfar rásaí carranna roghnaithe a mharcáil mar a aimsíodh iad.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Modh gairme':pf?'Próifíl':'Mo charranna';
 html+='<section class="hero"><small>'+(demo?'SAMPLA · Sábháil díchumasaithe':kind+(v?' · v'+v:'')+' · '+b.length+' bearta')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('ga')+' · '+get(b,16,4).toLocaleString('ga')+' REP':pf?esc(str(b,4,15)):n+' gluaisteáin')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · Sábháil criptithe':'PPSSPP · Sábháil gan chriptiú',(secure?'<p>Mód 1 fíoraithe. Athchriptithe ar shábháil.</p>':'')+'<p>Sábháil nuashonruithe na comhaid go díreach. Athchóirigh an cúltaca deireanach faoi File.</p>');
+if(paired)html+=section(secure?'PPSSPP · Sábháil criptithe':'PPSSPP · Sábháil gan chriptiú',(secure?'<p>Mód 1 fíoraithe. Athchriptithe ar shábháil.</p>':'')+'<p>Sábháil nuashonruithe na comhaid go díreach. Athchóirigh an cúltaca deireanach faoi File.</p>');
 html+='<nav>'+['Ginearálta','Garáiste','Rásaí gluaisteáin','Comhad'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('Ainm tiománaí','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>Suas le 15 carachtar. Úsáid A–Z agus digití. Níl aon athrú ar shonraí roghchláir PSP.</p>')):tab===1?garage():tab===2?mapPage():section('Sonraí an chomhaid','<p>'+kind+' · '+b.length+' bearta · '+(pf?'Próifíl fíoraithe':'FNV-1a fíoraithe')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' bearta athraithe. '+(pf?'':'Nuashonruithe seiceála ar shábháil.')+'</p>'+(demo?'':btn('Athchóirigh an cúltaca deireanach','save(true)','wide'))+btn('Scrios gach eagarthóireacht',"edit('Athshocraigh athruithe',()=>b=orig.slice())",'wide'))+section('Athruithe le déanaí',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'Níl aon athruithe fós.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>Cealaigh</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>Athdhéan</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Sampla':'Sábháil athruithe')+'</button></footer>'}
