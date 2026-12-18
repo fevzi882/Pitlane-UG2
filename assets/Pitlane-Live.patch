@@ -1,0 +1,102 @@
+--- a/psp-viewer/main.c
++++ b/psp-viewer/main.c
+@@ -424,2 +424,3 @@
+ static int fb_triple;static volatile int fb_shown;static int fb_pend=-1;static unsigned fb_vcount;
++static int pit_scale=1;
+ int street_vblanks=2;   /* vblanks a street frame at least (1: up to 60 fps; poked for A/B) */
+@@ -680,3 +681,3 @@
+     float down=near_wait_tenths*.1f,top=fminf((float)world_near_wide_m,(float)cap);
+-    if(frame_vb>street_vblanks+.5f){near_now-=5.f;near_hold=90;near_log.drops++;}
++    if(frame_vb>street_vblanks/(float)pit_scale+.5f){near_now-=5.f;near_hold=90;near_log.drops++;}
+     else if(near_wait>down)near_now-=.5f;
+@@ -4278,5 +4279,5 @@
+ enum { OP_WIDE,OP_SCRX,OP_SCRY, OP_JUMPCAM,OP_MIRROR,OP_UNITS,OP_DIFF,OP_EXPLOREMAP,OP_RACEMAP,OP_SAVE,
+-       OP_TRANS,OP_STAB,OP_CAMERA,OP_GAUGES,OP_POSITION,OP_LAPINFO,OP_SPLIT,OP_CONTROL,OP_DETAIL,OP_FPS,OP_STICK,OP_EXPAND,OP_MOVIE,OP_BRIGHT,OP_OVERLAY,OP_OPENCITY,OP_N };   /* OP_OPENCITY: Video's Open Bayview, 0 Off (the default, an options.sav without it too: roam_stage); OP_OVERLAY: Video's Debug Overlay, 0 On (the default, an options.sav without it too: overlay_shown); OP_BRIGHT: Video's Brightness, 0-10 (BRIGHT_DEFAULT, an options.sav without it too: bright_pass); OP_MOVIE: Video's Movie Aspect (movie.h: 0 Stretched, an options.sav without it too); OP_STICK: Controls' Stick Dead Zone (beta issue 123); OP_EXPAND: Video's Widescreen, 0 On (OP_WIDE, the old row that changed nothing, left in the file unread); OP_CONTROL: Options > Controls' Control Type (controls.h); OP_DETAIL, OP_FPS: Video's Detail Distance and Frame Rate (the port's: near_update, fps_apply) */
++       OP_TRANS,OP_STAB,OP_CAMERA,OP_GAUGES,OP_POSITION,OP_LAPINFO,OP_SPLIT,OP_CONTROL,OP_DETAIL,OP_FPS,OP_STICK,OP_EXPAND,OP_MOVIE,OP_BRIGHT,OP_OVERLAY,OP_OPENCITY,OP_PITLANE,OP_PIT_ID,OP_N };   /* OP_OPENCITY: Video's Open Bayview, 0 Off (the default, an options.sav without it too: roam_stage); OP_OVERLAY: Video's Debug Overlay, 0 On (the default, an options.sav without it too: overlay_shown); OP_BRIGHT: Video's Brightness, 0-10 (BRIGHT_DEFAULT, an options.sav without it too: bright_pass); OP_MOVIE: Video's Movie Aspect (movie.h: 0 Stretched, an options.sav without it too); OP_STICK: Controls' Stick Dead Zone (beta issue 123); OP_EXPAND: Video's Widescreen, 0 On (OP_WIDE, the old row that changed nothing, left in the file unread); OP_CONTROL: Options > Controls' Control Type (controls.h); OP_DETAIL, OP_FPS: Video's Detail Distance and Frame Rate (the port's: near_update, fps_apply) */
+ enum { BRIGHT_DEFAULT=5 };   /* Brightness's middle: the frame as drawn (no pass) */
+-static uint8_t opt_val[OP_N]={0,5,5, 0,0,0,1,0,0,1, 0,0,3,0,0,0,0,0,DETAIL_AUTO,0,PSTICK_DEFAULT,0,MOVIE_STRETCH,BRIGHT_DEFAULT,0,0};   /* the PS2's defaults: Medium, Prompt, Far, the rest On or the first */
++static uint8_t opt_val[OP_N]={0,5,5, 0,0,0,1,0,0,1, 0,0,3,0,0,0,0,0,DETAIL_AUTO,0,PSTICK_DEFAULT,0,MOVIE_STRETCH,BRIGHT_DEFAULT,0,0,0,9};   /* the PS2's defaults: Medium, Prompt, Far, the rest On or the first */
+ /* The debug overlay (the frame-time line, the version, the build and spot
+@@ -4286,3 +4287,3 @@
+  * stats, the bug marks (bug-N.n2bug) and the title's version go on. */
+-static int overlay_shown(void) { return developer_overlay && !opt_val[OP_OVERLAY]; }
++static int overlay_shown(void) { return !opt_val[OP_PITLANE] && developer_overlay && !opt_val[OP_OVERLAY]; }
+ /* The free roam's barriers and its GPS: the career's stage (bar-free<n>,
+@@ -4301,3 +4302,3 @@
+ static int near_host_fast(void);
+-static int detail_index(void) { int v=opt_val[OP_DETAIL];return v<=3?v:near_host_fast()?3:0; }
++static int detail_index(void) { if(opt_val[OP_PITLANE])return 0;int v=opt_val[OP_DETAIL];return v<=3?v:near_host_fast()?3:0; }
+ static int detail_cap_m(void) { return 70+20*detail_index(); }
+@@ -11972,3 +11973,3 @@
+ static int rvm_wanted(void) {
+-    return rvm_on && !opt_val[OP_MIRROR] && mode==MODE_DRIVE && (cam.view==VIEW_BUMPER || cam.view==VIEW_HOOD) && !scene_camera() && !cam_look_back
++    return !opt_val[OP_PITLANE] && rvm_on && !opt_val[OP_MIRROR] && mode==MODE_DRIVE && (cam.view==VIEW_BUMPER || cam.view==VIEW_HOOD) && !scene_camera() && !cam_look_back
+         && !replay_on && race_intro<=0 && !arrival_letterbox();   /* (its callers: the street, no studio cover) */
+@@ -16406,2 +16407,3 @@
+     fclose(f);
++    opt_val[OP_PIT_ID]=9; if(opt_val[OP_PITLANE]!=1)opt_val[OP_PITLANE]=0;
+     fps_apply();wide_apply();
+@@ -16487,6 +16489,23 @@
+ static const OptRow VIDEO_ROWS[]={{"Widescreen",OP_EXPAND,2,V_ONOFF},{"Brightness",OP_BRIGHT,0,NULL},{"Detail Distance",OP_DETAIL,4,V_DETAIL},{"Frame Rate",OP_FPS,2,V_FPS},{"Movie Aspect",OP_MOVIE,MOVIE_ASPECTS,V_MOVIE}};
+-static const OptRow DEBUG_ROWS[]={{"Debug Overlay",OP_OVERLAY,2,V_ONOFF},{"Open Bayview",OP_OPENCITY,2,V_OFFON}};   /* Options > Debug (the menus' and the pause's): the port's test options */
++static const OptRow DEBUG_ROWS[]={{"Debug Overlay",OP_OVERLAY,2,V_ONOFF},{"Open Bayview",OP_OPENCITY,2,V_OFFON},{"Pitlane Mode",OP_PITLANE,2,V_OFFON}};   /* Options > Debug (the menus' and the pause's): the port's test options */
+ static int in_emulator;   /* PPSSPP (kemulator:'s IS_EMULATOR, set in main); 0 on a PSP and whenever unsure */
+-static int fps_60(void) { return opt_val[OP_FPS] && !small_memory && in_emulator; }
+-static void fps_apply(void) { street_vblanks=fps_60()?1:2; }
++static int fps_60(void) { return (opt_val[OP_PITLANE] || opt_val[OP_FPS]) && !small_memory && in_emulator; }
++
++static int pit_interval(void) {
++    if(!fps_60())return 2*pit_scale;
++    return opt_val[OP_PITLANE]?1:pit_scale;
++}
++static void fps_apply(void) { street_vblanks=pit_interval(); }
++static void pit_detect(unsigned vc,uint64_t now) {
++    static uint64_t base;
++    static unsigned first;
++    if(!in_emulator)return;
++    if(base && now-base<250000)return;
++    if(base && now-base<2000000){
++        float hz=(vc-first)*1000000.f/(now-base);
++        int scale=hz>115 && hz<125?2:hz>55 && hz<65?1:pit_scale;
++        if(scale!=pit_scale){pit_scale=scale;fps_apply();}
++    }
++    base=now;first=vc;
++}
+ /* Widescreen: On (the default) the original's layout with its Widescreen on
+@@ -16509,3 +16528,3 @@
+     if(world_loader_behind())fps_hold=60;else if(fps_hold>0)fps_hold--;
+-    street_vblanks=fps_hold>0?2:1;fps_held_frames+=fps_hold>0;
++    street_vblanks=fps_hold>0?2*pit_scale:pit_interval();fps_held_frames+=fps_hold>0;
+ }
+@@ -16523,3 +16542,3 @@
+     }
+-    if(page==PAGE_DEBUG){*n=2;return DEBUG_ROWS;}
++    if(page==PAGE_DEBUG){*n=in_emulator?3:2;return DEBUG_ROWS;}
+     if(page==PAGE_GAMEPLAY){*n=7;return GAME_ROWS;}
+@@ -16627,3 +16646,6 @@
+         int op=vrows[opt_row].op;
+-        if(op==OP_OPENCITY) {
++        if(op==OP_PITLANE) {
++            l1="Up to 120 fps at 120 Hz. Detail 70 m, mirror off.";
++            l2="Switch off to restore your video settings.";
++        } else if(op==OP_OPENCITY) {
+             if(opt_val[OP_OPENCITY]){l1="All of Bayview open to explore, no barriers.";l2="Your career, races and shops stay as they are.";}
+@@ -16664,3 +16686,3 @@
+             if(r->op==OP_CAMERA){cam.view=option_view();cam.ready=0;}   /* the pause's: the race on in it */
+-            if(r->op==OP_FPS)fps_apply();
++            if(r->op==OP_FPS || r->op==OP_PITLANE)fps_apply();
+             if(r->op==OP_EXPAND)wide_apply();
+@@ -24568,3 +24590,4 @@
+         int ticks=dt_vc?(int)(dt_now-dt_vc):(int)roundf(elapsed*60.f);dt_vc=dt_now;
+-        float dt=(ticks<0?0:ticks>4?4:ticks)/60.f;previous=start;
++        pit_detect(dt_now,start);
++        float dt=fminf(4.f/60.f,(ticks<0?0:ticks)/(60.f*pit_scale));previous=start;
+         if(speech_career_active)career_play_tick(dt);   /* the career's clock of play (CareerSpeech::HandleTick), for Rachel's garage lines */
+@@ -24579,3 +24602,6 @@
+          * frame 1115 with every car the same to the bit before). */
+-        sim_ticks+=(unsigned)lroundf(dt*60.f);
++        static float pit_fraction;
++        pit_fraction+=dt*60.f;
++        unsigned steps=(unsigned)pit_fraction;
++        pit_fraction-=steps;sim_ticks+=steps;
+         if(mode==MODE_DRIVE){int vb=(int)(elapsed*60.f+.5f);frame_hist[vb<=1?0:vb>=4?3:vb-1]++;

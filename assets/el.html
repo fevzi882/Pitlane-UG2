@@ -1,0 +1,386 @@
+<!doctype html><html lang="el" dir="ltr"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"><title>Pitlane</title>
+<style>
+:root{--c0:#f6faf9;--c1:#e9f2ee;--c2:#dae8e3;--c3:#14201e;--c4:#40504a;--c5:#006b58;--c6:white;--c7:#b5f1df;/*palette*/}
+*{box-sizing:border-box}body{margin:0;background:var(--c0);color:var(--c3);font:16px/1.45 Roboto,Arial,sans-serif}main{max-width:660px;margin:auto;padding:14px 16px 120px}header,.row,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header{height:56px;font-size:21px;letter-spacing:-.6px}strong{color:var(--c5)}h1,h2,p{margin:0}h1{font-size:33px;line-height:1.14;font-weight:450;letter-spacing:-1px;margin:15px 0 10px}h2{font-size:20px;font-weight:500;margin:4px 0 12px}p,small{color:var(--c4);font-size:14px}section{background:var(--c1);border-radius:26px;padding:18px;margin:12px 0}.hero{background:var(--c7);padding:24px}.hero svg{width:100%;height:126px;color:var(--c5)}button,input,select{font:inherit;color:var(--c3);background:var(--c2);border:0;padding:0 14px;min-height:48px;border-radius:24px;font-weight:500;max-width:100%}button{cursor:pointer;font-size:14px}button:active{opacity:.65}button:disabled{opacity:.4}.primary,.selected{color:var(--c6);background:var(--c5)}.wide{width:100%;margin-top:14px;min-height:54px;font-size:16px}.row{margin:8px 0}.row>*{min-width:0}.row input,.row select{width:48%;text-align:right;border-radius:14px;background:var(--c0)}input:focus,select:focus{outline:2px solid var(--c5)}label{font-size:15px}.chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.chips button{min-height:42px}nav{overflow:auto;padding:6px 0;position:sticky;top:0;background:var(--c0);z-index:2}nav button{flex:1;white-space:nowrap;padding:0 11px}footer{background:var(--c1);position:fixed;bottom:0;left:0;right:0;padding:12px 16px;box-shadow:0 -2px 12px #0001;justify-content:center}footer button{flex:1;max-width:200px;padding:0 8px}details{margin:15px 0}summary{color:var(--c5);padding:10px 0;font-weight:500}.num{font-size:27px;font-weight:500;letter-spacing:-.5px}.line{padding:12px 0;border-bottom:1px solid var(--c2)}.line:last-child{border:0}.mark{font-size:26px;letter-spacing:-3px;font-style:italic;font-weight:bold;color:var(--c5);margin-right:10px}code{overflow-wrap:anywhere;font-size:13px}select{width:100%}
+.pick{display:flex;align-items:center;gap:14px;min-height:60px}.pick input{width:22px;height:22px;flex-shrink:0;accent-color:var(--c5)}nav button{padding:0 9px} header select{width:auto;max-width:52%;font-size:15px}button{overflow-wrap:anywhere}footer button{font-size:13px;padding:0 4px}h1,h2{overflow-wrap:anywhere}nav{flex-wrap:wrap}.row span{flex:1;overflow-wrap:anywhere}.locale{padding:13px 16px;min-height:58px;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:start;margin-bottom:5px;border-radius:18px}.locale span+span{font-size:12px;opacity:.8;text-align:end}main.languageScreen{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;padding:6px 16px 0;box-sizing:border-box;background:var(--c0)}
+.languageScreen header{flex:none}
+.searchLang{flex:none;position:relative;z-index:1;margin:6px 0 10px;padding:8px;background:var(--c1)}
+.searchLang input[type=search]{font-size:16px;color:var(--c3);background:var(--c2);min-height:48px}
+.searchLang input::placeholder{color:var(--c4);opacity:1}
+#langs{flex:1 1 0%;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;position:relative;isolation:isolate;padding-bottom:16px}
+#langs .locale span{min-width:0;overflow-wrap:anywhere}
+@media(max-height:360px){main.languageScreen{padding-top:0}.languageScreen header{height:48px}.searchLang{padding:4px;margin:2px 0 5px}}.searchLang input{width:100%}.language{max-width:52%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}input[type=number],code{direction:ltr;unicode-bidi:isolate}body{overflow-wrap:anywhere}footer button{line-height:1.2;padding:8px 5px}footer{max-height:135px;overflow:auto}nav{max-height:128px;overflow:auto}main{padding-bottom:150px}nav button{white-space:normal}header{gap:3px}#reportPanel label{display:block;margin-bottom:14px}#reportPanel .pick{display:flex;align-items:center;gap:12px;min-height:42px;margin-bottom:6px}#reportPanel select,#findLog{display:block;width:100%;margin-top:6px;border-radius:16px}#preview{background:var(--c0);padding:14px;border-radius:16px;font:12px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:28vh;overflow:auto;text-align:left}#totals{color:var(--c5);font-weight:600}#exportLog{margin-top:16px}#reportPanel small{display:block}.supportCard{padding:16px;margin-bottom:0}.versionLine{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:13px;padding:1px 2px 14px;border-bottom:1px solid var(--c2)}.versionLine span{background:var(--c2);color:var(--c3);padding:2px 7px;border-radius:10px;font-size:12px}.versionLine small{margin-left:auto;font-size:12px;color:var(--c4)}.supportCard .wide{margin:14px 0 0;height:auto;min-height:48px;white-space:normal;overflow-wrap:anywhere}main:has(.supportCard){padding-bottom:22px}.line code,section small{overflow-wrap:anywhere}:root{--h:354;--a:6;--c0:hsl(var(--h),51%,7%);--c1:hsl(var(--h),38%,16%);--c2:hsl(var(--h),30%,24%);--c3:#fff8f8;--c4:hsl(var(--h),35%,85%);--c5:hsl(var(--a),99%,80%);--c6:hsl(var(--a),76%,13%);--c7:hsl(var(--h),44%,21%);color-scheme:dark}
+body{background:linear-gradient(var(--c0) 42%,hsl(var(--h),82%,13%)) fixed;min-height:100vh}
+section{background:linear-gradient(145deg,hsla(var(--h),27%,22%,.79),hsla(var(--h),52%,20%,.76));border:1px solid #ffffff26;border-radius:23px}
+main.landing{position:relative;isolation:isolate;padding:10px 15px 102px!important;--sky:clamp(258px,69vw,312px)}
+.wash{position:absolute;inset:0 0 auto;height:var(--sky);z-index:-1;background:radial-gradient(ellipse at 95% 48%,hsla(var(--a),83%,62%,.29),transparent 65%),linear-gradient(hsl(var(--h),85%,10%),hsl(var(--h),89%,24%) 58%,var(--c0))}
+.landing header{padding:0 5px;font-size:23px}.landing header>div{font-weight:600}.landing header button{background:transparent;padding:0 4px;font-weight:400}.landing .mark{font-size:23px}.cover{height:calc(var(--sky) - 68px);padding:14px 6px;width:100%}.cover h1{font-size:clamp(52px,17vw,80px);letter-spacing:-3px;font-weight:300;margin:9px 0 0}.cover h1 i{font-style:normal;color:var(--c5)}.cover b{display:block;font-size:clamp(17px,5vw,23px);line-height:1.2;margin-top:6px}.cover small{color:#fff}.landing section{margin:14px 0 0}.landing .launch{margin-top:0;padding:15px 11px 12px}.launch h2{display:flex;gap:9px;align-items:center;margin:0 5px 13px;font-size:17px;font-weight:600}.launch h2 svg{color:var(--c5);width:21px}.launch h2 small{margin-inline-start:auto;font-size:12px}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}.actions button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;background:transparent;font-size:13px;line-height:1.27;padding:12px 2px 9px;border-radius:17px;overflow-wrap:anywhere;min-width:0}.actions button:first-child,.dock .here{background:hsla(var(--a),86%,78%,.22);color:var(--c5)}.actions svg{width:29px;height:29px;color:var(--c5)}
+.dock{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--c0);border-top:1px solid #ffffff21;padding:9px 14px 12px;gap:7px;justify-content:center}.dock button{display:flex;align-items:center;justify-content:center;gap:10px;background:transparent;flex:1;max-width:300px;font-size:16px;font-weight:600;min-height:52px;border-radius:27px}.dock svg{width:24px}
+.colors .cover h1{font-size:35px;letter-spacing:-1px;overflow-wrap:anywhere}.colors .cover{padding-top:48px}.tones{display:flex;justify-content:space-between;gap:6px;margin-bottom:22px}.tones button{flex:1;padding:0;border-radius:50%;max-width:49px;aspect-ratio:1;min-height:0;background:linear-gradient(155deg,hsl(var(--sw),90%,71%),hsl(var(--sw),78%,28%));border:1px solid #ffffff60}.tones [aria-pressed=true]{outline:2px solid white;outline-offset:3px}.tones [aria-pressed=true]:before{content:'✓';font-size:21px}.colors input{display:block;appearance:none;-webkit-appearance:none;min-height:0;height:16px;margin:14px 0 24px;width:100%;padding:0;background:linear-gradient(to right,#fc5454,#eef051,#49df72,#48dcfa,#6060ff,#ff55ef,#fc5454);direction:ltr}.colors input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border:4px solid white;border-radius:50%;background:var(--c0);box-shadow:0 1px 6px #0009}.colors label{display:block;padding:0;background:none;color:var(--c4)}.colors h2{color:var(--c5)}
+.rankActions button{font-size:15px;margin-top:9px;min-height:46px}.rankActions p{font-size:13px;margin:10px 3px;line-height:1.4}.rankActions button:disabled{opacity:1;background:rgba(255,255,255,.05);color:var(--c4)}.rankActions button{white-space:normal;overflow-wrap:anywhere;padding:10px}.rankActions p{line-height:1.5;font-size:14px}</style><main id="app"></main>
+<script>
+'use strict';
+const uiCode='el';
+const languages=/*LIST*/null;
+let choosing=false,langNames=null;
+function escLang(t){return esc(t).replace(/'/g,'&#39;')}
+function languageMenu(){
+ choosing=true;root.className='languageScreen';
+ if(!langNames){
+  langNames={};
+  let names,turkish;
+  try{names=new Intl.DisplayNames([uiCode],{type:'language',fallback:'none'});turkish=new Intl.DisplayNames(['tr'],{type:'language',fallback:'none'})}catch(e){}
+  Object.keys(languages).forEach(k=>{
+   let label=languages[k][1],alt='';
+   try{label=names.of(k)||label;alt=turkish.of(k)||''}catch(e){}
+   langNames[k]=[label,alt]
+  })
+ }
+ root.innerHTML='<header><button onclick="draw();scrollTo(0,0)">‹ Pitlane</button><strong>🌐 '+Object.keys(languages).length+'</strong></header><section class="searchLang"><input dir="auto" aria-label="Search" type="search" placeholder="🔍  Türkçe, English, Español…" oninput="filterLanguages(this.value)"></section><div id="langs"></div>';
+ filterLanguages('');scrollTo(0,0)
+}
+function chooseLanguage(k){if(k===uiCode){draw();scrollTo(0,0)}else Pit.language(k)}
+function filterLanguages(query){
+ let normalize=s=>s.normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').trim();
+ let q=normalize(query);document.getElementById('langs').scrollTop=0;
+ document.getElementById('langs').innerHTML=Object.keys(languages).filter(k=>normalize(k+' '+languages[k].join(' ')+' '+langNames[k].join(' ')).includes(q)).sort((a,b)=>a===uiCode?-1:b===uiCode?1:langNames[a][0].localeCompare(langNames[b][0])).map(k=>'<button class="locale '+(k===uiCode?'selected':'')+'" onclick="chooseLanguage(this.dataset.code)" data-code="'+k+'"><span dir="auto">'+escLang(languages[k][0])+'</span><span dir="auto">'+(k===uiCode?'✓ ': '')+escLang(langNames[k][0])+' · '+k+'</span></button>').join('')||'<p>0</p>'
+}
+
+function traceEvent(id){try{if(typeof Pit!=='undefined'&&Pit.trace)Pit.trace(id)}catch(e){}}
+if(typeof window!=='undefined')window.addEventListener('error',()=>traceEvent(10));
+function logButton(){return '<button class="wide" onclick="openLogs()">↓  Εξαγωγή αρχείου καταγραφής</button>'}
+let logView=null,logText='',logY=0;
+const L=["Advanced logs", "Scope", "Current session", "Last error and context", "All history", "Search", "Errors only", "Include device model and WebView version", "File format", "Save contents and file paths are excluded.", "Export report", "No matching events", "events", "errors"];
+function openLogs(){root.className="";
+ logY=window.scrollY;
+ logView=JSON.parse(Pit.logData());
+ root.innerHTML='<header>'+btn('‹','closeLogs()')+'<strong>'+L[0]+'</strong></header><section id="reportPanel">'+
+ '<label>'+L[1]+'<select id="scope" onchange="previewLogs()">'+L.slice(2,5).map((t,i)=>'<option value="'+i+'">'+t+'</option>').join('')+'</select></label>'+
+ '<label>'+L[5]+'<input type="search" id="findLog" placeholder="N2SV, SFO, MODE1…" oninput="previewLogs()"></label>'+
+ '<label class="pick"><input id="errors" type="checkbox" onchange="previewLogs()">'+L[6]+'</label>'+
+ '<label class="pick"><input id="device" type="checkbox" onchange="previewLogs()">'+L[7]+'</label>'+
+ '<label>'+L[8]+'<select id="fmt" onchange="previewLogs()"><option>TXT</option><option>JSON</option><option>CSV</option></select></label>'+
+ '<p id="totals" aria-live="polite"></p><pre id="preview" dir="ltr"></pre><small>'+L[9]+'</small>'+
+ '<button class="wide primary" id="exportLog" onclick="sendLogs()">'+L[10]+'</button></section>';
+ previewLogs();scrollTo(0,0)
+}
+function closeLogs(){logView=null;logText='';draw();scrollTo(0,logY)}
+function logRows(body,scope,only,q){
+ let rows=[];
+ for(let line of body.split('\n')){
+ let match=line.trim().match(/^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d [+-]\d{4})\s+([A-Z]+) ([A-Z0-9_ .:-]+)$/);
+ if(match)rows.push({time:match[1],level:match[2],event:match[3]})
+ }
+ if(scope===0){let i=rows.length-1;while(i>=0&&rows[i].event!=='APP_OPEN')i--;rows=rows.slice(Math.max(i,0))}
+ if(scope===1){
+ let j=rows.length-1;while(j>=0&&rows[j].level!=='ERROR')j--;
+ let i=j;while(i>0&&j-i<30&&rows[i].level!=='START'&&rows[i].event!=='APP_OPEN')i--;
+ rows=rows.slice(Math.max(0,i),j+1)
+ }
+ return rows.filter(r=>(!only||r.level==='ERROR')&&[r.time,r.level,r.event].join(' ').includes(q.trim().toUpperCase()))
+}
+function renderLogs(meta,rows,fmt){
+ let keys=Object.keys(meta);
+ if(fmt==='JSON')return JSON.stringify({summary:meta,events:rows},null,2);
+ if(fmt==='CSV'){
+ let quote=x=>{let val=String(x);if(/^[\s=+@-]/.test(val))val="'"+val;return '"'+val.replace(/"/g,'""')+'"'};
+ return [['time','level','event',...keys],...rows.map(r=>[r.time,r.level,r.event,...keys.map(k=>meta[k])])].map(a=>a.map(quote).join(',')).join('\r\n')
+ }
+ return keys.map(k=>k+' = '+meta[k]).join('\n')+'\n\n'+rows.map(r=>r.time+'  '+r.level+' '+r.event).join('\n')
+}
+function previewLogs(){
+ const el=id=>document.getElementById(id),d=logView,scope=+el('scope').value;
+ const rows=logRows(d.rows||'',scope,el('errors').checked,el('findLog').value);
+ const meta={app:d.app,build:d.build,android:d.android,generated:d.generated,android_api:d.api,language:d.language,scope:['session','last_error','history'][scope],events:rows.length,errors:rows.filter(r=>r.level==='ERROR').length};
+ if(el('device').checked){meta.model=d.model;meta.webview=d.webview||'N/A'}
+ const fmt=el('fmt').value;
+ logText=rows.length?renderLogs(meta,rows,fmt):'';
+ el('preview').textContent=logText||L[11];el('preview').scrollTop=0;
+ el('totals').textContent=meta.events+' '+L[12]+' · '+meta.errors+' '+L[13]+' · '+(new Blob([logText]).size/1024).toFixed(1)+' KB';
+ el('exportLog').disabled=!logText;el('exportLog').textContent=L[10]+' · '+fmt
+}
+function sendLogs(){if(logText)Pit.exportLog(document.getElementById('fmt').value.toLowerCase(),logText)}
+
+const root=document.getElementById('app'),sizes=[0,268,272,286,302,302,548,592,888,1156,1268,1544,1548,1584,1700,1720,1724,1832];
+let b,orig,kind,v,n,tab,slot,historyList=[],redoList=[],demo=false;
+function get(a,o,z=1){let r=0;for(let i=z-1;i>=0;i--)r=r*256+a[o+i];return r}
+function put(a,o,x,z=1){for(let i=0;i<z;i++){a[o+i]=x&255;x>>>=8}}
+function hash(a,i,end){let h=2166136261;for(;i<end;i++)h=Math.imul(h^a[i],16777619);return h>>>0}
+function str(a,o,z){return String.fromCharCode.apply(null,a.slice(o,o+z)).split('\0')[0]}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+let fileError='';
+let viewOnly=false,saveEnd=0;
+function raceStart(){return v>=17?saveEnd-4-2*n:12+sizes[v]}
+function careerEnd(w,m,a){
+ if(w<17)return 16+sizes[w]+(w>=5?m*2:0);
+ let end=a.length;
+ if(w===17&&end>1848+2*m&&a.subarray(1848+2*m).every(x=>x===0)&&hash(a,12,1844+2*m)===get(a,1844+2*m,4))return 1848+2*m;
+ return end
+}
+function compatible(a,m,end){
+ let ids=end-4-2*m;
+ if(m<1||m>1024||ids<24+2*m||!a.subarray(24,24+m).every(x=>x<=8))return false;
+ for(let i=0;i<m;i++)if((get(a,ids+2*i,2)&0xfc00)!==0xc000)return false;
+ return true
+}
+function check(a){
+ let k=str(a,0,4),w=get(a,4,4),m=get(a,8,4),l=a.length;
+ function need(x,msg,code='HASH',extra=''){
+ if(x)return;
+ let desc=k+' '+code+' '+l+' B'+(k==='N2PF'?'':' V'+w+' N'+m)+(extra?' '+extra:'');
+ try{Pit.diagnostic(desc)}catch(ignore){}
+ throw Error((msg||({})[code]||'Μη υποστηριζόμενο μέγεθος αρχείου ή έκδοση.')+'\n'+desc)
+ }
+ if(k==='N2SV'){
+ need(w>0,null,'VERSION');
+ let end=careerEnd(w,m,a);
+ if(w<17){
+ need(m<=(w<9?128:256),null,'COUNT');
+ need(l>=end,null,'SIZE','MIN '+end);
+ }else need(l>=28,null,'SIZE');
+  need(hash(a,12,end-4)===get(a,end-4,4),'Μη έγκυρο άθροισμα ελέγχου σταδιοδρομίας. Δοκιμάστε το αρχικό αντίγραφο ασφαλείας.');
+ if(w>=11&&w<17){need(a[781]<5&&a[537]<=5,null,'GARAGE',a[781]+' '+a[537]);need(a[692]<=6,null,'STAGE',a[692])}
+ }else if(k==='N2MC'){
+ need(w>0,null,'VERSION');
+ need(m<=Math.floor((l-24)/168),null,'COUNT');
+ need(get(a,12,4)===118&&get(a,16,4)===34,null,'LAYOUT',get(a,12,4)+' '+get(a,16,4));
+ need(l===24+168*m,null,'SIZE','EXPECTED '+(24+168*m));
+ need(hash(a,24,l)===get(a,20,4),'Μη έγκυρο άθροισμα ελέγχου αυτοκινήτου.');
+ for(let j=0;j<m;j++){let o=40+j*168,t=o+118;need(a.slice(o-16,o).indexOf(0)>0&&a[o+13]===5&&a[o]<150&&a[t+14]===1,null,'CAR',j+1);
+ for(let i=0;i<9;i++)need(a[t+i]<=3&&a[t+17+i*2]<16,null,'CAR',j+1);
+ for(let i=9;i<14;i++)need(Math.abs((a[t+i]<<24)>>24)<=3,null,'TUNE',j+1)}
+ }else if(k==='N2PF'){need(l===20,null,'SIZE','EXPECTED 20');w=0;m=0}
+ else throw Error('Επιλέξτε ένα OpenUG2 DATA.BIN από CAREER, MYCARS ή PROFILE.');
+ return [k,w,m]
+}
+let secure=false,paired=false;function acceptFile(data,test=false,lock=false,pair=false,priorData=""){try{let a=Uint8Array.from(atob(data),c=>c.charCodeAt(0));let info=check(a);fileError="";[kind,v,n]=info;
+ saveEnd=kind==='N2SV'?careerEnd(v,n,a):0;
+ viewOnly=kind==='N2SV'&&v>=17&&!(v===17&&n<=256&&saveEnd===1848+2*n)&&!compatible(a,n,saveEnd);
+ if(kind==='N2SV'&&v>=17)traceEvent(viewOnly?14:13);
+ orig=a;b=a.slice();secure=lock;paired=pair;demo=test;oldRanks=previousRanks(priorData);resetMap(test);historyList=[];redoList=[];slot=kind==='N2SV'&&v>=11&&v<17?b[781]:0;tab=kind==='N2MC'?1:0;draw();scrollTo(0,0);return true}catch(e){traceEvent(8);fileError=e.message;if(!b){draw();scrollTo(0,0)}else alert(e.message);return false}}
+function encoded(a){return btoa(String.fromCharCode.apply(null,a))}
+function sample(){let a=new Uint8Array(1748);a.set([78,50,83,86,16,0,0,0,4]);a[537]=1;a[553]=5;a[672]=1;a[692]=1;a[693]=255;a.fill(254,777,781);a.set(a.slice(540,658),784);a.set(a.slice(658,692),1374);put(a,12,14500,4);put(a,16,2300,4);put(a,1744,hash(a,12,1744),4);acceptFile(encoded(a),true)}
+function output(){if(viewOnly)throw Error('🔒');let a=b.slice();
+ if(kind==='N2SV'&&v>=17){for(let i=0;i<a.length;i++)if(a[i]!==orig[i]&&(i<12||i>=24+n||i>=24&&a[i]>8))throw Error('🔒');}
+ if(kind==='N2SV'){let pos=saveEnd-4;put(a,pos,hash(a,12,pos),4)}if(kind==='N2MC')put(a,20,hash(a,24,a.length),4);check(a);return a}
+function savedDirect(data){let previous=orig;orig=Uint8Array.from(atob(data),c=>c.charCodeAt(0));b=orig.slice();if(kind==='N2SV'){
+ oldRanks=previousRanks(encoded(previous));for(let item of historyList.concat(redoList))item.a.set(orig.slice(saveEnd-4,saveEnd),saveEnd-4)
+ }else{historyList=[];redoList=[]}draw()}
+function save(bak){if(demo||viewOnly)return;try{
+if(!bak&&!dirty()){alert('Δεν υπάρχουν αλλαγές για αποθήκευση.');return}
+if(!confirm(bak?'Επαναφορά του πιο πρόσφατου αντιγράφου ασφαλείας; Οι μη αποθηκευμένες επεξεργασίες θα χαθούν. Κλείστε πρώτα το PPSSPP.':'Κλείστε πρώτα το PPSSPP. Δημιουργία αντιγράφων ασφαλείας και αντικατάσταση αυτής της αποθήκευσης;'))return;
+Pit.save(bak?'':encoded(output()),bak)}catch(e){traceEvent(9);alert(e.message)}}
+function dirty(){return b&&b.some((x,i)=>x!==orig[i])}
+function back(){if(tuning){draw();scrollTo(0,0);return true}if(logView){closeLogs();return true}if(choosing){draw();return true}if(performancePage){draw();return true}if(!b)return false;if(!dirty()||confirm('Απόρριψη αλλαγών και επιστροφή στο σπίτι;')){b=null;draw();scrollTo(0,0)}return true}
+function pick(){if(!dirty()||confirm('Απόρριψη των τρεχουσών τροποποιήσεων;'))Pit.pick(false)}
+function edit(name,fn){let a=b.slice();fn();if(a.some((x,i)=>x!==b[i])){if(!demo)traceEvent(kind==="N2PF"?3:tab);historyList.push({a,name});if(historyList.length>100)historyList.shift();redoList=[]}draw()}
+function undo(rev){let from=rev?redoList:historyList,to=rev?historyList:redoList;if(!from.length)return;if(!demo)traceEvent(rev?5:4);let item=from.pop();to.push({a:b,name:item.name});b=item.a;draw()}
+function changeTab(t){tab=t;draw();scrollTo(0,0)}
+function write(o,x,z){put(b,o,x,z);if(kind==='N2SV'&&v>=11&&o>=540&&o<692)put(b,o<658?784+118*b[781]+o-540:1374+34*b[781]+o-658,x,z)}
+function field(title,o,max=255,z=1,min=0,opts=null){
+ let x=get(b,o,z);if(min<0&&x>127)x-=256;
+ let action='update(this,'+o+','+min+','+max+','+z+')';
+ return '<label class="row"><span>'+title+'</span>'+(opts?'<select onchange="'+action+'">'+opts.map((s,i)=>'<option value="'+i+'" '+(i===x?'selected':'')+'>'+s+'</option>').join('')+'</select>':'<input type="number" inputmode="'+(min<0?'text':'numeric')+'" min="'+min+'" max="'+max+'" value="'+x+'" onchange="'+action+'">')+'</label>'}
+function update(el,o,min,max,z){let x=Number(el.value);if(!el.value||!Number.isInteger(x)||x<min||x>max){alert('Εισαγάγετε έναν ακέραιο αριθμό ('+min+' – '+max+').');draw();return}edit(el.parentNode.firstChild.textContent,()=>write(o,x,z))}
+function section(t,s){return '<section><h2>'+t+'</h2>'+s+'</section>'}
+function btn(t,fn,cls=''){return '<button class="'+cls+'" onclick="'+fn+'">'+t+'</button>'}
+function chips(s){return '<div class="chips">'+s+'</div>'}
+let performancePage=false;
+function perfTools(){return section('PPSSPP · No folder required','<p>Launch ISO → Pause → Create game config (if needed) → Settings → Graphics.</p><div class="line">System → PSP CPU clock → Auto (0)</div><div class="line">1× PSP · MSAA off · Texture scaling off · Frame skipping off</div>'+btn('Open PPSSPP','Pit.performanceTool(17)','wide primary'))+section('Game profile','<code style="overflow-wrap:anywhere">NFSU20001_ppsspp.ini</code><p>Close PPSSPP. Open the existing file to apply or restore, or save a new file in PSP/SYSTEM. Downloads will not activate it.</p>'+btn('Open profile file','Pit.performanceTool(15)','wide primary')+btn('Save new profile','Pit.performanceTool(16)','wide')+btn('Select PSP or SYSTEM','Pit.performanceTool(14)','wide'))+section('PPSSPP · ISO','<p>PSP → SYSTEM → NFSU2VIEW → options.sav</p>'+btn('PSP · 🔍 options.sav','Pit.performanceTool(8)','wide'))+'<details><summary style="padding:16px;cursor:pointer">Developer · main.c</summary>'+section('Pitlane Live · 120 Hz','<p>main.c → main-pitlane.c · Rebuild required · ISO unchanged</p>'+btn('Pitlane-Live.patch / .zip','Pit.performanceTool(9)','wide')+btn('Built-in patch','Pit.performanceTool(13)','wide'))+'</details>'}
+function perfIntro(){root.className="";scrollTo(0,0);
+ performancePage=true;
+ root.innerHTML=btn('‹ Σπίτι','draw()')+perfTools()+section('PPSSPP • Απόδοση','<p>Κλείστε το PPSSPP. Επιλέξτε options.sav δίπλα στο EBOOT.PBP στο PSP/GAME/NFSU2VIEW. Εάν λείπει, αλλάξτε μια ρύθμιση βίντεο στο παιχνίδι και βγείτε από το μενού.</p>'+btn('options.sav ↗','Pit.optionsFile()','wide'))+section('120 FPS • Πειραματικό','<p>Η επιδιορθωμένη έκδοση χρειάζεται λειτουργία Pitlane και 120 Hz σε PPSSPP. Το αρχικό στοχεύει έως και 60 FPS. Η χρήση 120 Hz χωρίς το patch μπορεί να αλλάξει την ταχύτητα του παιχνιδιού.</p>')
+}
+function showPerf(on,live,detail,fps,mirror){
+ performancePage=true;
+ let target=live?'120':on&&!fps?'30':'60';
+ root.innerHTML=btn('‹ Σπίτι','draw()')+section('Λειτουργία απόδοσης','<p>'+(live?'Οι ρυθμίσεις επισημάνθηκαν για την ενημερωμένη έκδοση κώδικα Pitlane':'Τυπικές ρυθμίσεις OpenUG2')+'</p><h1>'+(on?'Ενεργό':'Απενεργοποίηση')+'</h1><p>Στόχος μέχρι '+target+' FPS · λεπτομέρεια 70 m · Καθρέφτης απενεργοποιημένος</p>'+(!live&&!on?btn('30 FPS','lowPreset()','wide primary'):'')+btn(on?'Απενεργοποίηση':'Ενεργοποίηση','applyPerf('+on+','+live+')','wide primary')+btn('Αλλαγή αρχείου','Pit.optionsFile()','wide'))+
+ section('Αποθηκευμένες ρυθμίσεις βίντεο','<p>'+(fps?60:30)+' FPS · '+(detail===10?'Αυτόματο':(70+detail*20)+' m')+' · Καθρέφτης '+(mirror?'εκτός λειτουργίας':'επάνω')+'</p><p>'+(live?'Αυτή η λειτουργία παρακάμπτει προσωρινά αυτές τις ρυθμίσεις. Εναλλάξτε το στις Επιλογές → Εντοπισμός σφαλμάτων → Λειτουργία Pitlane.':'Η εφαρμογή αποθηκεύει τις προηγούμενες ρυθμίσεις σας. Επιλέξτε το ίδιο αρχείο για να απενεργοποιήσετε τη λειτουργία πριν την απεγκατάσταση.')+'</p>')+section('Εφαρμογή αλλαγών','<p>Δημιουργήστε αντίγραφα ασφαλείας του αρχείου πρώτα. Θα επεξεργαστεί απευθείας. Κρατήστε το PPSSPP κλειστό και μετά ξεκινήστε το παιχνίδι κανονικά χωρίς να φορτώσετε μια κατάσταση αποθήκευσης.</p><p>'+(live?'Απαιτεί οθόνη 120 Hz και DisplayRefreshRate ανά παιχνίδι = 120. Το FPS εξαρτάται από το υλικό.  [DisplayRefreshRate = 120]':'Δεν εντοπίστηκε ενημέρωση κώδικα 120 FPS. Διατηρήστε το PPSSPP στα 60 Hz.')+'</p>')
+}
+function lowPreset(){if(confirm('30 FPS · 70 m · Mirror off?'))Pit.lowMode()}
+function applyPerf(on,live){if(confirm('Κλείστε το PPSSPP πριν γράψετε το options.sav. '+(on?'Απενεργοποίηση της λειτουργίας;':live?'Ενεργοποίηση πειραματικής λειτουργίας;':'Ενεργοποίηση λειτουργίας 60 FPS;')))Pit.applyMode()}
+
+function versionLine(){
+ let x={};try{x=JSON.parse(Pit.versionInfo())}catch(ignore){}
+ return '<strong>Pitlane UG2'+(x.version?' v'+esc(String(x.version)):'')+'</strong>'+(x.android?'<small>Android '+esc(String(x.android))+' · API '+Number(x.api)+'</small>':'')
+}
+let tuning=false,hue=354,accent=6
+const labels=["Home", "Settings", "Appearance", "Palette", "Background", "Accent", "Reset", "Quick access"],tones=[[354,6],[24,36],[163,153],[207,193],[252,260],[314,330]]
+try{[hue,accent]=JSON.parse(Pit.getTone())}catch(ignore){}
+function paint(){
+ if(!document.documentElement)return
+ let s=document.documentElement.style
+ s.setProperty('--h',hue);s.setProperty('--a',accent)
+}
+paint()
+function setTone(h,a){
+ hue=Number(h);accent=Number(a);paint()
+ for(let id of ['skyHue','glowHue'])document.getElementById(id).value=id==='skyHue'?hue:accent
+ document.querySelectorAll('.tones button').forEach((x,i)=>x.setAttribute('aria-pressed',tones[i][0]===hue&&tones[i][1]===accent))
+}
+function storeTone(){try{Pit.putTone(hue,accent)}catch(ignore){}}
+function glyph(i){
+ let d=['M3 7h7l2 2h9v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z M3 8V5a1 1 0 0 1 1-1h5l3 3h7v2','M6 3h8l5 5v13H5V3z M14 3v6h5 M9 13h6M9 17h4','M3 18a10 10 0 1 1 18 0H3z M11 15l6-6 M6 12h1M9 8l.5 1M13 7v1','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M10 8l6 4-6 4z','M3 17h18v-5l-2-1-2-5H7l-2 5-2 1v5 M5 11h14M6 14h2m8 0h2M5 17v2m14-2v2','M10 3h4l.6 2.4 2.1 1.2 2.4-.6 2 3.5-1.8 1.7v2l1.8 1.7-2 3.5-2.4-.6-2.1 1.2-.6 2.2h-4L9.4 19l-2.1-1.2-2.4.6-2-3.5 1.8-1.7v-2L3 9.5 5 6l2.3.6 2.1-1.2z M15.3 12a3.3 3.3 0 1 1-6.6 0 3.3 3.3 0 1 1 6.6 0','M4 20V4m0 1c6-5 10 5 16 0v10c-6 5-10-5-16 0','M12 2v20M2 12h20M5 5l14 14M5 19L19 5'][i]
+ return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'
+}
+const art='<div class="wash" aria-hidden="true"></div>'
+function dock(){
+ return '<div class="dock"><button class="'+(!tuning?'here':'')+'" onclick="draw();scrollTo(0,0)">'+glyph(4)+labels[0]+'</button><button class="'+(tuning?'here':'')+'" onclick="themePage()">'+glyph(5)+labels[1]+'</button></div>'
+}
+function themePage(){
+ tuning=true;root.className='landing colors'
+ root.innerHTML=art+'<header><b> Pitlane</b>'+btn('↺ '+labels[6],'setTone(354,6);storeTone()')+'</header><div class="cover"><h1>'+labels[2]+'</h1><small>OpenUG2 · PSP</small></div><section><h2>'+labels[3]+'</h2><div class="tones">'+tones.map(([h,a],i)=>'<button style="--sw:'+h+'" aria-label="'+labels[3]+' '+(i+1)+'" onclick="setTone('+h+','+a+');storeTone()"></button>').join('')+'</div>'+[0,1].map(i=>'<label>'+labels[4+i]+'<input type="range" id="'+(i?'glowHue':'skyHue')+'" min="0" max="359" oninput="'+(i?'setTone(hue,this.value)':'setTone(this.value,accent)')+'" onchange="storeTone()"></label>').join('')+'</section>'+dock()
+ setTone(hue,accent);scrollTo(0,0)
+}
+function home(){performancePage=false;return `<div class="cover"><small>OpenUG2 · PSP</small><h1 dir="ltr">UG<i>2</i></h1><b>Επεξεργαστής αποθήκευσης παιχνιδιού</b></div><section class="launch"><h2>${glyph(6)}${labels[7]}<small>PPSSPP</small></h2><div class="actions"><button onclick="Pit.tree()">${glyph(0)}<span>Ανοίξτε τον φάκελο αποθήκευσης</span></button><button onclick="pick()">${glyph(1)}<span>Ανοίξτε ένα μόνο αρχείο</span></button><button onclick="perfIntro()">${glyph(2)}<span>PPSSPP • Απόδοση</span></button><button onclick="sample()">${glyph(3)}<span>Δοκιμάστε ένα δείγμα καριέρας</span></button></div></section>
+<section><h2>Ποιον φάκελο να ανοίξω;</h2><p>Κλείστε το παιχνίδι. Επιλέξτε το φάκελο του προφίλ σας στο PSP/SAVEDATA. Τα DATA.BIN και PARAM.SFO διαβάζονται μαζί. Η κρυπτογράφηση PPSSPP Mode 1 εντοπίζεται αυτόματα.</p><div class="line">Καριέρα και γκαράζ<br><code>NFSU2VIEWCAREER</code></div><div class="line">Τα αυτοκίνητά μου<br><code>NFSU2VIEWMYCARS</code></div><div class="line">Όνομα προφίλ<br><code>NFSU2VIEWPROFILE</code></div></section><section><h2>Χρησιμοποιώντας την επεξεργασμένη αποθήκευση</h2><p>Πατήστε Αποθήκευση. Κάθε αποθήκευση αντικαθιστά το προηγούμενο αντίγραφο ασφαλείας εντός εφαρμογής. Η απεγκατάσταση διαγράφει το αντίγραφο ασφαλείας. Ξεκινήστε το παιχνίδι κανονικά χωρίς να φορτώσετε μια κατάσταση εξομοιωτή.</p></section><section class="supportCard"><div class="versionLine" dir="ltr">${versionLine()}</div>${logButton()}</section>`}
+function career(){
+let s=section('Μετρητά και φήμη',field('Μετρητά (＄)',12,4294967295,4)+chips([100000,1000000,99999999].map(x=>btn('$'+x.toLocaleString('el'),"edit('Μετρητά',()=>write(12,"+x+",4))")).join(''))+field('Φήμη (REP)',16,4294967295,4)+field('Ολοκληρωμένοι αγώνες αυτοκινήτου',20,4294967295,4));
+if(v>=17)return s; if(v<11)return s+'<p>Μόνο τα βασικά πεδία είναι επεξεργάσιμα σε παλαιότερες αποθηκευμένες θέσεις.</p>';
+s+=section('Γκαράζ και πόλη',field('Μετρητά που δαπανήθηκαν',1544,4294967295,4)+field('Ανοιχτές υποδοχές γκαράζ',537,5,1,Math.max(1,b[781]+1,...[0,1,2,3,4].map(i=>b[776+i]!==254&&i<b[537]?i+1:1)))+chips(btn('Ξεκλειδώστε 5 υποδοχές γκαράζ',"edit('Γκαράζ',()=>b[537]=5)")+btn('Επισήμανση SMS ως αναγνωσμένου',"edit('SMS',()=>b.set(b.slice(708,740),740))")+btn('Επαναφορά παραλαβών μετρητών',"edit('Παραλαβές μετρητών',()=>b.fill(0,1548,1556))")+(v>=15?btn('Επαναφορά σημείου αναπαραγωγής',"edit('Τοποθεσία',()=>b.fill(0,1728,1730))"):'')));
+s+=section('Σκηνική πρόοδος','<p>Οι μετρητές δεν ολοκληρώνουν τις αποστολές. Η αλλαγή σταδίων μπορεί να επηρεάσει τη σειρά της αποστολής.</p>'+field('Σκηνή',692,6,1,0,['Εισαγωγή','Stage 1','Stage 2','Stage 3','Stage 4','Stage 5','Ολοκληρώθηκε'])+field('Η διεύθυνση URL κερδίζει',694)+field('Η επιλογή κερδίζει',695)+field('Εξώφυλλα DVD',697)+field('Εξώφυλλα περιοδικών',698)+field('Το Outrun κερδίζει',699)+field('Το στάδιο κερδίζει',700,65535,2)+field('Προηγούμενος μέσος όρος REP',702,65535,2)+field('Στάδιο REP',704,4294967295,4));
+return s}
+function garage(){
+let mc=kind==='N2MC',active=!mc&&slot===b[781],opts='';
+for(let i=0;i<(mc?n:5);i++){if(!mc&&i!==b[781]&&(i>=b[537]||b[776+i]===254))continue;
+opts+='<option value="'+i+'" '+(slot===i?'selected':'')+'>'+(mc?esc(str(b,24+168*i,16)):'Γκαράζ '+(i+1)+(i===b[781]?' · Τρέχον':''))+'</option>'}
+if(!opts)return section('Τα αυτοκίνητά μου','Αποθηκεύστε πρώτα ένα αυτοκίνητο στο παιχνίδι.');
+let l=mc?40+168*slot:active?540:784+118*slot,t=mc?l+118:active?658:1374+34*slot;
+let s='<select aria-label="Αυτοκίνητο" onchange="slot=+this.value;draw()">'+opts+'</select>';
+if(b[t+14]===1){
+s+=section('Απόδοση',chips(btn('Όλα τα επίπεδα 3',"pack("+t+",3)")+btn('Ρυθμίσεις μετοχών',"pack("+t+",0)"))+'<p>Τα επίπεδα κυμαίνονται από 0 έως 3. Οι ρυθμίσεις στοκ επαναφέρουν επίσης μεμονωμένα εξαρτήματα.</p>'+['Κινητήρας','ECU','Turbo','Μετάδοση','Αναστολή','Nitro','Ελαστικά','Φρένα','Μείωση βάρους'].map((x,i)=>field(x,t+i,3)).join(''));
+s+=section('Συντονισμός','<p>Κάθε τιμή κυμαίνεται από −3 έως +3.</p>'+['σχέση μετάδοσης','Καμπύλη ροπής','Αναστολή','Downforce','Διάρκεια Nitro'].map((x,i)=>field(x,t+9+i,3,1,-3)).join('')+btn('Κεντράρετε όλα τα ρυθμιστικά',"edit('Συντονισμός',()=>{for(let i=9;i<14;i++)write("+t+"+i,0,1)})"))}
+let colors=['Κόκκινο','Πράσινο','Μπλε','Κίτρινο','κυανό','Λευκό','σταφύλι','Ροζ','Ασβέστης','Μωβ','Χρυσός'],neons=['Απενεργοποίηση',...colors,...colors.map(x=>x+' · Παλμός')];
+if(b[l+13]===5)s+=section('Εμφάνιση',field('Κωδικός βαφής',l,149)+field('Απόχρωση παραθύρου',l+12,3,1,0,['απόθεμα','Φως','Σκοτεινό','Limo'])+field('Πόρτες',l+113,2,1,0,['απόθεμα','Ψαλίδι','Πίσω μεντεσέδες'])+field('Υδραυλικά',l+112,3)+field('Λάμπα προβολέα',l+117,13)+field('Νίτρο καθαρισμός',l+77,62)+field('Υπερλάμψη',l+11,22,1,0,neons)+field('Κινητήρας νέον',l+115,22,1,0,neons)+field('Πορτμπαγκάζ νέον',l+116,22,1,0,neons))+section('Μετρητές',field('Στυλ',l+106,10)+['Χρώμα βελόνας','Χρώμα καντράν','φόντο'].map((x,i)=>field(x,l+107+i,11)).join(''));
+else s+='<p>Αποθηκεύστε ξανά στην πιο πρόσφατη έκδοση του παιχνιδιού για να επεξεργαστείτε την εμφάνιση.</p>';return s}
+function pack(t,x){edit('Πακέτο απόδοσης',()=>{for(let i=0;i<9;i++)write(t+i,x,1);if(!x)for(let i=16;i<34;i++)write(t+i,0,1)})}
+function rename(el){let val=el.value.trim();if(!/^[a-zA-Z0-9 _.-]{1,15}$/.test(val)){alert('Χρησιμοποιήστε 1–15 χαρακτήρες. Μόνο A–Z, a–z, ψηφία, κενά, τελείες, παύλες και κάτω παύλες.');draw();return}edit('Όνομα προφίλ',()=>{b.fill(0,4);b.set(Array.from(val,c=>c.charCodeAt(0)),4)})}
+let atlas=null,mode=0,selected=new Set(),filterStage=-1,advance=true;
+function resetMap(test){
+ mode=0;selected.clear();filterStage=-1;advance=true;
+ atlas=test?{rows:[1,1,2,2].map((stage,i)=>({stage,i,hidden:i%2===1,type:i,id:100+i,reward:3,later:false,group:0})),dvd:[2]}:null
+}
+function parseMap(a){
+ function ensure(x){if(!x)throw Error('Τα δεδομένα αγώνα δεν ταιριάζουν. Επιλέξτε career.n2cr από την ίδια εγκατάσταση.')}
+ let ver=get(a,4,4),count=get(a,8,4);
+ ensure(str(a,0,4)==='N2CA'&&ver>=9&&count===n&&n>0&&v>=13&&kind==='N2SV');
+ let pos=12+12*n;
+ function block(size,max){let num=get(a,pos,4);pos+=4;let base=pos;pos+=size*num;ensure(num<=max&&pos<=a.length);return Array.from({length:num},(_,i)=>base+i*size)}
+ block(16,6);block(26,24);block(4,40);block(20,256);block(40,32);block(12,64);block(12,64);
+ let dvd=block(208,40).filter(o=>a[o+1]===3).map(o=>a[o]);ensure(dvd.length<=16);
+ let records=block(32,1024);ensure(records.length===n);block(16,6);
+ let rows=[],place=0;
+ records.forEach((r,i)=>{
+ let o=12+12*i,stage=a[o+2],type=a[o+3],group=a[o+11],later=!!(a[o+10]&2);
+ if(later)ensure(i&&group&&rows[i-1].group===group&&rows[i-1].stage===stage);
+ place=later?place+1:0;
+ let key=0xc000|((place&3)<<8)|a[r];
+ ensure(stage<=5&&a[r+2]<=1&&key===get(b,raceStart()+2*i,2));
+ rows.push({stage,type,group,later,i,hidden:!!a[r+2],id:get(a,o,2),reward:a[o+8]})
+ });return {rows,dvd}
+}
+function loadMap(data,iso=false){try{let next=parseMap(Uint8Array.from(atob(data),c=>c.charCodeAt(0)));traceEvent(6);next.iso=iso;atlas=next;selected.clear();filterStage=-1;draw()}catch(e){traceEvent(7);alert(e.message)}}
+function stageName(x){return x===0?'Εισαγωγή':'Stage '+x}
+function setMode(x){mode=x;selected.clear();filterStage=-1;draw()}
+function visible(){return atlas.rows.filter(r=>mode===0?!r.hidden:r.hidden&&(filterStage===-1||filterStage===r.stage))}
+function choices(){return Array.from(new Set(visible().map(r=>mode===0?r.stage:r.i)))}
+function toggle(x){if(selected.has(x))selected.delete(x);else selected.add(x);draw()}
+function fillSelection(all){selected=new Set(all?choices():[]);draw()}
+function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
+function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
+let oldRanks=null
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+function previousRanks(raw){
+ if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
+ try{
+ let old=Uint8Array.from(atob(raw),c=>c.charCodeAt(0))
+ if(old.length!==b.length||!old.slice(0,12).every((val,i)=>val===b[i]))return null
+ if(careerEnd(v,n,old)!==saveEnd||!old.slice(raceStart(),raceStart()+2*n).every((val,i)=>val===b[raceStart()+i]))return null
+ if(hash(old,12,saveEnd-4)!==get(old,saveEnd-4,4)||!old.slice(24,24+n).every(x=>x<=8))return null
+ return old
+ }catch(ignore){return null}
+}
+function rankDiff(restore){
+ return targets().filter(r=>restore?oldRanks&&oldRanks[24+r.i]!==b[24+r.i]:b[24+r.i]===1)
+}
+function rankButtons(){
+ let reset=rankDiff(false).length,fromBackup=rankDiff(true).length
+ function action(i,num){return '<button class="wide" onclick="revertWins('+i+')" '+(num?'':'disabled')+'>'+undoText[i]+(num?' · '+num:'')+'</button>'}
+ return '<div class="rankActions">'+(oldRanks?action(1,fromBackup):'')+action(0,reset)+'<p>'+(oldRanks?undoText[2]:undoText[3])+'</p></div>'
+}
+function revertWins(restore){
+ if(!atlas||mode>1||viewOnly)return
+ let list=rankDiff(restore)
+ if(!list.length)return
+ let oldCount=get(b,20,4),next=r=>restore?oldRanks[24+r.i]:0
+ let delta=list.reduce((sum,r)=>sum+Number(next(r)===1)-Number(b[24+r.i]===1),0)
+ let count=Math.min(4294967295,Math.max(0,oldCount+delta))
+ let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):undoText[4]
+ let note=undoText[restore]+' · '+label+'\n'+list.length+' '+undoText[5]+'\n'+undoText[6]+' '+oldCount+' → '+count+'\n'+undoText[7]
+ if(!confirm(note))return
+ if(!demo)traceEvent(restore?16:15)
+ edit(undoText[restore]+' · '+label,()=>{
+ for(let r of list)b[24+r.i]=next(r)
+ put(b,20,count,4)
+ selected.clear()
+ })
+}
+
+function finishSelected(){
+ let list=targets(),wins=list.filter(r=>b[24+r.i]!==1),next=nextStage(),current=v>=17?-1:b[692];
+ if(!list.length)return;
+ let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' κρυφοί αγώνες αυτοκινήτων';
+ if(v>=17){
+ if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
+ put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
+ let note=label+'\n'+wins.length+' νέες νίκες. '+(mode===0?'Αυτό ολοκληρώνει επίσης τις λήψεις DVD στα επιλεγμένα στάδια. Οι κρυφοί αγώνες αυτοκινήτων παραμένουν αμετάβλητοι.':'Οι επιλεγμένοι αγώνες αυτοκινήτων θα επισημανθούν ως ανακαλυφθέντες.');
+ if(next!==current)note+='\n'+stageName(current)+' → '+(next===6?'Ολοκληρώθηκε η καριέρα':stageName(next))+'. Οι μετρητές σκηνής και ο χορηγός θα μηδενιστούν.';
+ if(!confirm(note+'\nΤα μετρητά και τα REP παραμένουν αμετάβλητα. Εφαρμόζω;'))return;
+ if(!demo)traceEvent(mode===0?11:12);edit(label,()=>{
+ for(let r of list){b[24+r.i]=1;b[280+r.i]=0;if(mode===1)b[1560+(r.i>>3)]|=1<<(r.i&7)}
+ put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);
+ if(mode===0)atlas.dvd.forEach((s,j)=>{if(selected.has(s))b[1556+(j>>3)]|=1<<(j&7)});
+ if(next!==current){
+ let count=get(b,700,2);if(count)put(b,702,Math.min(65535,Math.floor(get(b,704,4)/count)),2);
+ b[692]=next;b[693]=255;b.fill(0,694,702);b.fill(0,704,708)
+ }else if(mode===0&&selected.has(current))b[697]=atlas.dvd.filter(s=>s===current).length;
+ selected.clear()
+ })
+}
+function mapPage(){
+ if(v<13)return section('Παγκόσμιος Χάρτης','Απαιτεί καριέρα v13+. Αποθηκεύστε ξανά στο παιχνίδι και ανοίξτε ξανά.')+eventsPage();
+ let top=chips(['Παγκόσμιος Χάρτης','Κρυφοί αγώνες αυτοκινήτων','Αποτελέσματα'].map((s,i)=>btn(s,'setMode('+i+')',mode===i?'selected':'')).join(''));
+ if(mode===2)return top+eventsPage();
+ if(!atlas)return top+section('PPSSPP','<p>OpenUG2 · .iso → PSP_GAME/SYSDIR/career.n2cr</p>'+btn('PPSSPP · ISO ↗','Pit.pick(true)','wide primary'))+section('Φόρτωση αγωνιστικών εκδηλώσεων','<p>Επιλέξτε career.n2cr στο PSP/GAME/NFSU2VIEW για να διαβάσετε στάδια και κρυφούς αγώνες. Το αρχείο παραμένει αμετάβλητο.</p>'+btn('career.n2cr ↗','Pit.pick(true)','wide'));
+ let rows=visible(),ids=choices(),s=demo?'':'<p><strong>✓ '+(atlas.iso?'PPSSPP · ISO':'career.n2cr')+' · '+atlas.rows.length+'</strong></p>',current=v>=17?-1:b[692];
+ if(mode===1)s+=chips([-1,...new Set(atlas.rows.filter(r=>r.hidden).map(r=>r.stage))].map(x=>btn(x<0?'Όλα':stageName(x),'filterStage='+x+';fillSelection(false)',filterStage===x?'selected':'')).join(''));
+ if(mode===0&&v<17)s+='<p>Επιλέξτε κρυφούς αγώνες αυτοκινήτων ξεχωριστά. Για να ολοκληρώσετε την εισαγωγή, πάρτε το πρώτο σας αυτοκίνητο και μπείτε στο γκαράζ.</p>'+(current>0&&current<6&&b[536]!==255?'<label class="pick"><input type="checkbox" '+(advance?'checked':'')+' onchange="advance=this.checked;draw()">Προχωρήστε σε διαδοχικά επιλεγμένα στάδια από το τρέχον</label>':'');
+ s+=chips(btn('Επιλέξτε όλα','fillSelection(true)')+btn('Εκκαθάριση επιλογής','fillSelection(false)'));
+ let target=targets(),next=nextStage();
+ s+='<p>'+selected.size+' επιλεγμένο · '+target.length+' αγώνες αυτοκινήτων'+(next!==current?' · '+(next===6?'Τέλος καριέρας':stageName(next)):'')+'</p><button class="primary wide" '+(!selected.size?'disabled':'')+' onclick="finishSelected()">Τελειώστε επιλεγμένο</button>';
+ s+=rankButtons();
+ for(let x of ids){
+ let set=rows.filter(r=>(mode===0?r.stage:r.i)===x),r=set[0],won=set.filter(y=>b[24+y.i]===1).length;
+ let title=mode===0?stageName(x)+(x===current?' · Τρέχον':''):stageName(r.stage)+' · '+(['Circuit','Sprint','Street X','URL','Drag','Drift'][r.type]||'Αγώνας αυτοκινήτου')+' #'+r.id;
+ let detail=mode===0?won+' / '+set.length+' κερδίζει':('Αγώνας αυτοκινήτου '+(x+1)+' · '+(won?'Κέρδισε':v>=17?'—':b[1560+(x>>3)]&(1<<(x&7))?'Ανακαλύφθηκε':'Ανεξερεύνητο'));
+ s+='<label class="pick line"><input type="checkbox" '+(selected.has(x)?'checked':'')+' onchange="toggle('+x+')"><span>'+title+'<br><small>'+detail+'</small></span></label>'
+ }
+ if(!ids.length)s+='<p>Δεν βρέθηκαν αγωνιστικά γεγονότα.</p>';
+ return top+section(mode===0?'Τελειώστε τα στάδια':'Ολοκληρώστε τους αγώνες κρυφών αυτοκινήτων',s)+(demo?'':btn('Αλλαγή αρχείου δεδομένων αγώνων','Pit.pick(true)','wide'))
+}
+
+function eventsPage(){let s='';for(let i=0;i<n;i++)s+=field('Αγώνας αυτοκινήτου '+(i+1)+' · #'+get(b,raceStart()+2*i,2),24+i,8,1,0,['Κανένα','1.','2.','3.','4.','5.','6.','7.','8.']);return section('Τα καλύτερα αποτελέσματα','<p>Εμφανίζονται ο αριθμός αγώνα αυτοκινήτου και το κλειδί αποθήκευσης. Η επεξεργασία των αποτελεσμάτων δεν αλλάζει τις ανταμοιβές ή τα στάδια προώθησης.</p>'+chips(btn('Ορίστε τους ολοκληρωμένους αγώνες αυτοκινήτων στην πρώτη θέση',"edit('Αποτελέσματα',()=>{for(let i=0;i<n;i++)if(b[24+i])b[24+i]=1})"))+s)}
+function draw(){tuning=false;choosing=false;root.className='';
+let html='<header><div><span class="mark">///</span> Pitlane</div>'+(b?btn('Σπίτι','back()'):'<button class="language" onclick="languageMenu()">🌐 Ελληνικά ▾</button>')+'</header>';
+if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section role="alert" style="overflow-wrap:anywhere"><h2>DATA.BIN</h2><p style="white-space:pre-line">'+esc(fileError)+'</p></section>':'')+home()+dock();return}
+if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
+let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Λειτουργία καριέρας':pf?'Προφίλ':'Τα αυτοκίνητά μου';
+html+='<section class="hero"><small>'+(demo?'ΔΕΙΓΜΑ · Η αποθήκευση απενεργοποιήθηκε':kind+(v?' · v'+v:'')+' · '+b.length+' byte')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('el')+' · '+get(b,16,4).toLocaleString('el')+' REP':pf?esc(str(b,4,15)):n+' αυτοκίνητα')+'</p></section>';
+if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · Κρυπτογραφημένη αποθήκευση':'PPSSPP · Μη κρυπτογραφημένη αποθήκευση',(secure?'<p>Η λειτουργία 1 επαληθεύτηκε. Εκ νέου κρυπτογράφηση κατά την αποθήκευση.</p>':'')+'<p>Αποθηκεύστε τις ενημερώσεις των αρχείων απευθείας. Επαναφέρετε το τελευταίο αντίγραφο ασφαλείας στο Αρχείο.</p>');
+html+='<nav>'+['Στρατηγός','Γκαράζ','Αγώνες αυτοκινήτων','Αρχείο'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
+html+=tab===0?(car?career():section('Όνομα προγράμματος οδήγησης','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>Έως 15 χαρακτήρες. Χρησιμοποιήστε Α-Ω και ψηφία. Οι λεπτομέρειες του μενού PSP παραμένουν αμετάβλητες.</p>')):tab===1?garage():tab===2?mapPage():section('Λεπτομέρειες αρχείου','<p>'+kind+' · '+b.length+' byte · '+(pf?'Το προφίλ επαληθεύτηκε':'Το FNV-1a επαληθεύτηκε')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' byte άλλαξαν. '+(pf?'':'Ενημερώσεις αθροίσματος ελέγχου κατά την αποθήκευση.')+'</p>'+(demo?'':btn('Επαναφορά τελευταίου αντιγράφου ασφαλείας','save(true)','wide'))+btn('Απορρίψτε όλες τις τροποποιήσεις',"edit('Επαναφορά αλλαγών',()=>b=orig.slice())",'wide'))+section('Πρόσφατες τροποποιήσεις',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'Δεν υπάρχουν ακόμη επεξεργασίες.');
+if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>Αναίρεση</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>Επανάληψη</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Δείγμα':'Αποθήκευση αλλαγών')+'</button></footer>'}
+draw()
+</script></html>
