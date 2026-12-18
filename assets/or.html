@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' ଲୁକ୍କାୟିତ କାର୍ ଦ aces ଡ଼ |';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' ନୂତନ ବିଜୟ. '+(mode===0?'ଏହା ମଧ୍ୟ ମନୋନୀତ ପର୍ଯ୍ୟାୟରେ DVD ଶୁଟ୍ ସମାପ୍ତ କରେ | ଲୁକ୍କାୟିତ କାର ଦ aces ଡ଼ ଅପରିବର୍ତ୍ତିତ ରହିଥାଏ |':'ମନୋନୀତ କାର୍ ରେସ୍ ଆବିଷ୍କୃତ ଭାବରେ ଚିହ୍ନିତ ହେବ |');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'ବୃତ୍ତି ମୋଡ୍ |':pf?'ପ୍ରୋଫାଇଲ୍':'ମୋର କାରଗୁଡିକ';
 html+='<section class="hero"><small>'+(demo?'SAMPLE · ସଞ୍ଚୟ ଅକ୍ଷମ |':kind+(v?' · v'+v:'')+' · '+b.length+' ବାଇଟ୍ |')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('or')+' · '+get(b,16,4).toLocaleString('or')+' REP':pf?esc(str(b,4,15)):n+' କାରଗୁଡିକ')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · ଏନକ୍ରିପ୍ଟ୍ ସେଭ୍ |':'PPSSPP · ଅସଂଗୁପ୍ତ ସଂରକ୍ଷଣ |',(secure?'<p>ମୋଡ୍ 1 ଯାଞ୍ଚ ହୋଇଛି | ସେଭ୍ ରେ ପୁନ enc ଏନକ୍ରିପ୍ଟ୍ |</p>':'')+'<p>ଫାଇଲଗୁଡ଼ିକୁ ସିଧାସଳଖ ଅପଡେଟ୍ ସେଭ୍ କରନ୍ତୁ | ଫାଇଲ୍ ଅନ୍ତର୍ଗତ ଶେଷ ବ୍ୟାକଅପ୍ ପୁନରୁଦ୍ଧାର କରନ୍ତୁ |</p>');
+if(paired)html+=section(secure?'PPSSPP · ଏନକ୍ରିପ୍ଟ୍ ସେଭ୍ |':'PPSSPP · ଅସଂଗୁପ୍ତ ସଂରକ୍ଷଣ |',(secure?'<p>ମୋଡ୍ 1 ଯାଞ୍ଚ ହୋଇଛି | ସେଭ୍ ରେ ପୁନ enc ଏନକ୍ରିପ୍ଟ୍ |</p>':'')+'<p>ଫାଇଲଗୁଡ଼ିକୁ ସିଧାସଳଖ ଅପଡେଟ୍ ସେଭ୍ କରନ୍ତୁ | ଫାଇଲ୍ ଅନ୍ତର୍ଗତ ଶେଷ ବ୍ୟାକଅପ୍ ପୁନରୁଦ୍ଧାର କରନ୍ତୁ |</p>');
 html+='<nav>'+['ଜେନେରାଲ୍ |','ଗ୍ୟାରେଜ୍','କାର୍ ରେସ୍ |','ଫାଇଲ୍ |'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('ଡ୍ରାଇଭର ନାମ','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>15 ଟି ଅକ୍ଷର ପର୍ଯ୍ୟନ୍ତ | A - Z ଏବଂ ସଂଖ୍ୟା ବ୍ୟବହାର କରନ୍ତୁ | PSP ମେନୁ ବିବରଣୀ ଅପରିବର୍ତ୍ତିତ ରହିଛି |</p>')):tab===1?garage():tab===2?mapPage():section('ଫାଇଲ୍ ବିବରଣୀ','<p>'+kind+' · '+b.length+' ବାଇଟ୍ | · '+(pf?'ପ୍ରୋଫାଇଲ୍ ଯାଞ୍ଚ ହୋଇଛି |':'FNV-1a ଯାଞ୍ଚ ହୋଇଛି |')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' ବାଇଟ୍ ବଦଳିଗଲା | '+(pf?'':'ସେଭ୍ ଉପରେ ଚେକ୍ସମ୍ ଅପଡେଟ୍ |')+'</p>'+(demo?'':btn('ଶେଷ ବ୍ୟାକଅପ୍ ପୁନରୁଦ୍ଧାର କରନ୍ତୁ |','save(true)','wide'))+btn('ସମସ୍ତ ସମ୍ପାଦନାକୁ ପରିତ୍ୟାଗ କରନ୍ତୁ |',"edit('ପରିବର୍ତ୍ତନଗୁଡିକ ପୁନ Res ସେଟ୍ କରନ୍ତୁ |',()=>b=orig.slice())",'wide'))+section('ସାମ୍ପ୍ରତିକ ସମ୍ପାଦନା |',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'ଏପର୍ଯ୍ୟନ୍ତ କ ed ଣସି ସମ୍ପାଦନା ନାହିଁ |');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>↶</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>↷</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'ନମୁନା |':'ପରିବର୍ତ୍ତନଗୁଡିକ ସଞ୍ଚୟ କରନ୍ତୁ |')+'</button></footer>'}

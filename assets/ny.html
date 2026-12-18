@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' mipikisano yobisika yamagalimoto';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' zopambana zatsopano. '+(mode===0?'Izi zimamalizanso kujambula kwa DVD pamagawo osankhidwa. Mipikisano yamagalimoto obisika imakhala yosasinthika.':'Mipikisano yamagalimoto yosankhidwa idzalembedwa ngati yapezeka.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Njira yantchito':pf?'Mbiri':'Magalimoto anga';
 html+='<section class="hero"><small>'+(demo?'SAMPLE · Kusunga kwayimitsidwa':kind+(v?' · v'+v:'')+' · '+b.length+' mabayiti')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('ny')+' · '+get(b,16,4).toLocaleString('ny')+' REP':pf?esc(str(b,4,15)):n+' magalimoto')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · Sungani mwachinsinsi':'PPSSPP · Kusunga kosabisika',(secure?'<p>Njira 1 yotsimikiziridwa. Idasinthidwanso pakusunga.</p>':'')+'<p>Sungani zosintha mafayilo mwachindunji. Bwezeretsani zosunga zomaliza pansi pa Fayilo.</p>');
+if(paired)html+=section(secure?'PPSSPP · Sungani mwachinsinsi':'PPSSPP · Kusunga kosabisika',(secure?'<p>Njira 1 yotsimikiziridwa. Idasinthidwanso pakusunga.</p>':'')+'<p>Sungani zosintha mafayilo mwachindunji. Bwezeretsani zosunga zomaliza pansi pa Fayilo.</p>');
 html+='<nav>'+['General','Garage','Mipikisano yamagalimoto','Fayilo'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('Dzina la driver','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>Mpaka zilembo 15. Gwiritsani ntchito A-Z ndi manambala. Tsatanetsatane wa menyu wa PSP sunasinthidwe.</p>')):tab===1?garage():tab===2?mapPage():section('Tsatanetsatane wa fayilo','<p>'+kind+' · '+b.length+' mabayiti · '+(pf?'Mbiri yatsimikizika':'FNV-1a yotsimikiziridwa')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' ma byte asinthidwa. '+(pf?'':'Zosintha za Checksum pakusunga.')+'</p>'+(demo?'':btn('Bwezerani zosunga zomaliza','save(true)','wide'))+btn('Taya zosintha zonse',"edit('Bwezeretsani zosintha',()=>b=orig.slice())",'wide'))+section('Zosintha zaposachedwa',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'Palibe zosintha pano.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>Bwezerani</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>Chitaninso</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Chitsanzo':'Sungani zosintha')+'</button></footer>'}

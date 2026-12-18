@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' සැඟවුණු කාර් රේස්';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' නව ජයග්රහණ. '+(mode===0?'මෙය තෝරාගත් අදියරවල DVD රූගත කිරීම් ද සම්පූර්ණ කරයි. සැඟවුණු මෝටර් රථ ධාවන තරඟ නොවෙනස්ව පවතී.':'තෝරාගත් මෝටර් රථ ධාවන තරඟ සොයාගත් ලෙස සලකුණු කරනු ලැබේ.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'වෘත්තීය මාදිලිය':pf?'පැතිකඩ':'මගේ කාර්';
 html+='<section class="hero"><small>'+(demo?'නියැදිය · සුරැකීම අබල කර ඇත':kind+(v?' · v'+v:'')+' · '+b.length+' බයිට්')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('si')+' · '+get(b,16,4).toLocaleString('si')+' REP':pf?esc(str(b,4,15)):n+' කාර්')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · සංකේතාත්මක සුරැකීම':'PPSSPP · සංකේතනය නොකළ සුරැකීම',(secure?'<p>මාදිලිය 1 සත්‍යාපනය කරන ලදී. සුරැකීමේදී නැවත සංකේතනය කරන ලදී.</p>':'')+'<p>සුරකින්න ගොනු සෘජුවම යාවත්කාලීන කරයි. ගොනුව යටතේ ඇති අවසාන උපස්ථය ප්‍රතිසාධනය කරන්න.</p>');
+if(paired)html+=section(secure?'PPSSPP · සංකේතාත්මක සුරැකීම':'PPSSPP · සංකේතනය නොකළ සුරැකීම',(secure?'<p>මාදිලිය 1 සත්‍යාපනය කරන ලදී. සුරැකීමේදී නැවත සංකේතනය කරන ලදී.</p>':'')+'<p>සුරකින්න ගොනු සෘජුවම යාවත්කාලීන කරයි. ගොනුව යටතේ ඇති අවසාන උපස්ථය ප්‍රතිසාධනය කරන්න.</p>');
 html+='<nav>'+['ජෙනරාල්','ගරාජය','කාර් රේස්','ගොනුව'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('රියදුරු නම','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>අක්ෂර 15 දක්වා. A-Z සහ ඉලක්කම් භාවිතා කරන්න. PSP මෙනු විස්තර නොවෙනස්ව පවතී.</p>')):tab===1?garage():tab===2?mapPage():section('ගොනු විස්තර','<p>'+kind+' · '+b.length+' බයිට් · '+(pf?'පැතිකඩ සත්‍යාපනය කරන ලදී':'FNV-1a සත්‍යාපනය කරන ලදී')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' බයිට් වෙනස් විය. '+(pf?'':'සුරැකීමේදී චෙක්සම් යාවත්කාලීන.')+'</p>'+(demo?'':btn('අවසාන උපස්ථය ප්‍රතිසාධනය කරන්න','save(true)','wide'))+btn('සියලුම සංස්කරණ ඉවතලන්න',"edit('වෙනස්කම් යළි පිහිටුවන්න',()=>b=orig.slice())",'wide'))+section('මෑත සංස්කරණ',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'තවමත් සංස්කරණ නොමැත.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>අහෝසි කරන්න</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>නැවත කරන්න</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'නියැදිය':'වෙනස්කම් සුරකින්න')+'</button></footer>'}

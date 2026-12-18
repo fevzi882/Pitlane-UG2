@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' cursi di màchini ammucciati';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' novi vittori. '+(mode===0?'Chistu cumpleta puru li riprisi dî DVD ntê fasi scigghiuti. Li cursi dî màchini ammucciati arrestunu senza canciamenti.':'Li cursi di màchini scigghiuti vènunu signati comu scuperti.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Modu carrera':pf?'Prufilu':'Li me màchini';
 html+='<section class="hero"><small>'+(demo?'CAMPIONI · Salvamentu disattivatu':kind+(v?' · v'+v:'')+' · '+b.length+' byte')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('scn')+' · '+get(b,16,4).toLocaleString('scn')+' REP':pf?esc(str(b,4,15)):n+' màchini')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · Salvamentu criptatu':'PPSSPP · Salvamentu nun criptatu',(secure?'<p>Modu 1 virìficatu. Ricriptatu nnô sarbamentu.</p>':'')+'<p>Sarba agghiorna direttamenti li file. Ristaura l’ùrtimu backup sutta File.</p>');
+if(paired)html+=section(secure?'PPSSPP · Salvamentu criptatu':'PPSSPP · Salvamentu nun criptatu',(secure?'<p>Modu 1 virìficatu. Ricriptatu nnô sarbamentu.</p>':'')+'<p>Sarba agghiorna direttamenti li file. Ristaura l’ùrtimu backup sutta File.</p>');
 html+='<nav>'+['Ginirali','Garaggiu','Cursi di màchini','Archiviu'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('Nomu dû cunnutturi','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>Finu a 15 carattari. Usa A-Z e cifri. Li dittagghi dû menù PSP arrestanu senza canciamenti.</p>')):tab===1?garage():tab===2?mapPage():section('Dittagghi dû file','<p>'+kind+' · '+b.length+' byte · '+(pf?'Prufilu virìficatu':'FNV-1a virìficatu')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' byte canciati. '+(pf?'':'Aggiornamenti dâ summa di cuntrollu nnô sarbamentu.')+'</p>'+(demo?'':btn('Ristabbiliri l’ùrtimu backup','save(true)','wide'))+btn('Scartari tutti li mudìfichi',"edit('Rizzitta li canciamenti',()=>b=orig.slice())",'wide'))+section('Mudìfichi ricenti',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'Ancora nudda mudifica.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>Annulla</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>Rifaci</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Campioni':'Sarba li canciamenti')+'</button></footer>'}

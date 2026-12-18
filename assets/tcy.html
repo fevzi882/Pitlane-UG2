@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' ಗುಪ್ತ ಕಾರ್ ಓಟೊಲು';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' ಪೊಸ ಗೆಲುವುಲು. '+(mode===0?'ಉಂದು ಆಯ್ಕೆ ಮಲ್ತಿನ ಹಂತೊಲೆಡ್ ಡಿವಿಡಿ ಶೂಟಿಂಗ್ ನ್ ಲಾ ಪೂರ್ಣ ಮಲ್ಪುಂಡು. ಗುಪ್ತ ಕಾರ್ ಓಟೊಲು ಬದಲಾವಣೆ ಆವಂದಿನವು.':'ಆಯ್ಕೆ ಮಲ್ತಿನ ಕಾರ್ ರೇಸ್ ಲೆನ್ ಕಂಡು ಕನತ್ ದ್ ಗುರುತು ಮಲ್ಪುವೆರು.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'ವೃತ್ತಿ ಮೋಡ್':pf?'ಪ್ರೊಫೈಲ್':'ಎನ್ನ ಕಾರ್ ಲು';
 html+='<section class="hero"><small>'+(demo?'ಮಾದರಿ · ಉಳಿತಾಯ ನಿಷ್ಕ್ರಿಯ ಆತ್ಂಡ್':kind+(v?' · v'+v:'')+' · '+b.length+' ಬೈಟ್ ಲು')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('tcy')+' · '+get(b,16,4).toLocaleString('tcy')+' REP':pf?esc(str(b,4,15)):n+' ಕಾರ್ ಲು')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'ಪಿಪಿಎಸ್ಎಸ್ಪಿಪಿ · ಎನ್ಕ್ರಿಪ್ಟ್ ಮಲ್ತಿನ ಉಳಿತಾಯ':'ಪಿಪಿಎಸ್ಎಸ್ಪಿಪಿ · ಗುಪ್ತಪದ ಮಲ್ಪಂದಿನ ಉಳಿತಾಯ',(secure?'<p>ಮೋಡ್ ೧ ಪರಿಶೀಲನೆ ಆತ್ಂಡ್. ಉಳಿತಾಯ ಮಲ್ಪುನಗ ಪುನರ್-ಎನ್ಕ್ರಿಪ್ಟ್ ಮಲ್ತೆರ್.</p>':'')+'<p>ಫೈಲ್ ಲೆನ್ ನೇರವಾದ್ ಅಪ್ ಡೇಟ್ ಮಲ್ಪುಲೆ. ಫೈಲ್ ದ ಕೆಳ್ಗ್ ಕಡೆತ ಬ್ಯಾಕಪ್ ನ್ ಮರುಸ್ಥಾಪಿಸಲೆ.</p>');
+if(paired)html+=section(secure?'ಪಿಪಿಎಸ್ಎಸ್ಪಿಪಿ · ಎನ್ಕ್ರಿಪ್ಟ್ ಮಲ್ತಿನ ಉಳಿತಾಯ':'ಪಿಪಿಎಸ್ಎಸ್ಪಿಪಿ · ಗುಪ್ತಪದ ಮಲ್ಪಂದಿನ ಉಳಿತಾಯ',(secure?'<p>ಮೋಡ್ ೧ ಪರಿಶೀಲನೆ ಆತ್ಂಡ್. ಉಳಿತಾಯ ಮಲ್ಪುನಗ ಪುನರ್-ಎನ್ಕ್ರಿಪ್ಟ್ ಮಲ್ತೆರ್.</p>':'')+'<p>ಫೈಲ್ ಲೆನ್ ನೇರವಾದ್ ಅಪ್ ಡೇಟ್ ಮಲ್ಪುಲೆ. ಫೈಲ್ ದ ಕೆಳ್ಗ್ ಕಡೆತ ಬ್ಯಾಕಪ್ ನ್ ಮರುಸ್ಥಾಪಿಸಲೆ.</p>');
 html+='<nav>'+['ಸಾಮಾನ್ಯ','ಗ್ಯಾರೇಜ್','ಕಾರ್ ಓಟೊಲು','ಫೈಲ್'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('ಡ್ರೈವರ್ನ ಪುದರ್','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>೧೫ ಅಕ್ಷರೊಲೆಗ್ ಮುಟ್ಟ. A–Z ಬೊಕ್ಕ ಅಂಕೆಲೆನ್ ಬಳಕೆ ಮಲ್ಪುಲೆ. ಪಿಎಸ್ಪಿ ಮೆನು ವಿವರೊಲು ಬದಲಾವಣೆ ಆವಂದಿನವು.</p>')):tab===1?garage():tab===2?mapPage():section('ಫೈಲ್ ವಿವರೊಲು','<p>'+kind+' · '+b.length+' ಬೈಟ್ ಲು · '+(pf?'ಪ್ರೊಫೈಲ್ ಪರಿಶೀಲನೆ ಆತ್ಂಡ್':'ಎಫ್ ಎನ್ ವಿ -೧ಎ ಪರಿಶೀಲನೆ ಆತ್ಂಡ್')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' ಬೈಟ್ ಲೆನ್ ಬದಲಾವಣೆ ಮಲ್ತೆರ್. '+(pf?'':'ಉಳಿತಾಯ ಮಲ್ಪುನಗ ಚೆಕ್ಸಮ್ ಅಪ್ಡೇಟ್ ಲು.')+'</p>'+(demo?'':btn('ಕಡೆತ ಬ್ಯಾಕಪ್ ನ್ ಮರುಸ್ಥಾಪಿಸಲೆ','save(true)','wide'))+btn('ಮಾತಾ ಸಂಪಾದನೆಲೆನ್ ಬುಡ್ಪಾಲೆ',"edit('ಬದಲಾವಣೆಲೆನ್ ರೀಸೆಟ್ ಮಲ್ಪುಲೆ',()=>b=orig.slice())",'wide'))+section('ಇತ್ತೆದ ಸಂಪಾದನೆಲು',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'ಇತ್ತೆ ಸಂಪಾದನೆ ಇಜ್ಜಿ.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>↶</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>↷</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'ನಮೂನೆ':'ಬದಲಾವಣೆಲೆನ್ ಉಳಿತಾಯ ಮಲ್ಪುಲೆ')+'</button></footer>'}

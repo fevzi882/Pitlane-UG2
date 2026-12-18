@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' پوشیدہ کار دوڑاں';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' نویاں جِتاں. '+(mode===0?'ایہ منتخب کردہ مراحل وچ ڈی وی ڈی شوٹنگ نو وی مکمل کردا اے۔ پوشیدہ کار ریساں وچ کوئی تبدیلی نئیں ہوندی۔':'منتخب کردہ کار ریساں نو دریافت ہون دے طور تے نشان زد کیتا جائے گا۔');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'کیریئر موڈ':pf?'پروفائل':'میریاں گڈیاں';
 html+='<section class="hero"><small>'+(demo?'نمونہ · محفوظ کرنا غیر فعال':kind+(v?' · v'+v:'')+' · '+b.length+' بائٹس')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('pa-Arab')+' · '+get(b,16,4).toLocaleString('pa-Arab')+' REP':pf?esc(str(b,4,15)):n+' گڈیاں')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'پی پی ایس ایس پی پی · خفیہ کردہ محفوظ':'پی پی ایس ایس پی پی · غیر خفیہ کردہ محفوظ',(secure?'<p>موڈ 1 دی تصدیق ہو گئی۔ محفوظ کرن تے دوبارہ خفیہ کیتا گیا۔</p>':'')+'<p>فائلاں نو براہ راست محفوظ کرو۔ فائل دے تحت آخری بیک اپ بحال کرو۔</p>');
+if(paired)html+=section(secure?'پی پی ایس ایس پی پی · خفیہ کردہ محفوظ':'پی پی ایس ایس پی پی · غیر خفیہ کردہ محفوظ',(secure?'<p>موڈ 1 دی تصدیق ہو گئی۔ محفوظ کرن تے دوبارہ خفیہ کیتا گیا۔</p>':'')+'<p>فائلاں نو براہ راست محفوظ کرو۔ فائل دے تحت آخری بیک اپ بحال کرو۔</p>');
 html+='<nav>'+['جنرل','گیراج','کار ریساں','فائل'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('ڈرائیور دا ناں','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>اکھراں تک۔ A–Z تے ہندسے ورتو۔ پی ایس پی مینو دی تفصیلات وچ کوئی تبدیلی نئیں آئی۔</p>')):tab===1?garage():tab===2?mapPage():section('فائل دی تفصیلات','<p>'+kind+' · '+b.length+' بائٹس · '+(pf?'پروفائل دی تصدیق ہو گئی':'ایف این وی -1 اے دی تصدیق کیتی گئی')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' بائٹس بدل گئے۔ '+(pf?'':'محفوظ کرن تے چیک سم اپ ڈیٹس۔')+'</p>'+(demo?'':btn('آخری بیک اپ بحال کرو','save(true)','wide'))+btn('تمام ترمیماں نو مسترد کر دیو',"edit('تبدیلیاں نو ری سیٹ کرو',()=>b=orig.slice())",'wide'))+section('حالیہ ترمیماں',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'ہلے کوئی ترمیم نئیں۔');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>کالعدم کرو</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>دوبارہ کرو</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'نمونہ':'تبدیلیاں محفوظ کرو')+'</button></footer>'}

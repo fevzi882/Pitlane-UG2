@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' lihim a karera ning saken';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' bayung panalo. '+(mode===0?'Iti ya ing makakumpletu kareng DVD shoots kareng mepiling yugtu. E la magbayu deng karera da reng makasalikut a saken.':'Deng mepiling karerang saken makamarka la bilang metuklas.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Career mode':pf?'Profile':'Deng saken ku';
 html+='<section class="hero"><small>'+(demo?'SAMPLE · Saving disabled':kind+(v?' · v'+v:'')+' · '+b.length+' bytes')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('pam')+' · '+get(b,16,4).toLocaleString('pam')+' REP':pf?esc(str(b,4,15)):n+' saken')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · Encrypted save':'PPSSPP · Unencrypted save',(secure?'<p>Mode 1 me-verify. Me-encrypt yang pasibayu keng save.</p>':'')+'<p>I-save ing updates kareng file diretsu. Ibalik me ing tauling backup keng lalam ning File.</p>');
+if(paired)html+=section(secure?'PPSSPP · Encrypted save':'PPSSPP · Unencrypted save',(secure?'<p>Mode 1 me-verify. Me-encrypt yang pasibayu keng save.</p>':'')+'<p>I-save ing updates kareng file diretsu. Ibalik me ing tauling backup keng lalam ning File.</p>');
 html+='<nav>'+['Pangkabilugan','garahe','Karera ning saken','File'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('Lagyu ning driver','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>anggang 15 a letra. Gamitan me ing A-Z ampo ding digit. E la mibayu deng detalye ning PSP menu.</p>')):tab===1?garage():tab===2?mapPage():section('Detalye ning file','<p>'+kind+' · '+b.length+' bytes · '+(pf?'me-verify ya ing profile':'FNV-1a verified')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' bytes mibayu. '+(pf?'':'Checksum updates keng save.')+'</p>'+(demo?'':btn('Ibalik ing tauling backup','save(true)','wide'))+btn('Iyugse la ngan deng edit',"edit('Ibalik ing pamagbayu',()=>b=orig.slice())",'wide'))+section('bayung pamagbayu',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'Ala pang pamagbayu.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>↶</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>↷</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Sample':'I-save la reng pamagbayu')+'</button></footer>'}

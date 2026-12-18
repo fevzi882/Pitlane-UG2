@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' การแข่งรถที่ซ่อนอยู่';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' ชัยชนะครั้งใหม่. '+(mode===0?'นอกจากนี้ยังเป็นการถ่ายดีวีดีให้เสร็จสิ้นในขั้นตอนที่เลือกด้วย การแข่งรถที่ซ่อนอยู่ยังคงไม่เปลี่ยนแปลง':'การแข่งรถที่เลือกจะถูกทำเครื่องหมายว่าค้นพบแล้ว');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'โหมดอาชีพ':pf?'โปรไฟล์':'รถของฉัน';
 html+='<section class="hero"><small>'+(demo?'ตัวอย่าง · การบันทึกถูกปิดใช้งาน':kind+(v?' · v'+v:'')+' · '+b.length+' ไบต์')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('th')+' · '+get(b,16,4).toLocaleString('th')+' REP':pf?esc(str(b,4,15)):n+' รถยนต์')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · บันทึกที่เข้ารหัส':'PPSSPP · บันทึกที่ไม่ได้เข้ารหัส',(secure?'<p>ตรวจสอบโหมด 1 แล้ว เข้ารหัสอีกครั้งเมื่อบันทึก</p>':'')+'<p>บันทึกการอัพเดตไฟล์โดยตรง คืนค่าการสำรองข้อมูลล่าสุดภายใต้ไฟล์</p>');
+if(paired)html+=section(secure?'PPSSPP · บันทึกที่เข้ารหัส':'PPSSPP · บันทึกที่ไม่ได้เข้ารหัส',(secure?'<p>ตรวจสอบโหมด 1 แล้ว เข้ารหัสอีกครั้งเมื่อบันทึก</p>':'')+'<p>บันทึกการอัพเดตไฟล์โดยตรง คืนค่าการสำรองข้อมูลล่าสุดภายใต้ไฟล์</p>');
 html+='<nav>'+['ทั่วไป','โรงรถ','แข่งรถ','ไฟล์'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('ชื่อคนขับ','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>สูงสุด 15 ตัวอักษร ใช้ A–Z และตัวเลข รายละเอียดเมนู PSP ยังคงไม่เปลี่ยนแปลง</p>')):tab===1?garage():tab===2?mapPage():section('รายละเอียดไฟล์','<p>'+kind+' · '+b.length+' ไบต์ · '+(pf?'ยืนยันโปรไฟล์แล้ว':'ตรวจสอบ FNV-1a แล้ว')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' ไบต์เปลี่ยนไป '+(pf?'':'การอัปเดต Checksum เมื่อบันทึก')+'</p>'+(demo?'':btn('คืนค่าการสำรองข้อมูลครั้งล่าสุด','save(true)','wide'))+btn('ยกเลิกการแก้ไขทั้งหมด',"edit('รีเซ็ตการเปลี่ยนแปลง',()=>b=orig.slice())",'wide'))+section('การแก้ไขล่าสุด',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'ยังไม่มีการแก้ไข');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>เลิกทำ</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>ทำซ้ำ</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'ตัวอย่าง':'บันทึกการเปลี่ยนแปลง')+'</button></footer>'}

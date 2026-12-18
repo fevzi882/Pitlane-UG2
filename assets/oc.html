@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' corsas de veituras amagadas';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' novèlas victòrias. '+(mode===0?'Aquò completa tanben los rodatges de DVD dins las estapas seleccionadas. Las corsas de veituras amagadas demòran pas cambiadas.':'Las corsas de veituras seleccionadas seràn marcadas coma descobèrtas.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Mòde carrièra':pf?'Perfil':'Mas veituras';
 html+='<section class="hero"><small>'+(demo?'MÈSTRO · Enregistrament desactivat':kind+(v?' · v'+v:'')+' · '+b.length+' octets')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('oc')+' · '+get(b,16,4).toLocaleString('oc')+' REP':pf?esc(str(b,4,15)):n+' veituras')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · Enregistrament chifrat':'PPSSPP · Enregistrament non chifrat',(secure?'<p>Lo mòde 1 verificat. Tornat chifrat al moment de l’enregistrament.</p>':'')+'<p>Enregistrar met a jorn los fichièrs dirèctament. Restablir la darrièra còpia de seguretat jos Fichièr.</p>');
+if(paired)html+=section(secure?'PPSSPP · Enregistrament chifrat':'PPSSPP · Enregistrament non chifrat',(secure?'<p>Lo mòde 1 verificat. Tornat chifrat al moment de l’enregistrament.</p>':'')+'<p>Enregistrar met a jorn los fichièrs dirèctament. Restablir la darrièra còpia de seguretat jos Fichièr.</p>');
 html+='<nav>'+['General','Garatge','Corsas de veituras','Fichièr'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('Nom del pilòt','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>Fins a 15 caractèrs. Utilizar A–Z e de chifras. Los detalhs del menú PSP demòran inchangés.</p>')):tab===1?garage():tab===2?mapPage():section('Detalhs del fichièr','<p>'+kind+' · '+b.length+' octets · '+(pf?'Perfil verificat':'FNV-1a verificat')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' octets cambiats. '+(pf?'':'Mesas a jorn de la soma de contraròtle al moment de l’enregistrament.')+'</p>'+(demo?'':btn('Restablir la darrièra còpia de seguretat','save(true)','wide'))+btn('Escartar totas las modificacions',"edit('Reïnicializar las modificacions',()=>b=orig.slice())",'wide'))+section('Modificacions recentas',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'Pas de modificacion encara.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>↶</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>↷</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Mostra':'Enregistrar las modificacions')+'</button></footer>'}

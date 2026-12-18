@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' गुप्ताः कारदौडाः';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' नवीनाः विजयाः. '+(mode===0?'एतेन चयनितपदार्थेषु DVD शूटिंग् अपि सम्पन्नं भवति । गुप्तकारदौडाः अपरिवर्तिताः एव तिष्ठन्ति।':'चयनितकारदौडाः आविष्कृताः इति चिह्निताः भविष्यन्ति।');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'करियर मोड':pf?'प्रोफाइल':'मम यानानि';
 html+='<section class="hero"><small>'+(demo?'SAMPLE · रक्षणं अक्षमम्':kind+(v?' · v'+v:'')+' · '+b.length+' बाइट्')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('sa')+' · '+get(b,16,4).toLocaleString('sa')+' REP':pf?esc(str(b,4,15)):n+' काराः')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · एन्क्रिप्टेड् सेव':'PPSSPP · अगुप्तं रक्षतु',(secure?'<p>मोड १ सत्यापितः। save इत्यत्र पुनः एन्क्रिप्ट् कृतम् ।</p>':'')+'<p>सेव् इत्यनेन सञ्चिकाः प्रत्यक्षतया अपडेट् भवन्ति । File इत्यस्य अधः अन्तिमं बैकअपं पुनः स्थापयन्तु ।</p>');
+if(paired)html+=section(secure?'PPSSPP · एन्क्रिप्टेड् सेव':'PPSSPP · अगुप्तं रक्षतु',(secure?'<p>मोड १ सत्यापितः। save इत्यत्र पुनः एन्क्रिप्ट् कृतम् ।</p>':'')+'<p>सेव् इत्यनेन सञ्चिकाः प्रत्यक्षतया अपडेट् भवन्ति । File इत्यस्य अधः अन्तिमं बैकअपं पुनः स्थापयन्तु ।</p>');
 html+='<nav>'+['सामान्यम्','गराज','कारदौडः','सञ्चिका'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('चालकस्य नाम','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>१५ वर्णपर्यन्तम् । A–Z तथा अङ्कानां प्रयोगं कुर्वन्तु। PSP मेनू विवरणं अपरिवर्तितं वर्तते।</p>')):tab===1?garage():tab===2?mapPage():section('सञ्चिकाविवरणम्','<p>'+kind+' · '+b.length+' बाइट् · '+(pf?'प्रोफाइल सत्यापितम्':'FNV-1a सत्यापित')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' बाइट्स् परिवर्तिताः। '+(pf?'':'सेव् इत्यत्र चेकसम अपडेट्।')+'</p>'+(demo?'':btn('अन्तिमं बैकअपं पुनःस्थापयन्तु','save(true)','wide'))+btn('सर्वाणि सम्पादनानि परित्यजन्तु',"edit('परिवर्तनं पुनः सेट् कुर्वन्तु',()=>b=orig.slice())",'wide'))+section('अद्यतनसंपादनानि',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'अद्यापि सम्पादनं नास्ति।');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>पूर्ववत</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>पुनः करो</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'नमूना':'परिवर्तनं रक्षतु')+'</button></footer>'}

@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' tuuga taavale natia';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' malo fou. '+(mode===0?'E fa’amae’a fo’i ata pu’e DVD i la’asaga filifilia. O tuuga taavale natia e tumau e le suia.':'O tuuga ta’avale filifilia o le a fa’ailogaina ua maua.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Faiga faigaluega':pf?'Tala’aga':'O a’u taavale';
 html+='<section class="hero"><small>'+(demo?'FA’ATA’ITA’I · Fa’asaoina ua le atoatoa':kind+(v?' · v'+v:'')+' · '+b.length+' paita')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('sm')+' · '+get(b,16,4).toLocaleString('sm')+' REP':pf?esc(str(b,4,15)):n+' taavale')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · Fa’asaoina fa’ailoga':'PPSSPP · Fa’asaoina le fa’ailoga',(secure?'<p>Faiga 1 fa’amaonia. Toe fa’ailogaina ile fa’apolopolo.</p>':'')+'<p>Fa’asa’o fa’afou faila sa’o. Toe fa’afo’i le fa’amaumauga mulimuli i lalo o le Faila.</p>');
+if(paired)html+=section(secure?'PPSSPP · Fa’asaoina fa’ailoga':'PPSSPP · Fa’asaoina le fa’ailoga',(secure?'<p>Faiga 1 fa’amaonia. Toe fa’ailogaina ile fa’apolopolo.</p>':'')+'<p>Fa’asa’o fa’afou faila sa’o. Toe fa’afo’i le fa’amaumauga mulimuli i lalo o le Faila.</p>');
 html+='<nav>'+['lautele','Faletaavale','Tu’uga ta’avale','faila'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('Igoa avetaavale','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>E oo atu i le 15 mataitusi. Fa’aoga A–Z ma numera. O fa’amatalaga lisi o le PSP e tumau e le suia.</p>')):tab===1?garage():tab===2?mapPage():section('Fa’amatalaga faila','<p>'+kind+' · '+b.length+' paita · '+(pf?'Fa’amaonia le talaaga':'FNV-1a faʻamaonia')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' paita ua suia. '+(pf?'':'Siaki fa’afouga ile fa’asaoina.')+'</p>'+(demo?'':btn('Toe fa’afo’i fa’amaumauga mulimuli','save(true)','wide'))+btn('Lafoai uma suiga',"edit('Toe seti suiga',()=>b=orig.slice())",'wide'))+section('Fa’atonuga lata mai',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'E leai ni suiga.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>Tatala</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>Toe fai</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Fa’ata’ita’iga':'Faasaoina suiga')+'</button></footer>'}

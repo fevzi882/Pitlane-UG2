@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' ayem a mato a yeren';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' Mhembe u he. '+(mode===0?'Kwagh ne shi ka a kure u eren DVD ken ajiir a i tsough la. Mbayev mba mato mba ken myer mba her gbem.':'I ver ikyav sha ajiir a gban ayem a mato a i tsough la ér i zua a mi.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Mlu u tom':pf?'Profaili':'Motor wam .';
 html+='<section class="hero"><small>'+(demo?'SAMPLE · U koson akaa a a lu a inja ga la':kind+(v?' · v'+v:'')+' · '+b.length+' baiti')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('tiv')+' · '+get(b,16,4).toLocaleString('tiv')+' REP':pf?esc(str(b,4,15)):n+' akaa a hendan')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · I nger kwagh u a lu ken myer la':'PPSSPP · I nger kwagh u a lu ken myer ga yô',(secure?'<p>Mode 1 u i tese la. I hide i nger kwagh u save.</p>':'')+'<p>Save ka a sôr akaa a u soo la jighilii. Hide sôr kwagh u u mase eren la sha ikyev i File.</p>');
+if(paired)html+=section(secure?'PPSSPP · I nger kwagh u a lu ken myer la':'PPSSPP · I nger kwagh u a lu ken myer ga yô',(secure?'<p>Mode 1 u i tese la. I hide i nger kwagh u save.</p>':'')+'<p>Save ka a sôr akaa a u soo la jighilii. Hide sôr kwagh u u mase eren la sha ikyev i File.</p>');
 html+='<nav>'+['General','Garaji','Mbayevese ayem a mato .','Fayili'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('Iti i or u nahan mato','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>Ior mba kuman er 15 nahan. U er tom a A–Z man digiti. PSP menu la cii ngu her.</p>')):tab===1?garage():tab===2?mapPage():section('Akaa a ken faile','<p>'+kind+' · '+b.length+' baiti · '+(pf?'I nenge sha kwagh u mlu wou':'FNV-1a i tese ér ka mimi')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' bytes mba i gema la. '+(pf?'':'Checksum mba eren tom sha save.')+'</p>'+(demo?'':btn('Hide a kwagh u yange u lu a mi la','save(true)','wide'))+btn('Dugh akaa a i sôr la cii kera',"edit('Hide sôr akaa a i gem la',()=>b=orig.slice())",'wide'))+section('Akaa a i sember sôron',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'I sôr kwagh ga.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>Undo</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>Hide er</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Ikyav':'Save akaa a u gem la')+'</button></footer>'}

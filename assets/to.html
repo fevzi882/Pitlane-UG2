@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' ngaahi fe’auhi me’alele fufuu';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' ikuna fo’ou. '+(mode===0?'’Oku fakakakato foki ’e he me’a ni ’a e ngaahi DVD shoots ’i he ngaahi siteisi kuo fili. ʻOku ʻikai ke liliu ʻa e ngaahi feʻauhi kā fufuú.':'ʻE fakaʻilongaʻi ʻa e ngaahi feʻauhi kā kuo filí ʻo hangē ko ia kuo ʻiloʻí.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Founga ngaue':pf?'Fakamatala':'Ko ’eku ngaahi me’alele .';
 html+='<section class="hero"><small>'+(demo?'SIPI · Fakahaofi ’oku faingata’a’ia':kind+(v?' · v'+v:'')+' · '+b.length+' paiti')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('to')+' · '+get(b,16,4).toLocaleString('to')+' REP':pf?esc(str(b,4,15)):n+' ngaahi kā')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · Fakahaofi fakapulipuli':'PPSSPP · Fakahaofi ta’efakapulipuli’i',(secure?'<p>Mode 1 kuo fakamo’oni’i. Toe fakapulipuli’i ’i he fakahaofi.</p>':'')+'<p>Tauhi ’oku fakafo’ou ’a e ngaahi faile fakahangatonu. Fakafoki mai ʻa e backup fakamuimuitaha ʻi he Faile.</p>');
+if(paired)html+=section(secure?'PPSSPP · Fakahaofi fakapulipuli':'PPSSPP · Fakahaofi ta’efakapulipuli’i',(secure?'<p>Mode 1 kuo fakamo’oni’i. Toe fakapulipuli’i ’i he fakahaofi.</p>':'')+'<p>Tauhi ’oku fakafo’ou ’a e ngaahi faile fakahangatonu. Fakafoki mai ʻa e backup fakamuimuitaha ʻi he Faile.</p>');
 html+='<nav>'+['Seniale','Fale tau’anga me’alele','Ngaahi fe’auhi me’alele','Faile'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('Hingoa faka’uli','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>Aʻu ki he mataʻitohi ʻe 15. Ngāueʻaki ʻa e A–Z mo e ngaahi fika. ’Oku kei tu’u pe ’a e ngaahi fakaikiiki ’o e menu PSP.</p>')):tab===1?garage():tab===2?mapPage():section('Fakaikiiki ’o e faile','<p>'+kind+' · '+b.length+' paiti · '+(pf?'Fakamo’oni’i ’a e fakamatala':'Kuo fakamo’oni’i ’a e FNV-1a')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' kuo liliu ʻa e bytes. '+(pf?'':'Ngaahi fakafo’ou ’o e Checksum ’i he fakahaofi.')+'</p>'+(demo?'':btn('Fakafoki mai ’a e backup fakamuimuitaha','save(true)','wide'))+btn('Liʻaki ʻa e ngaahi fakatonutonu kotoa pē',"edit('Toe fokotuʻu ʻa e ngaahi liliú',()=>b=orig.slice())",'wide'))+section('Ngaahi fakatonutonu kimuí ni mai',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'’Oku te’eki ke ’i ai ha fakatonutonu.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>Fakafoki</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>Toe fai</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Sipinga':'Tauhi e ngaahi liliu')+'</button></footer>'}

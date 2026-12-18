@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' 隱藏嘅賽車比賽';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' 新嘅贏家. '+(mode===0?'噉樣亦都會喺所選階段完成 DVD 拍攝。隱藏嘅賽車比賽保持不變。':'所選嘅賽車比賽會被標記為發現。');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'職業模式':pf?'個人檔案':'我啲車';
 html+='<section class="hero"><small>'+(demo?'樣本 · 儲存停用':kind+(v?' · v'+v:'')+' · '+b.length+' 字节')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('yue')+' · '+get(b,16,4).toLocaleString('yue')+' REP':pf?esc(str(b,4,15)):n+' 架車')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · 加密儲存':'PPSSPP · 未加密儲存',(secure?'<p>模式1已經驗證咗。儲存嗰陣重新加密。</p>':'')+'<p>直接儲存更新檔案。喺「檔案」下面還原上次嘅備份。</p>');
+if(paired)html+=section(secure?'PPSSPP · 加密儲存':'PPSSPP · 未加密儲存',(secure?'<p>模式1已經驗證咗。儲存嗰陣重新加密。</p>':'')+'<p>直接儲存更新檔案。喺「檔案」下面還原上次嘅備份。</p>');
 html+='<nav>'+['將軍','車庫','賽車比賽','檔案'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('司機名','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>最多15個字元。用 A-Z 同數字。 PSP 選單詳情保持不變。</p>')):tab===1?garage():tab===2?mapPage():section('檔案詳情','<p>'+kind+' · '+b.length+' 字节 · '+(pf?'個人檔案已經驗證':'已經驗證咗 FNV-1a')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' 字节改咗。 '+(pf?'':'儲存緊嘅校驗和更新。')+'</p>'+(demo?'':btn('還原上次備份','save(true)','wide'))+btn('棄置所有編輯',"edit('重設變更',()=>b=orig.slice())",'wide'))+section('最近嘅編輯',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'仲未有編輯。');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>復原</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>重做</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'樣本':'儲存變更')+'</button></footer>'}
