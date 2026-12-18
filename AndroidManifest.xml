@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="tr.pitlane.ugeditor" android:versionCode="22" android:versionName="1.0">
+<uses-sdk android:minSdkVersion="23" android:targetSdkVersion="34"/>
+<queries><package android:name="org.ppsspp.ppsspp"/><package android:name="org.ppsspp.ppssppgold"/></queries>
+<application android:label="Pitlane • UG2" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false" android:icon="@drawable/icon">
+<activity android:name=".Main" android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize" android:exported="true" android:windowSoftInputMode="adjustResize">
+<intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>

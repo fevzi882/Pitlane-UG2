@@ -1,0 +1,15 @@
+/out/
+/build/
+.gradle/
+.idea/
+local.properties
+*.jks
+*.keystore
+*.p12
+*.idsig
+*.apk
+*.sav
+*.iso
+*.sfo
+*.log
+.env
