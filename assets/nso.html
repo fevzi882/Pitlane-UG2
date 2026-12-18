@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' mabelo a dikoloi a utilwego';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' diphenyo tše mpsha. '+(mode===0?'Se se phetha gape le go thunya ga DVD ka dikgatong tše di kgethilwego. Mabelo a dikoloi a utilwego a dula a sa fetoge.':'Mabelo a dikoloi ao a kgethilwego a tla swaiwa bjalo ka ao a utolotšwego.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Mokgwa wa mošomo':pf?'Profaele ya':'Dikoloi tša ka';
 html+='<section class="hero"><small>'+(demo?'SAMPLE · Go boloka go golofetše':kind+(v?' · v'+v:'')+' · '+b.length+' dibaete')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('nso')+' · '+get(b,16,4).toLocaleString('nso')+' REP':pf?esc(str(b,4,15)):n+' dikoloi')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · Encrypted boloka':'PPSSPP · Unencrypted boloka',(secure?'<p>Mokgwa wa 1 o netefaditšwe. Re-encrypted ka boloka.</p>':'')+'<p>Boloka diapdeite difaele ka ho toba. Tsošološa bekapo ya mafelelo ka fase ga Faele.</p>');
+if(paired)html+=section(secure?'PPSSPP · Encrypted boloka':'PPSSPP · Unencrypted boloka',(secure?'<p>Mokgwa wa 1 o netefaditšwe. Re-encrypted ka boloka.</p>':'')+'<p>Boloka diapdeite difaele ka ho toba. Tsošološa bekapo ya mafelelo ka fase ga Faele.</p>');
 html+='<nav>'+['Kakaretšo','Karatšhe ya','Mabelo a dikoloi','Faele ya'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('Leina la mootledi','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>Go fihla go baanegwa ba 15. Diriša A–Z le dinomoro. Dintlha tša menu ya PSP di dula di sa fetoge.</p>')):tab===1?garage():tab===2?mapPage():section('Dintlha tša faele','<p>'+kind+' · '+b.length+' dibaete · '+(pf?'Profile netefaditšwe':'FNV-1a e netefaditšwe')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' dibaete di fetogile. '+(pf?'':'Checksum diapdeite ka boloka.')+'</p>'+(demo?'':btn('Tsošološa bekapo ya mafelelo','save(true)','wide'))+btn('Lahla diphetogo ka moka',"edit('Seta diphetogo gape',()=>b=orig.slice())",'wide'))+section('Diphetošo tša morago bjale',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'Ga go na diphetošo go fihla ga bjale.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>Bušetša morago</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>Dira gape</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Mohlala':'Boloka diphetogo')+'</button></footer>'}

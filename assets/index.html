@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Birincilikleri sıfırla", "Yedekten geri yükle", "Yedekten yükleme, seçili yarışların önceki derecelerini getirir. Sıfırlama ise birincilikleri siler.", "Bu kayda uygun yedek yok. Seçili yarışların birinciliklerini sıfırlayabilirsin.", "Gizli yarışlar", "yarışın sonucu değişecek.", "Toplam yarış sayısı", "Aktif etap, keşfedilen yarışlar, DVD, para ve REP değişmez. İşlemden sonra Kaydet’e dokun."];
+const undoText=["Birincilikleri sıfırla", "Yedekten geri yükle", "Yedekten yükleme, seçili yarışların önceki derecelerini getirir. Sıfırlama ise birincilikleri siler.", "Bu kayda uygun yedek yok. Seçili yarışların birinciliklerini sıfırlayabilirsin.", "Gizli yarışlar", "yarışın sonucu değişecek.", "Toplam yarış sayısı", "İşlemden sonra Kaydet’e dokun."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' gizli yarış';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' yeni birincilik. '+(mode===0?'Seçilen etapların DVD çekimleri de tamamlanır. Gizli yarışlar korunur.':'Seçilen yarışlar keşfedildi olarak işaretlenir.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Kayıt yapısı değişmiş. Dosyayı korumak için yalnızca bilgiler gösteriliyor.</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Kariyer':pf?'Profil':'Araçlarım';
 html+='<section class="hero"><small>'+(demo?'ÖRNEK · Kayıt kapalı':kind+(v?' · v'+v:'')+' · '+b.length+' bayt')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('tr-TR')+' · '+get(b,16,4).toLocaleString('tr-TR')+' REP':pf?esc(str(b,4,15)):n+' araç')+'</p></section>';
-if(car&&v>=17)html+='<p>Uyumluluk modu. Para, REP, yarış sayısı ve dereceler düzenlenebilir. Garaj, aktif etap, DVD ve keşif bilgileri korunur.</p>';if(paired)html+=section(secure?'PPSSPP · Şifreli kayıt':'PPSSPP · Açık kayıt',(secure?'<p>Mode 1 doğrulandı. Kaydederken yeniden şifrelenir.</p>':'')+'<p>Kaydet ile doğrudan güncellenir. Önceki sürüm Dosya sekmesinden geri yüklenebilir.</p>');
+if(paired)html+=section(secure?'PPSSPP · Şifreli kayıt':'PPSSPP · Açık kayıt',(secure?'<p>Mode 1 doğrulandı. Kaydederken yeniden şifrelenir.</p>':'')+'<p>Kaydet ile doğrudan güncellenir. Önceki sürüm Dosya sekmesinden geri yüklenebilir.</p>');
 html+='<nav>'+['Genel','Garaj','Yarışlar','Dosya'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('Sürücü adı','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>En fazla 15 karakter. Latin harfleri (A–Z) ve rakamlar kullan. PSP menü bilgisi ayrıca değişmez.</p>')):tab===1?garage():tab===2?mapPage():section('Dosya bilgileri','<p>'+kind+' · '+b.length+' bayt · '+(pf?'Profil yapısı doğrulandı':'FNV-1a doğrulandı')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' bayt değişti. '+(pf?'':'Kaydederken sağlama toplamı yenilenir.')+'</p>'+(demo?'':btn('Son otomatik yedeği geri yükle','save(true)','wide'))+btn('Tüm değişiklikleri geri al',"edit('Sıfırla',()=>b=orig.slice())",'wide'))+section('Son işlemler',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'Henüz işlem yok.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>Geri al</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>Yinele</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Örnek':'Kaydet')+'</button></footer>'}

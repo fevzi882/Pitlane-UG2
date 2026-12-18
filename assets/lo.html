@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' ເຊື້ອຊາດລົດທີ່ເຊື່ອງໄວ້';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' ໄຊຊະນະໃໝ່. '+(mode===0?'ນີ້​ຍັງ​ເຮັດ​ສໍາ​ເລັດ​ຫນໍ່ DVD ໃນ​ຂັ້ນ​ຕອນ​ທີ່​ເລືອກ​. ການແຂ່ງຂັນລົດທີ່ເຊື່ອງໄວ້ຢູ່ບໍ່ປ່ຽນແປງ.':'ການແຂ່ງຂັນລົດທີ່ເລືອກຈະຖືກໝາຍວ່າຄົ້ນພົບ.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'ຮູບແບບອາຊີບ':pf?'ໂປຣໄຟລ໌':'ລົດຂອງຂ້ອຍ';
 html+='<section class="hero"><small>'+(demo?'SAMPLE · ການບັນທຶກຖືກປິດການນຳໃຊ້':kind+(v?' · v'+v:'')+' · '+b.length+' ໄບຕ໌')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('lo')+' · '+get(b,16,4).toLocaleString('lo')+' REP':pf?esc(str(b,4,15)):n+' ລົດ')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · ບັນທຶກເຂົ້າລະຫັດ':'PPSSPP · ບັນທຶກບໍ່ໄດ້ເຂົ້າລະຫັດ',(secure?'<p>ໂໝດ 1 ຢືນຢັນແລ້ວ. ເຂົ້າລະຫັດຄືນໃໝ່ເມື່ອບັນທຶກ.</p>':'')+'<p>ບັນທຶກການປັບປຸງໄຟລ໌ໂດຍກົງ. ຟື້ນຟູການສໍາຮອງຂໍ້ມູນຫຼ້າສຸດພາຍໃຕ້ File.</p>');
+if(paired)html+=section(secure?'PPSSPP · ບັນທຶກເຂົ້າລະຫັດ':'PPSSPP · ບັນທຶກບໍ່ໄດ້ເຂົ້າລະຫັດ',(secure?'<p>ໂໝດ 1 ຢືນຢັນແລ້ວ. ເຂົ້າລະຫັດຄືນໃໝ່ເມື່ອບັນທຶກ.</p>':'')+'<p>ບັນທຶກການປັບປຸງໄຟລ໌ໂດຍກົງ. ຟື້ນຟູການສໍາຮອງຂໍ້ມູນຫຼ້າສຸດພາຍໃຕ້ File.</p>');
 html+='<nav>'+['ທົ່ວໄປ','ບ່ອນຈອດລົດ','ການແຂ່ງຂັນລົດ','ໄຟລ໌'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('ຊື່ຄົນຂັບ','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>ສູງສຸດ 15 ຕົວອັກສອນ. ໃຊ້ A–Z ແລະຕົວເລກ. ລາຍລະອຽດເມນູ PSP ຍັງບໍ່ປ່ຽນແປງ.</p>')):tab===1?garage():tab===2?mapPage():section('ລາຍລະອຽດໄຟລ໌','<p>'+kind+' · '+b.length+' ໄບຕ໌ · '+(pf?'ຢັ້ງຢືນໂປຣໄຟລ໌ແລ້ວ':'FNV-1a ຢັ້ງຢືນແລ້ວ')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' ໄບຕ໌ປ່ຽນ. '+(pf?'':'Checksum ອັບເດດກ່ຽວກັບການບັນທຶກ.')+'</p>'+(demo?'':btn('ຟື້ນຟູການສໍາຮອງຂໍ້ມູນຫຼ້າສຸດ','save(true)','wide'))+btn('ຍົກເລີກການແກ້ໄຂທັງໝົດ',"edit('ຣີເຊັດການປ່ຽນແປງ',()=>b=orig.slice())",'wide'))+section('ການແກ້ໄຂຫຼ້າສຸດ',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'ບໍ່ມີການແກ້ໄຂເທື່ອ.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>ຍົກເລີກ</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>ເຮັດຄືນ</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'ຕົວຢ່າງ':'ບັນທຶກການປ່ຽນແປງ')+'</button></footer>'}

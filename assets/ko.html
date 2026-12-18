@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' 숨겨진 자동차 경주';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' 새로운 승리. '+(mode===0?'이로써 선택한 단계의 DVD 촬영도 완료됩니다. 숨겨진 자동차 경주는 변경되지 않습니다.':'선택한 자동차 경주는 발견된 것으로 표시됩니다.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'커리어 모드':pf?'프로필':'내 자동차';
 html+='<section class="hero"><small>'+(demo?'SAMPLE · 저장 불가':kind+(v?' · v'+v:'')+' · '+b.length+' 바이트')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('ko')+' · '+get(b,16,4).toLocaleString('ko')+' REP':pf?esc(str(b,4,15)):n+' 자동차')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · 암호화된 저장':'PPSSPP · 암호화되지 않은 저장',(secure?'<p>모드 1이 확인되었습니다. 저장 시 다시 암호화됩니다.</p>':'')+'<p>저장은 파일을 직접 업데이트합니다. 파일에서 마지막 백업을 복원합니다.</p>');
+if(paired)html+=section(secure?'PPSSPP · 암호화된 저장':'PPSSPP · 암호화되지 않은 저장',(secure?'<p>모드 1이 확인되었습니다. 저장 시 다시 암호화됩니다.</p>':'')+'<p>저장은 파일을 직접 업데이트합니다. 파일에서 마지막 백업을 복원합니다.</p>');
 html+='<nav>'+['일반','차고','레이스','파일'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('드라이버 이름','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>최대 15자. A~Z와 숫자를 사용하세요. PSP 메뉴 세부 정보는 변경되지 않습니다.</p>')):tab===1?garage():tab===2?mapPage():section('파일 세부정보','<p>'+kind+' · '+b.length+' 바이트 · '+(pf?'프로필이 확인되었습니다.':'FNV-1a 검증')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' 바이트가 변경되었습니다. '+(pf?'':'저장 시 체크섬이 업데이트됩니다.')+'</p>'+(demo?'':btn('마지막 백업 복원','save(true)','wide'))+btn('모든 수정사항 취소',"edit('변경 사항 재설정',()=>b=orig.slice())",'wide'))+section('최근 편집',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'아직 수정사항이 없습니다.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>실행 취소</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>다시 실행</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'샘플':'저장')+'</button></footer>'}

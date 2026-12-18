@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' ការប្រណាំងរថយន្តដែលលាក់';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' ឈ្នះថ្មី។. '+(mode===0?'នេះក៏បញ្ចប់ការថតឌីវីឌីក្នុងដំណាក់កាលដែលបានជ្រើសរើសផងដែរ។ ការប្រណាំងរថយន្តដែលលាក់ទុកនៅដដែល។':'ការប្រណាំងរថយន្តដែលបានជ្រើសរើសនឹងត្រូវបានសម្គាល់ថាបានរកឃើញ។');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'របៀបអាជីព':pf?'ប្រវត្តិរូប':'រថយន្តរបស់ខ្ញុំ';
 html+='<section class="hero"><small>'+(demo?'SAMPLE · ការរក្សាទុកត្រូវបានបិទ':kind+(v?' · v'+v:'')+' · '+b.length+' បៃ')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('km')+' · '+get(b,16,4).toLocaleString('km')+' REP':pf?esc(str(b,4,15)):n+' រថយន្ត')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · ការរក្សាទុកដែលបានអ៊ិនគ្រីប':'PPSSPP · រក្សាទុកដោយមិនបានអ៊ិនគ្រីប',(secure?'<p>របៀបទី 1 បានផ្ទៀងផ្ទាត់។ បានអ៊ិនគ្រីបឡើងវិញនៅពេលរក្សាទុក។</p>':'')+'<p>រក្សាទុកការធ្វើបច្ចុប្បន្នភាពឯកសារដោយផ្ទាល់។ ស្តារការបម្រុងទុកចុងក្រោយនៅក្រោមឯកសារ។</p>');
+if(paired)html+=section(secure?'PPSSPP · ការរក្សាទុកដែលបានអ៊ិនគ្រីប':'PPSSPP · រក្សាទុកដោយមិនបានអ៊ិនគ្រីប',(secure?'<p>របៀបទី 1 បានផ្ទៀងផ្ទាត់។ បានអ៊ិនគ្រីបឡើងវិញនៅពេលរក្សាទុក។</p>':'')+'<p>រក្សាទុកការធ្វើបច្ចុប្បន្នភាពឯកសារដោយផ្ទាល់។ ស្តារការបម្រុងទុកចុងក្រោយនៅក្រោមឯកសារ។</p>');
 html+='<nav>'+['ទូទៅ','យានដ្ឋាន','ការប្រណាំងរថយន្ត','ឯកសារ'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('ឈ្មោះអ្នកបើកបរ','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>រហូតដល់ 15 តួអក្សរ។ ប្រើ A-Z និងលេខ។ ព័ត៌មានលម្អិតអំពីម៉ឺនុយ PSP នៅតែមិនផ្លាស់ប្តូរ។</p>')):tab===1?garage():tab===2?mapPage():section('ព័ត៌មានលម្អិតអំពីឯកសារ','<p>'+kind+' · '+b.length+' បៃ · '+(pf?'បានផ្ទៀងផ្ទាត់ប្រវត្តិរូប':'FNV-1a បានផ្ទៀងផ្ទាត់')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' បៃបានផ្លាស់ប្តូរ។ '+(pf?'':'ការធ្វើបច្ចុប្បន្នភាព Checksum លើការរក្សាទុក។')+'</p>'+(demo?'':btn('ស្តារការបម្រុងទុកចុងក្រោយ','save(true)','wide'))+btn('បោះបង់ការកែសម្រួលទាំងអស់។',"edit('កំណត់ការផ្លាស់ប្តូរឡើងវិញ',()=>b=orig.slice())",'wide'))+section('ការកែសម្រួលថ្មីៗ',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'មិនទាន់មានការកែសម្រួលនៅឡើយទេ។');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>មិនធ្វើវិញ</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>ធ្វើឡើងវិញ</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'គំរូ':'រក្សាទុកការផ្លាស់ប្តូរ')+'</button></footer>'}

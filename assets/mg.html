@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' hazakazaka fiara miafina';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' fandresena vaovao. '+(mode===0?'Izany koa dia mameno DVD tifitra amin’ny dingana voafantina. Tsy miova ny hazakazaka fiara miafina.':'Ny hazakazaka fiara voafantina dia homarihina ho hita.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Fomba fiasa':pf?'Profile':'Ny fiarako';
 html+='<section class="hero"><small>'+(demo?'SAMPLE · Tsy voatahiry':kind+(v?' · v'+v:'')+' · '+b.length+' bytes')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('mg')+' · '+get(b,16,4).toLocaleString('mg')+' REP':pf?esc(str(b,4,15)):n+' fiara')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · Tehirizina voarakitra':'PPSSPP · Tehirizina tsy misy encryption',(secure?'<p>Fomba 1 voamarina. Averina encryption amin’ny save.</p>':'')+'<p>Tehirizo ny fanavaozana mivantana ny rakitra. Avereno ny backup farany eo ambanin’ny File.</p>');
+if(paired)html+=section(secure?'PPSSPP · Tehirizina voarakitra':'PPSSPP · Tehirizina tsy misy encryption',(secure?'<p>Fomba 1 voamarina. Averina encryption amin’ny save.</p>':'')+'<p>Tehirizo ny fanavaozana mivantana ny rakitra. Avereno ny backup farany eo ambanin’ny File.</p>');
 html+='<nav>'+['Jeneraly','Garage','Fifaninanana fiara','File'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('Anaran’ny mpamily','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>Mahatratra 15 isa. Ampiasao A-Z sy isa. Tsy miova ny antsipirian’ny menio PSP.</p>')):tab===1?garage():tab===2?mapPage():section('Ny antsipirian’ny rakitra','<p>'+kind+' · '+b.length+' bytes · '+(pf?'Profile voamarina':'FNV-1a voamarina')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' niova ny bytes. '+(pf?'':'Fanavaozana Checksum momba ny save.')+'</p>'+(demo?'':btn('Avereno ny backup farany','save(true)','wide'))+btn('Ario ny fanovana rehetra',"edit('Avereno ny fanovana',()=>b=orig.slice())",'wide'))+section('Fanovana vao haingana',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'Tsy mbola misy fanovana.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>Esory</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>Avereno</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Santionany':'Tehirizo ny fanovana')+'</button></footer>'}

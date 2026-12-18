@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' agbụrụ ụgbọ ala zoro ezo';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' mmeri ọhụrụ. '+(mode===0?'Nke a na-emecha ome DVD na nkebi ahọpụtara. Ọsọ ụgbọ ala zoro ezo anaghị agbanwe agbanwe.':'A ga-akara agbụrụ ụgbọ ala ahọpụtara ka achọpụtara ya.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Ụdị ọrụ':pf?'Profaịlụ':'Ụgbọ ala m';
 html+='<section class="hero"><small>'+(demo?'Nlele · Ịchekwa nkwarụ':kind+(v?' · v'+v:'')+' · '+b.length+' bytes')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('ig')+' · '+get(b,16,4).toLocaleString('ig')+' REP':pf?esc(str(b,4,15)):n+' ụgbọ ala')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · Nchekwa ezoro ezo':'PPSSPP · Nchekwa ezoro ezo',(secure?'<p>Ekwenyere ụkpụrụ 1. Ezochiri ọzọ na nchekwa.</p>':'')+'<p>Chekwaa mmelite faịlụ ozugbo. Weghachite ndabere ikpeazụ n’okpuru Faịlụ.</p>');
+if(paired)html+=section(secure?'PPSSPP · Nchekwa ezoro ezo':'PPSSPP · Nchekwa ezoro ezo',(secure?'<p>Ekwenyere ụkpụrụ 1. Ezochiri ọzọ na nchekwa.</p>':'')+'<p>Chekwaa mmelite faịlụ ozugbo. Weghachite ndabere ikpeazụ n’okpuru Faịlụ.</p>');
 html+='<nav>'+['Izugbe','Garaji','Ọsọ ụgbọ ala','Faịlụ'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('Aha ọkwọ ụgbọ ala','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>Ruo mkpụrụedemede iri na ise. Jiri A-Z na ọnụọgụgụ. Nkọwa menu PSP agbanwebeghị.</p>')):tab===1?garage():tab===2?mapPage():section('Nkọwa faịlụ','<p>'+kind+' · '+b.length+' bytes · '+(pf?'Ekwenyere profaịlụ':'FNV-1a kwadoro')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' bytes gbanwere. '+(pf?'':'Mmelite Checksum na nchekwa.')+'</p>'+(demo?'':btn('Weghachite ndabere ikpeazụ','save(true)','wide'))+btn('Tufuo ndezigharị niile',"edit('Tọgharia mgbanwe',()=>b=orig.slice())",'wide'))+section('Ndezigharị nso nso a',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'Enweghị ndezigharị.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>Megharịa</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>Megharịa</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Ihe atụ':'Chekwa mgbanwe')+'</button></footer>'}

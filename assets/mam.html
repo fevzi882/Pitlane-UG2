@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' ewin kars carreras';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' ak´aj q´oj. '+(mode===0?'Ax ikx n-chi b´aj t-xnaq´tza´n DVD toj qeju t-xilen t-xnaq´tzb´il. Aye carreras te kars ewan n-chi kyej ky-b´inchen.':'Aye carreras te kars n-chi jaw sk´o´n k-okil q´o´n ky-b´i´n tze´nku n-chi kanet.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Modo de carrera':pf?'Perfil':'N-karye';
 html+='<section class="hero"><small>'+(demo?'MUESTRO · Salvando desactivado':kind+(v?' · v'+v:'')+' · '+b.length+' bytes')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('mam')+' · '+get(b,16,4).toLocaleString('mam')+' REP':pf?esc(str(b,4,15)):n+' kar')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · Encriptado t-xilen':'PPSSPP · No encriptado salvar',(secure?'<p>Modo 1 b´aj t-ximan. Re-encriptado en salvar.</p>':'')+'<p>Q´onk t-xnaq´tzb´il kye archivos. Q´onxa juntl maj aju´ b´ajsb´il t-xilen tjaq´ Archivo.</p>');
+if(paired)html+=section(secure?'PPSSPP · Encriptado t-xilen':'PPSSPP · No encriptado salvar',(secure?'<p>Modo 1 b´aj t-ximan. Re-encriptado en salvar.</p>':'')+'<p>Q´onk t-xnaq´tzb´il kye archivos. Q´onxa juntl maj aju´ b´ajsb´il t-xilen tjaq´ Archivo.</p>');
 html+='<nav>'+['Tkyaqil','Garage','Qe carreras te kar','Archivo'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('tb´i chofer','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>Tzmax 15 tz´ib´b´il. B´a´n tu´n tajb´en A–Z ex qe tajlal. A tqanil ti´j menú te PSP mya n-chi ch´expaj.</p>')):tab===1?garage():tab===2?mapPage():section('tqanil ti´j archivo','<p>'+kind+' · '+b.length+' bytes · '+(pf?'Aju perfil b´aj t-ximan':'FNV-1a t-xilen')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' bytes n-chi ch´expaj. '+(pf?'':'Checksum t-xilen t-xilen.')+'</p>'+(demo?'':btn('Q´onk juntl majl aju´ t-xe t-xilen','save(true)','wide'))+btn('Q´onk tkyaqil t-xilen',"edit('Q´onk juntl majl ch´ixpub´il',()=>b=orig.slice())",'wide'))+section('Aye ak´aj b´inchb´en',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'Na´mx t-xi b´inchet junjen ch´ixpub´il.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>↶</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>↷</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Ejemplo':'Q´onk t-xq´uqina aye ch´ixpub´il')+'</button></footer>'}

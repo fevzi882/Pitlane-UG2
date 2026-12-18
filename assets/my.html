@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' လျှို့ဝှက်ကားပြိုင်ပွဲများ';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' အသစ်များ. '+(mode===0?'၎င်းသည် ရွေးချယ်ထားသော အဆင့်များတွင် DVD ရိုက်ကူးမှုများကိုလည်း ပြီးမြောက်စေသည်။ ဝှက်ထားသောကားပြိုင်ပွဲများ မပြောင်းလဲပါ။':'ရွေးချယ်ထားသော ကားပြိုင်ပွဲများကို တွေ့ရှိကြောင်း အမှတ်အသားပြုပါမည်။');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'အသက်မွေးဝမ်းကြောင်းမုဒ်':pf?'ကိုယ်ရေးအကျဉ်း':'ငါ့ကားတွေ';
 html+='<section class="hero"><small>'+(demo?'နမူနာ · သိမ်းဆည်းခြင်းကို ပိတ်ထားသည်။':kind+(v?' · v'+v:'')+' · '+b.length+' ဘိုက်')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('my')+' · '+get(b,16,4).toLocaleString('my')+' REP':pf?esc(str(b,4,15)):n+' ကားများ')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · ကုဒ်ဝှက်ထားသော သိမ်းဆည်းမှု':'PPSSPP · ကုဒ်ဝှက်မထားဘဲ သိမ်းဆည်းပါ။',(secure?'<p>မုဒ် 1 ကို အတည်ပြုပြီးပါပြီ။ save တွင် ပြန်လည်ကုဒ်ဝှက်ထားသည်။</p>':'')+'<p>ဖိုင်များကို တိုက်ရိုက်မွမ်းမံမှုများ သိမ်းဆည်းပါ။ File အောက်တွင် နောက်ဆုံးအရန်ကို ပြန်ယူပါ။</p>');
+if(paired)html+=section(secure?'PPSSPP · ကုဒ်ဝှက်ထားသော သိမ်းဆည်းမှု':'PPSSPP · ကုဒ်ဝှက်မထားဘဲ သိမ်းဆည်းပါ။',(secure?'<p>မုဒ် 1 ကို အတည်ပြုပြီးပါပြီ။ save တွင် ပြန်လည်ကုဒ်ဝှက်ထားသည်။</p>':'')+'<p>ဖိုင်များကို တိုက်ရိုက်မွမ်းမံမှုများ သိမ်းဆည်းပါ။ File အောက်တွင် နောက်ဆုံးအရန်ကို ပြန်ယူပါ။</p>');
 html+='<nav>'+['အထွေထွေ','ဂိုထောင်','ကားပြိုင်ပွဲများ','ဖို'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('ယာဉ်မောင်းအမည်','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>စာလုံး 15 လုံးအထိ။ A–Z နှင့် ဂဏန်းများကို အသုံးပြုပါ။ PSP မီနူးအသေးစိတ်အချက်အလက်များမှာ မပြောင်းလဲပါ။</p>')):tab===1?garage():tab===2?mapPage():section('ဖိုင်အသေးစိတ်','<p>'+kind+' · '+b.length+' ဘိုက် · '+(pf?'ပရိုဖိုင်ကို စစ်ဆေးပြီးပါပြီ။':'FNV-1a စစ်ဆေးပြီးပါပြီ။')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' ဘိုက်တွေ ပြောင်းသွားတယ်။ '+(pf?'':'Save ရှိ Checksum အပ်ဒိတ်များ။')+'</p>'+(demo?'':btn('နောက်ဆုံး မိတ္တူကို ပြန်ယူပါ။','save(true)','wide'))+btn('တည်းဖြတ်မှုအားလုံးကို ဖျက်သိမ်းပါ။',"edit('အပြောင်းအလဲများကို ပြန်လည်သတ်မှတ်ပါ။',()=>b=orig.slice())",'wide'))+section('လတ်တလော တည်းဖြတ်မှုများ',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'တည်းဖြတ်မှု မရှိသေးပါ။');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>↶</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>↷</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'နမူနာ':'အပြောင်းအလဲများကို သိမ်းဆည်းပါ။')+'</button></footer>'}

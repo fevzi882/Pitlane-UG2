@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' pacu oto nan tasuruak';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' manang baru. '+(mode===0?'Hal iko juo manyalasaian pucuk DVD pado tahap-tahap nan dipiliah. Pacu oto nan tasuruak tatap indak barubah.':'Pacu oto nan dipiliah akan ditandoi sabagai nan ditamukan.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Modus karir':pf?'Profil':'Oto ambo';
 html+='<section class="hero"><small>'+(demo?'CONTOH · Simpanan dinonaktifkan':kind+(v?' · v'+v:'')+' · '+b.length+' bait')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('min')+' · '+get(b,16,4).toLocaleString('min')+' REP':pf?esc(str(b,4,15)):n+' oto')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · Simpan nan dienkripsi':'PPSSPP · Simpan nan indak dienkripsi',(secure?'<p>Modus 1 lah diverifikasi. Dienkripsi ulang pado simpan.</p>':'')+'<p>Simpan pembaruan file-file tu langsuang. Pulihan cadangan tarakhia di bawah Berkas.</p>');
+if(paired)html+=section(secure?'PPSSPP · Simpan nan dienkripsi':'PPSSPP · Simpan nan indak dienkripsi',(secure?'<p>Modus 1 lah diverifikasi. Dienkripsi ulang pado simpan.</p>':'')+'<p>Simpan pembaruan file-file tu langsuang. Pulihan cadangan tarakhia di bawah Berkas.</p>');
 html+='<nav>'+['Umum','Garasi','Pacu oto','Berkas'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('Namo supir','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>Sampai 15 karakter. Gunokan A–Z jo angka. Rincian menu PSP tatap indak barubah.</p>')):tab===1?garage():tab===2?mapPage():section('Rincian berkas','<p>'+kind+' · '+b.length+' bait · '+(pf?'Profil lah diverifikasi':'FNV-1a diverifikasi')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' bait nan barubah. '+(pf?'':'Pembaruan jumlah cek pado simpan.')+'</p>'+(demo?'':btn('Puliahan cadangan tarakhia','save(true)','wide'))+btn('Buang sado suntiangan',"edit('Atur ulang parubahan',()=>b=orig.slice())",'wide'))+section('Suntiangan nan baru',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'Alun ado suntiangan lai.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>Batal</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>Buek ulang</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Contoh':'Simpan parubahan')+'</button></footer>'}

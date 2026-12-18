@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' muqmuukil b’eleb’aal ch’iich’';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' ak’il q’axok-u. '+(mode===0?'A’in naxtz’aqob’resi ajwi’ ru li b’atz’unk sa’ li DVD sa’eb’ li tasal sik’b’ileb’ ru. Eb’ li muqmuukil b’eleb’aal ch’iich’ ink’a’ neke’jala.':'Eb’ li b’atz’unk re b’eleb’aal ch’iich’ sik’b’ileb’ ru te’k’eemanq reetalil jo’ chanru xe’tawman.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Modo de carrera':pf?'Perfil':'Lin b’eleb’aal ch’iich’';
 html+='<section class="hero"><small>'+(demo?'MUESTRO · Xkolb’al rix li ink’a’ us':kind+(v?' · v'+v:'')+' · '+b.length+' bytes')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('kek')+' · '+get(b,16,4).toLocaleString('kek')+' REP':pf?esc(str(b,4,15)):n+' b’eleb’aal ch’iich’')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · K’uulanb’il chi tz’aptz’o':'PPSSPP · K’uulanb’il chi ink’a’ tz’iib’anb’il',(secure?'<p>Modo 1 xpaab’ankil. Re-encriptado sa’ li k’uulank.</p>':'')+'<p>Li Save naxk’e chi ak’ob’resiik li archivo chi tiik. K’ojob’ wi’chik li roso’jik li k’a’ru wan rub’el Archivo.</p>');
+if(paired)html+=section(secure?'PPSSPP · K’uulanb’il chi tz’aptz’o':'PPSSPP · K’uulanb’il chi ink’a’ tz’iib’anb’il',(secure?'<p>Modo 1 xpaab’ankil. Re-encriptado sa’ li k’uulank.</p>':'')+'<p>Li Save naxk’e chi ak’ob’resiik li archivo chi tiik. K’ojob’ wi’chik li roso’jik li k’a’ru wan rub’el Archivo.</p>');
 html+='<nav>'+['Xnimal ru','K’uuleb’aal b’eleb’aal ch’iich’','Xb’atz’unkil li b’eleb’aal ch’iich’','Archivo'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('K’ab’a’ej aj b’eresinel','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>Toj 15 chi tz’iib’. Oksiheb’ li A–Z ut li ajl. Lix k’ulub’il li menu re li PSP ink’a’ najala.</p>')):tab===1?garage():tab===2?mapPage():section('Xch’olob’ankil li archivo','<p>'+kind+' · '+b.length+' bytes · '+(pf?'Xtz’ilman rix li perel':'FNV-1a tz’aqal yaal')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' bytes li xjala. '+(pf?'':'Checksum ak’ob’resinb’il sa’ li k’uulank.')+'</p>'+(demo?'':btn('K’ojob’ wi’chik li xraqik li k’uulank','save(true)','wide'))+btn('Xtz’eqtaanankil chixjunil li k’uub’anb’il',"edit('Xk’eeb’al wi’chik li jalok',()=>b=orig.slice())",'wide'))+section('Li ak’il k’uub’anb’il na’leb’',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'Maak’a’ li edición toj anajwan.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>Xsutq’isinkil</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>B’aanu wi’chik</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'K’utb’esink':'K’uula li jalok')+'</button></footer>'}

@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' reihi waka huna';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' toa hou. '+(mode===0?'Ka oti hoki nga wana DVD i nga waahanga kua tohua. Ko nga reihi waka huna ka noho tonu.':'Ko nga reihi motuka kua tohua ka tohua kua kitea.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Aratau mahi':pf?'Kōtaha':'Aku waka';
 html+='<section class="hero"><small>'+(demo?'HE TAUIRA · Kua monokia te tiaki':kind+(v?' · v'+v:'')+' · '+b.length+' paita')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('mi')+' · '+get(b,16,4).toLocaleString('mi')+' REP':pf?esc(str(b,4,15)):n+' waka')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · Tiaki whakamunatia':'PPSSPP · Tiaki kore whakamuna',(secure?'<p>Aratau 1 manatoko. Whakamuna ano i te tiaki.</p>':'')+'<p>Tiakina nga whakahōutanga tika i nga konae. Whakahokia te tārua whakamutunga i raro i te Kōnae.</p>');
+if(paired)html+=section(secure?'PPSSPP · Tiaki whakamunatia':'PPSSPP · Tiaki kore whakamuna',(secure?'<p>Aratau 1 manatoko. Whakamuna ano i te tiaki.</p>':'')+'<p>Tiakina nga whakahōutanga tika i nga konae. Whakahokia te tārua whakamutunga i raro i te Kōnae.</p>');
 html+='<nav>'+['Whānui','Karati','Reihi waka','Kōnae'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('Ingoa taraiwa','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>Tae atu ki te 15 nga tohu. Whakamahia te A–Z me nga mati. Ko nga korero tahua PSP kei te noho tonu.</p>')):tab===1?garage():tab===2?mapPage():section('Nga korero mo te konae','<p>'+kind+' · '+b.length+' paita · '+(pf?'Kua manatokohia te whaarangi':'FNV-1a manatoko')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' kua huri nga paita. '+(pf?'':'Nga whakahōutanga arowhai mo te penapena.')+'</p>'+(demo?'':btn('Whakahokia te taapiri whakamutunga','save(true)','wide'))+btn('Makahia nga whakatika katoa',"edit('Tautuhi ano nga huringa',()=>b=orig.slice())",'wide'))+section('Whakatikatika tata nei',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'Kaore ano kia whakatika.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>Wetekina</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>Mahi ano</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Tauira':'Tiakina nga huringa')+'</button></footer>'}

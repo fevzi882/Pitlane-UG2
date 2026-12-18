@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' ki jingiakop kali ba buhrieh';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' ki jingjop ba thymmai. '+(mode===0?'Kane ka pyndep ruh ia ki jingshon dur DVD ha ki bynta ba la jied. Ki jingiakop kali ba buhrieh ki sah kumjuh.':'Ia ki jingiakop kali ba la jied yn buh dak kum ba la lap.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Ka rukom treikam':pf?'Profail':'Ki kali jong nga';
 html+='<section class="hero"><small>'+(demo?'NUKSA · Ka jingpynsah ia ka jingpynkylla':kind+(v?' · v'+v:'')+' · '+b.length+' bait')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('kha')+' · '+get(b,16,4).toLocaleString('kha')+' REP':pf?esc(str(b,4,15)):n+' ki kali')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · Ka jingpynsah ba la buhrieh':'PPSSPP · Ka jingpynsah khlem da pynkylla',(secure?'<p>Mode 1 la pynshisha. La pynkylla biang ia ka save.</p>':'')+'<p>Ka Save ka pynthymmai ia ki file beit. Pynphai biang ia ka backup ba khatduh hapoh ka File.</p>');
+if(paired)html+=section(secure?'PPSSPP · Ka jingpynsah ba la buhrieh':'PPSSPP · Ka jingpynsah khlem da pynkylla',(secure?'<p>Mode 1 la pynshisha. La pynkylla biang ia ka save.</p>':'')+'<p>Ka Save ka pynthymmai ia ki file beit. Pynphai biang ia ka backup ba khatduh hapoh ka File.</p>');
 html+='<nav>'+['Balang','Ka jaka kali','Ki jingiamareh kali','Phail'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('Kyrteng jong u nongñiah kali','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>Haduh 15 tylli ki dak. Pyndonkam ia u A–Z bad ki dak. Ki jingtip ba bniah jong ka menu jong ka PSP ki dang sah kumjuh.</p>')):tab===1?garage():tab===2?mapPage():section('Ki jingtip ba bniah jong ka file','<p>'+kind+' · '+b.length+' bait · '+(pf?'La pynshisha ia ka profile':'La pynshisha ia ka FNV-1a')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' ki byte ba la pynkylla. '+(pf?'':'Ka jingpynkylla ia ka save.')+'</p>'+(demo?'':btn('Pynphai biang ia ka backup ba khatduh','save(true)','wide'))+btn('Pynduh lut ia ki jingpynkylla',"edit('Reset biang ia ki jingkylla',()=>b=orig.slice())",'wide'))+section('Ki jingpynkylla ba dang shen',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'Ym pat don ki jingpynkylla.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>↶</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>↷</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Nuksa':'Pynsah ia ki jingkylla')+'</button></footer>'}

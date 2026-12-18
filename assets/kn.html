@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' ಗುಪ್ತ ಕಾರ್ ರೇಸ್';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' ಹೊಸ ಗೆಲುವುಗಳು. '+(mode===0?'ಇದು ಆಯ್ದ ಹಂತಗಳಲ್ಲಿ ಡಿವಿಡಿ ಶೂಟ್‌ಗಳನ್ನು ಸಹ ಪೂರ್ಣಗೊಳಿಸುತ್ತದೆ. ಗುಪ್ತ ಕಾರ್ ರೇಸ್‌ಗಳು ಬದಲಾಗದೆ ಇರುತ್ತವೆ.':'ಆಯ್ದ ಕಾರ್ ರೇಸ್‌ಗಳನ್ನು ಪತ್ತೆಹಚ್ಚಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಲಾಗುತ್ತದೆ.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'ವೃತ್ತಿ ಮೋಡ್':pf?'ಪ್ರೊಫೈಲ್':'ನನ್ನ ಕಾರುಗಳು';
 html+='<section class="hero"><small>'+(demo?'ಮಾದರಿ · ಉಳಿಸುವಿಕೆಯನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ':kind+(v?' · v'+v:'')+' · '+b.length+' ಬೈಟ್‌ಗಳು')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('kn')+' · '+get(b,16,4).toLocaleString('kn')+' REP':pf?esc(str(b,4,15)):n+' ಕಾರುಗಳು')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · ಎನ್‌ಕ್ರಿಪ್ಟೆಡ್ ಸೇವ್':'PPSSPP · ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡದ ಉಳಿಸುವಿಕೆ',(secure?'<p>ಮೋಡ್ 1 ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಉಳಿಸಿದ ಮೇಲೆ ಮರು-ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಲಾಗಿದೆ.</p>':'')+'<p>ಫೈಲ್‌ಗಳನ್ನು ನೇರವಾಗಿ ಉಳಿಸಿ ನವೀಕರಣಗಳು. ಫೈಲ್ ಅಡಿಯಲ್ಲಿ ಕೊನೆಯ ಬ್ಯಾಕಪ್ ಅನ್ನು ಮರುಸ್ಥಾಪಿಸಿ.</p>');
+if(paired)html+=section(secure?'PPSSPP · ಎನ್‌ಕ್ರಿಪ್ಟೆಡ್ ಸೇವ್':'PPSSPP · ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡದ ಉಳಿಸುವಿಕೆ',(secure?'<p>ಮೋಡ್ 1 ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಉಳಿಸಿದ ಮೇಲೆ ಮರು-ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಲಾಗಿದೆ.</p>':'')+'<p>ಫೈಲ್‌ಗಳನ್ನು ನೇರವಾಗಿ ಉಳಿಸಿ ನವೀಕರಣಗಳು. ಫೈಲ್ ಅಡಿಯಲ್ಲಿ ಕೊನೆಯ ಬ್ಯಾಕಪ್ ಅನ್ನು ಮರುಸ್ಥಾಪಿಸಿ.</p>');
 html+='<nav>'+['ಸಾಮಾನ್ಯ','ಗ್ಯಾರೇಜ್','ಕಾರ್ ರೇಸ್','ಫೈಲ್'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('ಚಾಲಕ ಹೆಸರು','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>15 ಅಕ್ಷರಗಳವರೆಗೆ. A-Z ಮತ್ತು ಅಂಕೆಗಳನ್ನು ಬಳಸಿ. PSP ಮೆನು ವಿವರಗಳು ಬದಲಾಗದೆ ಉಳಿದಿವೆ.</p>')):tab===1?garage():tab===2?mapPage():section('ಫೈಲ್ ವಿವರಗಳು','<p>'+kind+' · '+b.length+' ಬೈಟ್‌ಗಳು · '+(pf?'ಪ್ರೊಫೈಲ್ ಪರಿಶೀಲಿಸಲಾಗಿದೆ':'FNV-1a ಪರಿಶೀಲಿಸಲಾಗಿದೆ')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' ಬೈಟ್‌ಗಳು ಬದಲಾಗಿದೆ. '+(pf?'':'ಸೇವ್‌ನಲ್ಲಿ ಚೆಕ್‌ಸಮ್ ನವೀಕರಣಗಳು.')+'</p>'+(demo?'':btn('ಕೊನೆಯ ಬ್ಯಾಕಪ್ ಅನ್ನು ಮರುಸ್ಥಾಪಿಸಿ','save(true)','wide'))+btn('ಎಲ್ಲಾ ಸಂಪಾದನೆಗಳನ್ನು ತ್ಯಜಿಸಿ',"edit('ಬದಲಾವಣೆಗಳನ್ನು ಮರುಹೊಂದಿಸಿ',()=>b=orig.slice())",'wide'))+section('ಇತ್ತೀಚಿನ ಸಂಪಾದನೆಗಳು',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'ಇನ್ನೂ ಯಾವುದೇ ಸಂಪಾದನೆಗಳಿಲ್ಲ.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>ರದ್ದುಮಾಡು</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>ಮತ್ತೆಮಾಡು</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'ಮಾದರಿ':'ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಿ')+'</button></footer>'}

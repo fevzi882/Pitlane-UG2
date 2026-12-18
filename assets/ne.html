@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' लुकेका कार दौडहरू';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' नयाँ जीत. '+(mode===0?'यसले चयन गरिएका चरणहरूमा DVD शूटहरू पनि पूरा गर्छ। लुकेका कार दौडहरू अपरिवर्तित रहन्छन्।':'चयन गरिएका कार रेसहरूलाई पत्ता लगाइएको रूपमा चिन्ह लगाइनेछ।');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'क्यारियर मोड':pf?'प्रोफाइल':'मेरा कारहरू';
 html+='<section class="hero"><small>'+(demo?'SAMPLE · बचत अक्षम गरियो':kind+(v?' · v'+v:'')+' · '+b.length+' बाइट्स')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('ne')+' · '+get(b,16,4).toLocaleString('ne')+' REP':pf?esc(str(b,4,15)):n+' कारहरू')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · एन्क्रिप्टेड बचत':'PPSSPP · एन्क्रिप्ट नगरिएको बचत',(secure?'<p>मोड १ प्रमाणित गरियो। बचतमा पुन: इन्क्रिप्ट गरियो।</p>':'')+'<p>अपडेटहरू सीधा फाइलहरू बचत गर्नुहोस्। फाइल अन्तर्गत अन्तिम ब्याकअप पुनर्स्थापित गर्नुहोस्।</p>');
+if(paired)html+=section(secure?'PPSSPP · एन्क्रिप्टेड बचत':'PPSSPP · एन्क्रिप्ट नगरिएको बचत',(secure?'<p>मोड १ प्रमाणित गरियो। बचतमा पुन: इन्क्रिप्ट गरियो।</p>':'')+'<p>अपडेटहरू सीधा फाइलहरू बचत गर्नुहोस्। फाइल अन्तर्गत अन्तिम ब्याकअप पुनर्स्थापित गर्नुहोस्।</p>');
 html+='<nav>'+['सामान्य','ग्यारेज','कार दौडहरू','फाइल'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('चालकको नाम','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>15 वर्ण सम्म। A-Z र अंकहरू प्रयोग गर्नुहोस्। PSP मेनु विवरणहरू अपरिवर्तित रहन्छन्।</p>')):tab===1?garage():tab===2?mapPage():section('फाइल विवरण','<p>'+kind+' · '+b.length+' बाइट्स · '+(pf?'प्रोफाइल प्रमाणित भयो':'FNV-1a प्रमाणित')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' बाइट्स परिवर्तन भयो। '+(pf?'':'बचतमा चेकसम अद्यावधिकहरू।')+'</p>'+(demo?'':btn('पछिल्लो ब्याकअप पुनर्स्थापित गर्नुहोस्','save(true)','wide'))+btn('सबै सम्पादनहरू खारेज गर्नुहोस्',"edit('परिवर्तनहरू रिसेट गर्नुहोस्',()=>b=orig.slice())",'wide'))+section('हालको सम्पादनहरू',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'अहिलेसम्म कुनै पनि सम्पादनहरू छैनन्।');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>↶</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>↷</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'नमूना':'परिवर्तनहरू बचत गर्नुहोस्')+'</button></footer>'}

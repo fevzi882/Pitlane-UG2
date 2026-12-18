@@ -290,7 +290,7 @@ function fillSelection(all){selected=new Set(all?choices():[]);draw()}
 function targets(){return visible().filter(r=>selected.has(mode===0?r.stage:r.i))}
 function nextStage(){if(v>=17)return -1;let s=b[692];if(mode===0&&advance&&s>0&&b[536]!==255)while(s<6&&selected.has(s))s++;return s}
 let oldRanks=null
-const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Current stage, discovery, DVD, cash and REP stay unchanged. Save to apply."];
+const undoText=["Reset wins", "Restore from backup", "Restore changed results from the last backup or clear selected wins.", "No matching backup. Reset clears wins and cannot recover earlier places.", "Hidden races", "results will change.", "Race count", "Save to apply."];
 function previousRanks(raw){
  if(!raw||kind!=='N2SV'||v<13||viewOnly)return null
  try{
@@ -332,7 +332,7 @@ function finishSelected(){
  if(!list.length)return;
  let label=mode===0?Array.from(selected).sort().map(stageName).join(', '):list.length+' car intlansiak thup';
  if(v>=17){
- if(!confirm(label+' · 🏁 +'+wins.length+'\n🔒 Stage / DVD / REP / $'))return;
+ if(!confirm(label+' · 🏁 +'+wins.length))return;
  traceEvent(mode===0?11:12);edit(label,()=>{for(let r of list)b[24+r.i]=1;
  put(b,20,Math.min(4294967295,get(b,20,4)+wins.length),4);selected.clear()});return}
  let note=label+'\n'+wins.length+' hnehna thar a chang. '+(mode===0?'Hei hian stage thlan bikteah DVD shoot a ti zo bawk. Car intlansiak thup chu a danglam lo.':'Car intlansiak thlan bikte chu hmuhchhuah anga chhinchhiah a ni ang.');
@@ -378,7 +378,7 @@ if(!b){root.className='landing';root.innerHTML=art+html+(fileError?'<section rol
 if(viewOnly){root.innerHTML=html+'<section><h2>🔒 N2SV · v'+v+'</h2><p>Read only · Unrecognized layout</p><code>'+b.length+' B · FNV-1a ✓</code>'+logButton()+'</section>';return}
 let car=kind==='N2SV',pf=kind==='N2PF',title=car?'Career mode a ni':pf?'Profile a ni':'Ka car te chu';
 html+='<section class="hero"><small>'+(demo?'SAMPLE · Saving tihkhawtlai a ni':kind+(v?' · v'+v:'')+' · '+b.length+' byte a ni')+'</small><h1>'+title+'</h1><p>'+(car?'$'+get(b,12,4).toLocaleString('lus')+' · '+get(b,16,4).toLocaleString('lus')+' REP':pf?esc(str(b,4,15)):n+' car te pawh a awm')+'</p></section>';
-if(car&&v>=17)html+='<p>Compatibility · $ / REP / 🏁 · 🔒 Garage / Stage / DVD</p>';if(paired)html+=section(secure?'PPSSPP · Encrypted hmanga save theih a ni':'PPSSPP · Encrypted loh save',(secure?'<p>Mode 1 a finfiah tawh. Save ah encrypt leh a ni.</p>':'')+'<p>Save hian files te chu direct in a update thin. File hnuaiah backup hnuhnung ber kha restore leh rawh.</p>');
+if(paired)html+=section(secure?'PPSSPP · Encrypted hmanga save theih a ni':'PPSSPP · Encrypted loh save',(secure?'<p>Mode 1 a finfiah tawh. Save ah encrypt leh a ni.</p>':'')+'<p>Save hian files te chu direct in a update thin. File hnuaiah backup hnuhnung ber kha restore leh rawh.</p>');
 html+='<nav>'+['General','Garage ah dah a ni','Car intlansiakna a ni','File a awm'].map((x,i)=>i===0&&!car&&!pf||i===1&&(pf||car&&(v<11||v>=17))||i===2&&(!car||v<5)?'':btn(x,'changeTab('+i+')',tab===i?'selected':'')).join('')+'</nav>';
 html+=tab===0?(car?career():section('Driver hming','<input style="width:100%" maxlength="15" value="'+esc(str(b,4,15))+'" onchange="rename(this)"><p>Character 15 thleng a awm thei. A–Z leh digit hmang rawh. PSP menu details erawh a danglam lo.</p>')):tab===1?garage():tab===2?mapPage():section('File chungchang chipchiar takin','<p>'+kind+' · '+b.length+' byte a ni · '+(pf?'Profile a dik tih finfiah a ni':'FNV-1a tih finfiah a ni')+'</p><p>'+b.reduce((s,x,i)=>s+(x!==orig[i]),0)+' byte a inthlak a. '+(pf?'':'Checksum updates te chu save ah a awm.')+'</p>'+(demo?'':btn('Backup hnuhnung ber kha restore leh rawh','save(true)','wide'))+btn('Edit zawng zawng chu paih vek rawh',"edit('Reset tihdanglam a ni',()=>b=orig.slice())",'wide'))+section('Tun hnaia edit te',historyList.slice(-15).reverse().map(x=>'<div class="line">'+esc(x.name)+'</div>').join('')||'Edit a la awm lo.');
 if(tab===3)html+=logButton();root.innerHTML=html+'<footer><button onclick="undo(false)" '+(!historyList.length?'disabled':'')+'>↶</button><button onclick="undo(true)" '+(!redoList.length?'disabled':'')+'>↷</button><button class="primary" onclick="save(false)" '+(demo?'disabled':'')+'>'+(demo?'Sample a ni':'Hrilhfiahna chu save rawh')+'</button></footer>'}
