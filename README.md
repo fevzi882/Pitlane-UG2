@@ -4,7 +4,7 @@
 
 **An offline Android save editor for [OpenUG2-PSP](https://github.com/jussimir-labs/OpenUG2-PSP).** Edit a career, recover selected race results or try the built-in sample before opening your own files.
 
-[Download v1.0](https://github.com/fevzi882/Pitlane-UG2/releases/download/v1.0/Pitlane-UG2-1.0.apk) · [Türkçe](README.tr.md) · [Build](BUILD.md) · [Release notes](CHANGELOG.md)
+[Download v1.0](https://github.com/fevzi882/Pitlane-UG2/releases/download/v1.0-r2/Pitlane-UG2-1.0.apk) · [Türkçe](README.tr.md) · [Build](BUILD.md) · [Release notes](CHANGELOG.md)
 
 <p align="center">
 <img src="docs/home.png" width="31%" alt="Home with folder and file shortcuts">
@@ -30,9 +30,9 @@
 | PPSSPP | Optional game-specific graphics profile for NFSU20001, CPU clock set to Auto, and compatible video options. |
 | Appearance | Six palettes, independent background and accent colors, and 249 language entries. Some controls fall back to English. |
 
-## Compatibility and privacy
+## Backups and privacy
 
-The editor supports plain saves and compatible PPSSPP Mode 1 pairs. It checks the save structure and checksum before writing. Version 17 and later use a limited compatibility mode. Changing results there leaves the active stage, DVD and hidden discovery flags untouched. Unknown layouts may open read-only or fail validation.
+The editor supports plain saves and compatible PPSSPP Mode 1 pairs. It checks the save structure and checksum before writing. Unknown layouts may open read-only or fail validation.
 
 Each save replaces the previous local backup. Uninstalling the app clears app-private backups. Keep an independent copy. Diagnostics are exported manually as TXT, JSON or CSV. Review files before sharing them. The app requests no internet permission.
 
