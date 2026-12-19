@@ -1,54 +1,28 @@
-![Pitlane UG2 — Android save editor](docs/Pitlane-UG2.png)
+![Pitlane UG2 1.2](docs/pitlane.svg)
 
 # Pitlane UG2
 
-[Download Android APK · v1.1](downloads/Pitlane-UG2-1.1.apk?raw=true) · [Türkçe](README.tr.md) · [Installation](RELEASE-1.1.md) · [Build](BUILD.md) · [Changelog](CHANGELOG.md)
+**[Download the Android APK](https://github.com/fevzi882/Pitlane-UG2/releases/download/v1.2/Pitlane-UG2-1.2.apk)** · [Türkçe](README.tr.md) · [Installation](RELEASE-1.2.md) · [Build](BUILD.md) · [Changes](CHANGELOG.md)
 
-Edit [OpenUG2-PSP](https://github.com/jussimir-labs/OpenUG2-PSP) saves offline on Android. Explore 31 cars in **Demo garage** without writing to your save.
-
-**v1.1 installs separately.** Keep v1.0 or Developer installed to retain access to their private backups.
-
-<p align="center">
-<img src="docs/home.png" width="24%" alt="Home">
-<img src="docs/garage.png" width="24%" alt="Garage">
-<img src="docs/races.png" width="24%" alt="Races">
-<img src="docs/theme.png" width="24%" alt="Theme">
-</p>
-
-## MYCARS and career garages
-
-Close PPSSPP and back up your save. Choose **Find garage → PSP/SAVEDATA**, then MYCARS or CAREER. Add one car or all missing cars to MYCARS. The career garage is saved separately.
-
-Select your car and choose **Load parts from ISO**. Your matching ISO is read-only. Open **Body** for kits, hoods and bumpers or **Wheels** for rims. You can also edit paint, vinyl, decals, carbon, audio, lighting and gauges.
+Edit [OpenUG2-PSP](https://github.com/jussimir-labs/OpenUG2-PSP) saves offline on Android 6 or later. Try **Demo garage** or **Demo save** before opening a real profile. The samples never write to your game.
 
 ## First run
 
-1. Install the signed APK on Android 6.0 or later. Try **Sample save** to explore without writing to disk.
-2. Close PPSSPP completely and make a separate copy of your save folder.
-3. Open the matching folder under `PSP/SAVEDATA`. For encrypted saves, keep `DATA.BIN` and `PARAM.SFO` together.
-4. Change a value, check the changes under **File**, then save. Load the career normally in the game. Loading an old emulator state can overwrite your changes.
+1. Install **Pitlane-UG2-1.2.apk**. Version 1.2 updates Rust Developer builds and coexists with version 1.1. Keep 1.1 installed if you need its local backups.
+2. Close PPSSPP. Copy your entire PSP/SAVEDATA folder to a safe location.
+3. Tap **Find garage** and select SAVEDATA or a profile folder. Keep DATA.BIN and PARAM.SFO together.
+4. Edit one field, save, then start the game normally. Loading an old emulator state can overwrite your changes.
 
-## What you can edit
+## Inside 1.2
 
-| Area | Controls |
+| Area | What to try |
 | --- | --- |
-| Career | Money, reputation, race count and results. Additional fields depend on the save layout. |
-| World Map | Select one or more stages or hidden races. Load a matching OpenUG2 PSP ISO or `career.n2cr` to identify events. The ISO is read-only. |
-| Recovery | Undo and redo in the current session. Restore selected results from the last matching backup or clear wins when no backup exists. |
-| Garage and profile | Supported My Cars records, compatible garage slots and the driver name. |
-| PPSSPP | Optional game-specific graphics profile for NFSU20001, CPU clock set to Auto, and compatible video options. |
-| Appearance | Six palettes, independent background and accent colors, and 249 language entries. Some controls fall back to English. |
+| Garage | Add missing cars in MYCARS. Edit supported career slots separately. Choose named parts offline or load a matching ISO for exact entries. Asterisks indicate estimates. |
+| Career | Change cash and reputation. Load matching event data to select stages and hidden races. |
+| Appearance | Choose colors, turn on Liquid Glass and drag between tabs. Android 13+ can refract the app background with GPU support. Lite mode keeps the lighter effect. |
+| Language | Search 249 choices by name or code. Some screens still use English. |
+| Recovery | Undo and redo during a session. Restore the last matching backup from File. |
 
-## Backups and privacy
+[Download the interactive web demo](docs/preview.html?raw=true) and open it locally. It uses sample data and simulates the controls. Native refraction runs in the APK.
 
-The editor supports plain saves and compatible PPSSPP Mode 1 pairs. It checks the save structure and checksum before writing. Unknown layouts may open read-only or fail validation.
-
-Each save replaces the previous local backup. Uninstalling the app clears app-private backups. Keep an independent copy. Diagnostics are exported manually as TXT, JSON or CSV. Review files before sharing them. The app requests no internet permission.
-
-The optional 120 Hz source patch needs a matching source revision and a rebuild. Applying a graphics profile does not unlock 120 FPS. No game files, emulator or ISO are included.
-
-## Project
-
-[Source and tests](BUILD.md) · [Third-party notices](NOTICE.md)
-
-Independent community utility. No affiliation with EA, the OpenUG2 team or the PPSSPP project.
+[Previous version](https://github.com/fevzi882/Pitlane-UG2/releases/tag/v1.1) · [Notices](NOTICE.md) · [Report an issue](https://github.com/fevzi882/Pitlane-UG2/issues/new)

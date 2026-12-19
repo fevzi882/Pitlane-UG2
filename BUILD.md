@@ -1,41 +1,35 @@
-# Build Pitlane UG2
+## Mimari ve ölçüm
 
-Use Linux, Bash, JDK 17 or 21, Android SDK Platform 34 and Build Tools 34.0.0. The Android app has no Maven dependencies.
+Rust derlemesi üç Android hedefinde yerel libpitlane.so üretir. Oturum, arayüz modeli, garaj ve yarış kuralları, dosya doğrulama, ISO okuma, işlem geçmişi ve yedek yönetimi Rust içinde. Android görünüm bileşenleri, sistem dosya seçici, JNI çağrısının Android tarafı ve önceki Save.java uyumluluk kodu Java içinde. WebView, JavaScript ve WebAssembly kullanılmaz.
+
+`python3 qa/count.py` komutu src/*.rs ve java/*.java içindeki boş satırlar ve satır başı // yorumları hariç kaynak satırlarını sayar. Dil oranı bu kaynakların biçimlendirilmesine bağlıdır. Testler, çeviri verileri, harici bağımlılıklar ve derleme dosyaları ölçüm dışında kalır. Ölçüm işlemci süresini veya ikili dosya boyutunu göstermez.
+
+## Derleme
+
+Linux, JDK 17 veya 21, Rust 1.85.0, Android SDK 34, Build Tools 34 ve NDK r27c ile çalışın. ANDROID_HOME ve ANDROID_NDK_HOME dizinlerini ayarlayın.
 
 ```sh
-export ANDROID_HOME="$HOME/Android/Sdk"
+rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+export PATH="$ANDROID_HOME/build-tools/34.0.0:$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH"
+export ANDROID_JAR="$ANDROID_HOME/platforms/android-34/android.jar"
+export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=aarch64-linux-android23-clang
+export CARGO_TARGET_ARMV7_LINUX_ANDROIDEABI_LINKER=armv7a-linux-androideabi23-clang
+export CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER=x86_64-linux-android23-clang
+cargo test --locked
+cargo build --locked
 bash build.sh
 ```
 
-The script uses javac, D8, aapt, zipalign and apksigner. The local debug APK is written to `out/Pitlane-debug.apk`. Its debug key is local and unsuitable for distribution. A debug build cannot update an official signed installation. Back up your saves before changing installations.
+Alternatif Java derleyicisi için ECJ_JAR değişkeni kullanılabilir. JNI duman testi için ECJ_JAR ayarlandıktan sonra `python3 qa/Smoke.py` çalıştırın. Test masaüstü JVM üzerinde sentetik dosyalar kullanır. build.sh ilk çalıştırmada yerel test anahtarı oluşturur. Anahtar ve kişisel kayıtlar pakete dahil edilmedi. Yeni anahtarla üretilen APK kurulu test sürümünün üzerine yüklenemez.
 
-For a release build set `KEYSTORE` to the absolute path of your own single-key Android keystore. The signer prompts for its password. Never commit the keystore or signing credentials. The optional environment variables `BUILD_TOOLS_DIR`, `ANDROID_JAR` and `ECJ_JAR` select alternate local SDK tools, platform jar and Eclipse compiler.
+## Kaynaklar
 
-## Tests
+[OpenUG2-PSP](https://github.com/jussimir-labs/OpenUG2-PSP) kayıt yapıları ve katalog kuralları için başvuru kaynağıdır. Pitlane Live, 668a64f kaynak sürümüne yönelik isteğe bağlı bir yamadır. assets/LICENSE-OpenUG2.txt lisans metnini içerir. [PPSSPP](https://github.com/hrydgard/ppsspp) kayıt uyumluluğu için kullanılmıştır. Bu bağımsız araç herhangi bir oyun veya emülatör dağıtmaz.
 
-Run `node tests/verify.js` from the repository root with Node 20 or later. The test loads each language page, checks controls, exercises the synthetic five-event fixture in `tests/map.bin`, and compares serialized career data across languages. Run on a spare save before using any build with a live career.
+## Optik kırılma
 
-## Source map
+Android 13 ve üzerinde Ayarlar → Görünüm → Liquid Glass → Optik kırılma → Otomatik yolunu kullanın. Yumuşak, Dengeli veya Belirgin seçilebilir. Uygulama arka planı bir kez oluşturulur. AGSL programı camın altındaki bu dokuyu konuma ve dokunuşa göre örnekler. Yazılar ve diğer uygulamalar örneklenmez. Android 12 ve öncesi veya uyumsuz çizim yolları hafif cam kullanır.
 
-- `src/Main.java` handles Android document access, WebView, themes and profile changes.
-- `src/Save.java` and `src/PairWriter.java` implement save checks, Mode 1 handling and verified writes with rollback.
-- `src/RaceSource.java` reads the race table directly or from ISO 9660.
-- `src/GameIni.java`, `src/Journal.java` and `src/LivePatch.java` handle profiles, diagnostics and the optional source patch.
-- `assets/index.html` is Turkish. The other HTML files contain the localized UI, CSS and JavaScript. Shared logic is duplicated across locales in this release. Test all locales after a change.
+Otomatik mod ardışık çizim sürelerini izler. Yavaşlama sürerse kırılmayı önce etkileşimdeki yüzeylerle sınırlar, ardından geçerli efekt oturumunda kapatır. Hafif seçeneği manuel olarak da kullanılabilir. Cihazda kare hızı garantisi yoktur.
 
-## Garage tests
-
-From the repository root, create the synthetic ISO in a temporary directory. No real saves are used.
-
-```sh
-root="$PWD"
-work=$(mktemp -d)
-ln -s "$root" "$work/app"
-cd "$work"
-python3 app/tests/garage/fixture.py
-javac -d classes app/src/{RaceSource,VisualSource}.java app/tests/garage/CatalogCheck.java
-java -cp classes tr.pitlane.ugeditor.CatalogCheck > tables
-node app/tests/garage/visualtest.js
-```
-
-For touch tests, install Python Playwright, link a Chromium executable as `chrome` in the temporary directory and run `python3 app/tests/garage/quick.py`, `touch.py` and `v17.py` from there using the same script directory. The release APK uses a separate package ID and signing key from 1.0. The signing key is never included in source. Verify a download with `(cd downloads && sha256sum -c ../SHA256SUMS)`.
+Testler için önce cargo test --locked ve cargo build --locked, sonra python qa/Smoke.py çalıştırın. İsteğe bağlı python qa/Shader.py testi skia-python ve numpy ile üç profilin görüntü çıktısını karşılaştırır.

@@ -1,0 +1,98 @@
+from pathlib import Path
+s=Path("java/Main.java").read_text()
+codec=s[s.index('  if(op.equals("decode")'):s.index('  ContentResolver cr=')]
+Path("out/Main.java").write_text('''package tr.pitlane.ugeditor;
+import java.io.*;
+import java.nio.*;
+import java.util.*;
+public class Main {
+ static { System.loadLibrary("pitlane"); }
+ native String send(String cmd,String arg);
+ byte[] io(String op,String url,byte[] data)throws Exception {
+'''+codec+'''
+ if(op.equals("read"))return java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(url));
+ if(op.equals("write")){java.nio.file.Files.write(java.nio.file.Paths.get(url),data);return new byte[0];}
+ throw new IOException("Unknown op");
+ }
+ public static void main(String[] args)throws Exception{
+ if(!LanguageFilter.fold("TÜRKÇE İngilizce Fransızca zh_CN").equals("turkce ingilizce fransizca zh-cn"))throw new AssertionError();
+ Main m=new Main();
+ BufferedReader reader=new BufferedReader(new InputStreamReader(System.in));
+ for(String line;(line=reader.readLine())!=null;){
+ String[] v=line.split(" ",2);
+ System.out.println(m.send(v[0],v.length==2?v[1]:""));
+ }
+ }
+}''')
+import subprocess,os,json,struct
+subprocess.run(['java','-jar',os.environ['ECJ_JAR'],'-1.8','-proc:none','-d','out/mock','out/Main.java','java/Save.java','java/LanguageFilter.java'],check=True)
+p=subprocess.Popen(['java','-Djava.library.path=target/debug','-cp','out/mock','tr.pitlane.ugeditor.Main'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
+def run(cmd):
+ p.stdin.write(cmd+'\n');p.stdin.flush()
+ result=json.loads(p.stdout.readline())
+ assert 'rows' in result and (cmd.startswith('language ') or result['info'] in ('','Kaydedildi ve doğrulandı','Saved and verified')),(cmd,result.get('info'))
+ return result
+def find(ui,label):return next(row for row in ui['rows'] if row[1]==label)
+run("start out")
+langs=run('languages')['intent']
+assert len(langs[4])==249
+run("language de")
+assert 'Deutsch' in run("start out")['langButton']
+assert run("languages")["intent"][4][0][0]=="de"
+run("language tr")
+assert run('page:settings')['rows'][0][2]=='languages'
+assert run("glass")["look"]["glass"]
+assert run("material 2")["look"]["material"]==2
+assert not run("optics")["look"]["optics"]
+assert run("optics")["look"]["optics"]
+assert run("start out")["look"]["material"]==2
+run("theme 9")
+assert run("accenthex #ffffff")["look"]["ink"]==-16777216
+assert run("start out")["look"]["glass"]
+assert not run("resetlook")["look"]["glass"]
+run("back")
+ui=run("demo:garage")
+assert [v[0] for v in find(ui,"Gövde seti")[4]]==[0,1,3]
+assert 'showcodes' not in json.dumps(ui)
+assert [v[1] for v in find(ui,"Gövde seti")[4]]==["Stok","SNYPER *","WOLFPACK *"]
+run("kit 3")
+run("cat 1")
+run("field:0 4")
+run("undo")
+run("redo")
+for i in range(10):run('cat '+str(i))
+run("demo:career")
+run("tab:2")
+run("select:all")
+run("races:win")
+run("mode:hidden")
+run("select:all")
+run("races:win")
+run("undo")
+run("redo")
+a=bytearray(192)
+struct.pack_into('<4sIIII',a,0,b'N2MC',1,1,118,34)
+a[24:30]=b'PEUGOT'
+a[53]=5;a[172]=1
+h=2166136261
+for x in a[24:]:h=((h^x)*16777619)&0xffffffff
+struct.pack_into('<I',a,20,h)
+f=Path('out/mock.bin');f.write_bytes(a)
+run('result:file out/mock.bin')
+run('kit 3')
+run('save')
+d=f.read_bytes()
+assert d[45]==d[142]==d[143]==3
+run('add 1')
+run('save')
+assert len(f.read_bytes())==360
+run('restore')
+assert f.read_bytes()==d
+run('restore')
+assert len(f.read_bytes())==360
+print('JNI PASS')
+p.terminate()
+subprocess.run(['java','-jar',os.environ['ECJ_JAR'],'-1.8','-proc:none','-d','out/mock','qa/GlassTest.java'],check=True)
+subprocess.run(['java','-ea','-Djava.library.path=target/debug','-cp','out/mock','tr.pitlane.ugeditor.Glass'],check=True)
+subprocess.run(['java','-jar',os.environ['ECJ_JAR'],'-1.8','-proc:none','-d','out/mock','qa/OpticsTest.java'],check=True)
+subprocess.run(['java','-ea','-Djava.library.path=target/debug','-cp','out/mock','tr.pitlane.ugeditor.Optics'],check=True)

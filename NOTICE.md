@@ -4,4 +4,3 @@ Pitlane targets the [OpenUG2-PSP](https://github.com/jussimir-labs/OpenUG2-PSP) 
 
 [PPSSPP](https://github.com/hrydgard/ppsspp) and its libkirk implementation were interoperability references for savedata and configuration. The emulator is distributed separately. The names of games and third-party projects belong to their respective owners.
 
-The repository banner is an AI-generated illustration. App previews show the local WebView interface with sample data.

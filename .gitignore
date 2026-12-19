@@ -13,3 +13,6 @@ local.properties
 *.sfo
 *.log
 .env
+
+/target/
+!downloads/Pitlane-UG2-1.2.apk

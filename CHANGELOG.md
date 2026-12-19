@@ -1,3 +1,9 @@
+# Pitlane UG2 1.2
+
+- Native Android views and Rust core.
+- Named offline garage choices, searchable language picker, custom colors and adaptive Liquid Glass.
+- [Install / Kurulum](RELEASE-1.2.md)
+
 # Pitlane UG2 1.1
 
 - Customize MYCARS body kits, hoods, rims and seven other customization categories. Thanks to Razor2007 for [issue #1](https://github.com/fevzi882/Pitlane-UG2/issues/1).
