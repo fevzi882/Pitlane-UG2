@@ -33,7 +33,7 @@ Select your car and choose **Load parts from ISO**. Your matching ISO is read-on
 | Area | Controls |
 | --- | --- |
 | Career | Money, reputation, race count and results. Additional fields depend on the save layout. |
-| [World Map](https://github.com/jussimir-labs/OpenUG2-PSP) | Select one or more stages or hidden races. Load a matching OpenUG2 PSP ISO or `career.n2cr` to identify events. The ISO is read-only. |
+| World Map | Select one or more stages or hidden races. Load a matching OpenUG2 PSP ISO or `career.n2cr` to identify events. The ISO is read-only. |
 | Recovery | Undo and redo in the current session. Restore selected results from the last matching backup or clear wins when no backup exists. |
 | Garage and profile | Supported My Cars records, compatible garage slots and the driver name. |
 | PPSSPP | Optional game-specific graphics profile for NFSU20001, CPU clock set to Auto, and compatible video options. |
