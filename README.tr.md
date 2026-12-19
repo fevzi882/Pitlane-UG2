@@ -2,7 +2,7 @@
 
 # Pitlane UG2
 
-**[Android APK’sını indir](https://github.com/fevzi882/Pitlane-UG2/releases/download/v1.2/Pitlane-UG2-1.2.apk)** · [English](README.md) · [Kurulum](RELEASE-1.2.md) · [Derleme](BUILD.md)
+**[Android APK’sını indir](https://github.com/fevzi882/Pitlane-UG2/releases/download/v1.2/Pitlane-UG2-1.2.apk)** · **[Canlı önizleme](https://fevzi882.github.io/Pitlane-UG2/?lang=tr)** · [English](README.md) · [Kurulum](RELEASE-1.2.md) · [Derleme](BUILD.md)
 
 [OpenUG2-PSP](https://github.com/jussimir-labs/OpenUG2-PSP) kayıtlarını Android 6 veya üstünde çevrimdışı düzenle. **Örnek garaj** ve **Örnek kayıt** ile gerçek kaydına dokunmadan başlayabilirsin.
 
@@ -21,6 +21,6 @@
 - **Dil** menüsünde 249 seçeneği ad veya kodla ara. Bazı metinler İngilizce kalabilir.
 - **Dosya** bölümünde son eşleşen yedeği geri yükle.
 
-[Web demosunu indir](docs/preview.html?raw=true) ve tarayıcıda aç. Demo örnek verilerle çalışır. Optik kırılmayı APK’da deneyebilirsin.
+[Canlı önizleme](https://fevzi882.github.io/Pitlane-UG2/?lang=tr) giriş yapmadan açılır. Türkçe ve İngilizce arasında geçerken demo ilerlemen korunur. Demo örnek verilerle çalışır. Optik kırılmayı APK’da deneyebilirsin.
 
 [Önceki sürüm](https://github.com/fevzi882/Pitlane-UG2/releases/tag/v1.1) · [Sorun bildir](https://github.com/fevzi882/Pitlane-UG2/issues/new)

@@ -2,7 +2,7 @@
 
 # Pitlane UG2
 
-**[Download the Android APK](https://github.com/fevzi882/Pitlane-UG2/releases/download/v1.2/Pitlane-UG2-1.2.apk)** · [Türkçe](README.tr.md) · [Installation](RELEASE-1.2.md) · [Build](BUILD.md) · [Changes](CHANGELOG.md)
+**[Download the Android APK](https://github.com/fevzi882/Pitlane-UG2/releases/download/v1.2/Pitlane-UG2-1.2.apk)** · **[Live demo](https://fevzi882.github.io/Pitlane-UG2/?lang=en)** · [Türkçe](README.tr.md) · [Installation](RELEASE-1.2.md) · [Build](BUILD.md) · [Changes](CHANGELOG.md)
 
 Edit [OpenUG2-PSP](https://github.com/jussimir-labs/OpenUG2-PSP) saves offline on Android 6 or later. Try **Demo garage** or **Demo save** before opening a real profile. The samples never write to your game.
 
@@ -23,6 +23,6 @@ Edit [OpenUG2-PSP](https://github.com/jussimir-labs/OpenUG2-PSP) saves offline o
 | Language | Search 249 choices by name or code. Some screens still use English. |
 | Recovery | Undo and redo during a session. Restore the last matching backup from File. |
 
-[Download the interactive web demo](docs/preview.html?raw=true) and open it locally. It uses sample data and simulates the controls. Native refraction runs in the APK.
+The [interactive demo](https://fevzi882.github.io/Pitlane-UG2/?lang=en) opens without an account. Switch between English and Turkish without losing your demo progress. The browser uses sample data. Native refraction runs in the APK.
 
 [Previous version](https://github.com/fevzi882/Pitlane-UG2/releases/tag/v1.1) · [Notices](NOTICE.md) · [Report an issue](https://github.com/fevzi882/Pitlane-UG2/issues/new)

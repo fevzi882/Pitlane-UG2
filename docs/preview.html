@@ -5,8 +5,14 @@
 *{box-sizing:border-box}body{--h:352;background:#0e090d;color:#fff;margin:0;font:16px/1.5 system-ui,sans-serif;min-height:100svh;background-image:radial-gradient(ellipse at 65% 20%,hsl(var(--h) 70% 22%),transparent 66%),linear-gradient(150deg,#100a0e,hsl(var(--h) 52% 10%));--pink:hsl(var(--h) 98% 82%)}header,main,footer{width:min(1080px,91%);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:28px 0;border-bottom:1px solid #ffffff27}b{font-size:22px;letter-spacing:-.7px}i{display:inline-block;transform:skew(-29deg);width:22px;height:20px;background:repeating-linear-gradient(90deg,var(--pink) 0 4px,transparent 4px 8px);margin:0 12px 0 5px}a{color:inherit;text-decoration:none}main{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%;padding:6vh 0}h1{font-size:clamp(56px,8vw,100px);line-height:.99;letter-spacing:-.07em;margin:20px 0;font-weight:550}h1 span{color:var(--pink)}p,footer{color:#ecdfe4}p{max-width:420px;font-size:18px}small{color:var(--pink);letter-spacing:.13em;font-weight:700;font-size:13px}button,select,.download{font:inherit;cursor:pointer;color:inherit;border:none;border-radius:32px;min-height:48px;padding:10px 16px;background:#ffffff12}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid white}.download{display:inline-block;background:var(--pink);color:#1b1115;font-weight:650;padding:14px 24px;margin-top:16px}.panel{border-radius:38px;position:relative;overflow:hidden;isolation:isolate;padding:32px 24px;border:1px solid #ffffff3b;background:linear-gradient(155deg,hsl(var(--h) 65% 29%),#120f14 65%,hsl(var(--h) 50% 15%));box-shadow:0 25px 70px #0006,inset 0 1px 1px #ffffff30}.panel:before{content:"";position:absolute;inset:-70% -25% 48%;border-radius:48%;transform:rotate(-22deg);border-bottom:3px solid var(--pink);box-shadow:0 8px 24px var(--pink),inset 0 -10px 48px hsl(var(--h) 90% 48%),0 33px 1px -30px white;z-index:-1}.panel h2{font-size:54px;letter-spacing:-3px;margin:12px 0;font-weight:350;text-shadow:0 2px 18px #1b1019}.panel .row{font-size:14px}nav{display:flex;padding:5px;position:relative;touch-action:pan-y;background:#120b1099;border-radius:42px;user-select:none}nav button{flex:1;background:none;z-index:1;padding:12px 0;font-weight:600;font-size:15px}#lens{position:absolute;top:4px;left:4px;bottom:4px;width:calc((100% - 8px)/3);border-radius:40px;box-shadow:inset 0 2px 2px #fff9,inset 0 -2px 3px #ffffff73,inset 6px 1px 16px #ffffff24,0 4px 12px #0005;background:radial-gradient(circle at var(--x,25%) 0%,#ffffff82,transparent 58%),linear-gradient(120deg,#ffffff27,hsl(var(--h) 70% 47%/.42));backdrop-filter:blur(5px) saturate(180%);transition:transform .42s cubic-bezier(.2,1.45,.34,1);transform:translateX(var(--slide,0%)) scale(var(--scale,1))}#lens.drag{transition:none}section{padding:22px 2px 0;min-height:215px}label{display:block;margin-bottom:9px}select{width:100%;background:#24151ece;border:1px solid #fff4;padding:10px 16px;color:white}option{background:#211b22}#colors{display:flex;gap:9px;margin:12px 0 18px}#colors button{background:hsl(var(--c) 84% 65%);min-height:38px;width:38px;border:2px solid #fff4;padding:0}#colors button[aria-pressed=true]{outline:2px solid white;outline-offset:2px}section .row{padding:13px 0;border-bottom:1px solid #fff2}footer{font-size:14px;padding:24px 0;border-top:1px solid #fff2;flex-wrap:wrap}output{color:var(--pink);font-weight:600}input{accent-color:var(--pink);width:100%}a:hover{opacity:.82}
 @media(max-width:760px){header{padding:16px 0}main{display:flex;flex-direction:column;align-items:stretch;gap:24px;padding:24px 0}h1{font-size:48px;margin:6px 0}p{font-size:16px;margin:10px 0}.panel{padding:22px 15px;border-radius:28px}.panel h2{font-size:42px}.download{margin-top:6px;padding:11px 20px}.panel .row{font-size:14px}header b{font-size:20px}small{font-size:12px}#colors button{min-height:34px;width:34px}}
 @media(prefers-reduced-motion:reduce){#lens{transition:none}}
+.languages{display:flex;gap:2px;border:1px solid #ffffff44;padding:3px;border-radius:30px;background:#0003;margin-left:auto}
+.languages button{min-height:40px;padding:7px 14px;font-size:14px;background:transparent}
+.languages button[aria-pressed=true]{background:var(--pink);color:#190a10;font-weight:650}
+header{gap:22px}button:disabled{opacity:.5;cursor:default}
+@media(max-width:520px){header{gap:10px}.languages button{padding:6px 9px}header a{font-size:14px}header b{font-size:18px}header i{margin-right:7px}}
+@media(max-width:389px){header{flex-wrap:wrap}.languages{order:3;flex-basis:100%;margin:auto}.languages button{flex:1}}
 </style>
-<header><b><i></i>Pitlane</b><a href="https://github.com/fevzi882/Pitlane-UG2">GitHub</a></header>
+<header><b><i></i>Pitlane</b><div class="languages" role="group" aria-label="Dil"><button lang="tr" data-lang="tr">Türkçe</button><button lang="en" data-lang="en">English</button></div><a href="https://github.com/fevzi882/Pitlane-UG2">GitHub</a></header>
 <main><div><small>ANDROID &nbsp; / &nbsp; SÜRÜM 1.2</small><h1>Pitlane <span>UG2</span></h1><p>Cam sekmeyi sürükle, rengini değiştir veya örnek garajı dene. Bu web demosu oyun kaydına dokunmaz.</p><a class=download href="https://github.com/fevzi882/Pitlane-UG2/releases/download/v1.2/Pitlane-UG2-1.2.apk">Android APK’sını indir</a></div>
 <div class=panel><div class=row><b><i></i>Pitlane</b><span>Örnek kayıt</span></div><h2>UG2</h2>
 <nav aria-label="Demo bölümleri"><div id=lens></div><button>Görünüm</button><button>Garaj</button><button>Yarışlar</button></nav>
@@ -27,6 +33,48 @@ nav.onpointerup=nav.onpointercancel=e=>{if(!drag||!e.isPrimary)return;drag=false
 show(0);
 [352,25,163,207,252,314].forEach((h,i)=>{let b=document.createElement('button');b.setAttribute('aria-label',['Kiraz','Gün batımı','Orman','Okyanus','Mor','Gül'][i]);b.style.setProperty('--c',h);b.onclick=()=>{document.body.style.setProperty('--h',h);for(let a of $('#colors').children)a.setAttribute('aria-pressed',a===b)};$('#colors').append(b);if(!i)b.click()});
 $('#power').oninput=e=>lens.style.opacity=e.target.value/100;
-const fleet=[["PEUGOT", "Peugeot 206", 12], ["FOCUS", "Ford Focus ZX3", 0], ["COROLLA", "Toyota Corolla GT-S", 0], ["240SX", "Nissan 240SX", 0], ["MIATA", "Mazda MX-5 Miata", 0], ["CIVIC", "Honda Civic Si", 0], ["HUMMER", "Hummer H2", 0], ["NAVIGATOR", "Lincoln Navigator", 0], ["ESCALADE", "Cadillac Escalade", 0], ["TIBURON", "Hyundai Tiburon GT", 0], ["SENTRA", "Nissan Sentra SE-R Spec V", 0], ["CELICA", "Toyota Celica GT-S", 0], ["IS300", "Lexus IS 300", 0], ["SUPRA", "Toyota Supra", 0], ["GOLF", "Volkswagen Golf GTI", 0], ["A3", "Audi A3", 0], ["RSX", "Acura RSX Type-S", 0], ["ECLIPSE", "Mitsubishi Eclipse", 0], ["TT", "Audi TT", 0], ["RX8", "Mazda RX-8", 0], ["350Z", "Nissan 350Z", 0], ["G35", "Infiniti G35", 0], ["3000GT", "Mitsubishi 3000GT", 0], ["GTO", "Pontiac GTO", 0], ["MUSTANGGT", "Ford Mustang GT", 0], ["SKYLINE", "Nissan Skyline GT-R R34", 0], ["LANCEREVO8", "Mitsubishi Lancer Evolution VIII", 0], ["RX7", "Mazda RX-7", 0], ["IMPREZAWRX", "Subaru Impreza WRX STI", 0], ["CORSA", "Opel Corsa", 0], ["PEUGOT106", "Peugeot 106", 0]],levels={};for(const [,n] of fleet)$('#car').add(new Option(n,n));function display(){let n=levels[$('#car').value];$('#level').textContent=n?'Seviye '+n:'Stok'}$('#car').onchange=display;$('#level').onclick=()=>{let n=$('#car').value;levels[n]=((levels[n]||0)+1)%4;display()};
+const fleet=[["PEUGOT", "Peugeot 206", 12], ["FOCUS", "Ford Focus ZX3", 0], ["COROLLA", "Toyota Corolla GT-S", 0], ["240SX", "Nissan 240SX", 0], ["MIATA", "Mazda MX-5 Miata", 0], ["CIVIC", "Honda Civic Si", 0], ["HUMMER", "Hummer H2", 0], ["NAVIGATOR", "Lincoln Navigator", 0], ["ESCALADE", "Cadillac Escalade", 0], ["TIBURON", "Hyundai Tiburon GT", 0], ["SENTRA", "Nissan Sentra SE-R Spec V", 0], ["CELICA", "Toyota Celica GT-S", 0], ["IS300", "Lexus IS 300", 0], ["SUPRA", "Toyota Supra", 0], ["GOLF", "Volkswagen Golf GTI", 0], ["A3", "Audi A3", 0], ["RSX", "Acura RSX Type-S", 0], ["ECLIPSE", "Mitsubishi Eclipse", 0], ["TT", "Audi TT", 0], ["RX8", "Mazda RX-8", 0], ["350Z", "Nissan 350Z", 0], ["G35", "Infiniti G35", 0], ["3000GT", "Mitsubishi 3000GT", 0], ["GTO", "Pontiac GTO", 0], ["MUSTANGGT", "Ford Mustang GT", 0], ["SKYLINE", "Nissan Skyline GT-R R34", 0], ["LANCEREVO8", "Mitsubishi Lancer Evolution VIII", 0], ["RX7", "Mazda RX-7", 0], ["IMPREZAWRX", "Subaru Impreza WRX STI", 0], ["CORSA", "Opel Corsa", 0], ["PEUGOT106", "Peugeot 106", 0]],levels={};for(const [,n] of fleet)$('#car').add(new Option(n,n));function display(){let n=levels[$('#car').value];$('#level').textContent=n?(lang==='tr'?'Seviye ':'Level ')+n:(lang==='tr'?'Stok':'Stock')}$('#car').onchange=display;$('#level').onclick=()=>{let n=$('#car').value;levels[n]=((levels[n]||0)+1)%4;display()};
 let wins=0;function race(n){wins=Math.min(5,Math.max(0,wins+n));$('#score').value=wins+' / 5';$('#undo').disabled=!wins;$('#win').disabled=wins===5}$('#undo').onclick=()=>race(-1);$('#win').onclick=()=>race(1);race(0)
+const translations=[
+ ['title','Pitlane UG2 · Canlı önizleme','Pitlane UG2 · Live preview'],
+ ['small','ANDROID   /   SÜRÜM 1.2','ANDROID   /   VERSION 1.2'],
+ ['main p','Cam sekmeyi sürükle, rengini değiştir veya örnek garajı dene. Bu web demosu oyun kaydına dokunmaz.','Drag the glass tab, change its color or try the sample garage. This web demo leaves your game saves untouched.'],
+ ['.download','Android APK’sını indir','Download Android APK'],
+ ['.panel .row span','Örnek kayıt','Sample save'],
+ ['nav button:first-of-type','Görünüm','Appearance'],
+ ['nav button:nth-of-type(2)','Garaj','Garage'],
+ ['nav button:last-of-type','Yarışlar','Races'],
+ ['section label','Tema rengi','Theme color'],
+ ['label[for=power]','Cam parlaklığı','Glass brightness'],
+ ['label[for=car]','Araç','Car'],
+ ['section:nth-of-type(2) span','Motor seviyesi','Engine level'],
+ ['section:nth-of-type(3) span','Etap 1','Stage 1'],
+ ['#win','Yarış kazan','Win a race'],
+ ['#undo','Geri al','Undo'],
+ ['footer span','Web simülasyonu · Optik kırılmayı Android 13 ve üstünde deneyebilirsin.','Web simulation · Try optical refraction in the app on Android 13 or later.'],
+ ['footer a','Sürüm notları','Release notes']
+];
+let lang;
+const buttons=document.querySelectorAll('[data-lang]');
+function setLang(code,remember=false){
+ lang=code==='en'?'en':'tr';
+ document.documentElement.lang=lang;
+ const en=lang==='en';
+ for(const [selector,tr,english] of translations)$(selector).textContent=en?english:tr;
+ nav.setAttribute('aria-label',en?'Demo sections':'Demo bölümleri');
+ $('.languages').setAttribute('aria-label',en?'Language':'Dil');
+ const names=en?['Cherry','Sunset','Forest','Ocean','Violet','Rose']:['Kiraz','Gün batımı','Orman','Okyanus','Mor','Gül'];
+ document.querySelectorAll('#colors button').forEach((b,i)=>b.setAttribute('aria-label',names[i]));
+ buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+ display();
+ if(remember){
+  try{localStorage.setItem('pitlane.language',lang)}catch{}
+  try{let url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url)}catch{}
+ }
+}
+buttons.forEach(b=>b.onclick=()=>setLang(b.dataset.lang,true));
+let saved;
+try{saved=localStorage.getItem('pitlane.language')}catch{}
+let request=new URLSearchParams(location.search).get('lang');
+setLang(['tr','en'].includes(request)?request:saved||(/^tr/i.test(navigator.language)?'tr':'en'));
 </script></html>
