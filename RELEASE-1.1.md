@@ -1,6 +1,6 @@
 ## Türkçe
 
-**[Pitlane UG2 1.1 APK indir](https://github.com/fevzi882/Pitlane-UG2/releases/download/v1.1/Pitlane-UG2-1.1.apk)** · Android 6.0 ve üzeri
+**[Pitlane UG2 1.1 APK indir](https://github.com/fevzi882/Pitlane-UG2/raw/main/downloads/Pitlane-UG2-1.1.apk)** · Android 6.0 ve üzeri
 
 Bilgisayar gerekmez. Telefonda aşağıdaki **Assets** bölümünden `Pitlane-UG2-1.1.apk` dosyasını açıp yükle. v1.1 ayrı bir uygulama olarak kurulur. v1.0 ve Developer yedekleri eski uygulamada kalır.
 
@@ -13,7 +13,7 @@ Bilgisayardan aktarmak için APK’yı indirip USB ile telefonun **İndirilenler
 
 ## English
 
-**[Download Pitlane UG2 1.1 APK](https://github.com/fevzi882/Pitlane-UG2/releases/download/v1.1/Pitlane-UG2-1.1.apk)** · Android 6.0+
+**[Download Pitlane UG2 1.1 APK](https://github.com/fevzi882/Pitlane-UG2/raw/main/downloads/Pitlane-UG2-1.1.apk)** · Android 6.0+
 
 Open the APK under **Assets** on your phone. No computer is required. This version installs alongside v1.0 and Developer. Their private backups stay in those apps.
 
@@ -27,3 +27,7 @@ On a computer, download the APK and transfer it by USB to **Downloads** on your 
 **Pitlane Live** is an optional source patch for a matching game revision. It requires rebuilding the game and does not guarantee 120 FPS. Bu isteğe bağlı kaynak yaması uyumlu oyun sürümünün yeniden derlenmesini gerektirir.
 
 Thanks to @Razor2007 for requesting MYCARS customization in #1. Teşekkürler!
+
+### APK SHA-256
+
+`03b4c6d6253448fcd80efd32f5adea5f71edf3b1220c4f6a0b01f6963cace9ec`

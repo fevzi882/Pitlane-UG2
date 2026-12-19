@@ -2,7 +2,7 @@ name: Publish Pitlane UG2 1.1
 on:
   push:
     branches: [main]
-    paths: ['downloads/Pitlane-UG2-1.1.apk']
+    paths: ['downloads/Pitlane-UG2-1.1.apk', '.github/workflows/release.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -26,4 +26,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if gh release view v1.1 >/dev/null 2>&1; then exit 0; fi
           gh release create v1.1 --target "$GITHUB_SHA" --title "Pitlane UG2 v1.1 · MYCARS" --notes-file RELEASE-1.1.md downloads/Pitlane-UG2-1.1.apk SHA256SUMS assets/Pitlane-Live.patch
