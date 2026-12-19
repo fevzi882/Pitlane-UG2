@@ -1,8 +1,0 @@
-* text=auto
-*.patch -text
-*.png binary
-*.bin binary
-*.sh text eol=lf
-
-*.fixture binary
-*.apk binary
