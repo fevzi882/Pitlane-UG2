@@ -12,6 +12,6 @@ final class Journal {
   return all;
  }
  static String report(String body,int android,String lang){
-  return "Pitlane UG2 1.0 | Android API "+android+" | UI "+lang+"\n"+timestamp("yyyy-MM-dd HH:mm:ss Z")+"\n\n"+body;
+  return "Pitlane UG2 1.1 | Android API "+android+" | UI "+lang+"\n"+timestamp("yyyy-MM-dd HH:mm:ss Z")+"\n\n"+body;
  }
 }

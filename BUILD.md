@@ -22,3 +22,20 @@ Run `node tests/verify.js` from the repository root with Node 20 or later. The t
 - `src/RaceSource.java` reads the race table directly or from ISO 9660.
 - `src/GameIni.java`, `src/Journal.java` and `src/LivePatch.java` handle profiles, diagnostics and the optional source patch.
 - `assets/index.html` is Turkish. The other HTML files contain the localized UI, CSS and JavaScript. Shared logic is duplicated across locales in this release. Test all locales after a change.
+
+## Garage tests
+
+From the repository root, create the synthetic ISO in a temporary directory. No real saves are used.
+
+```sh
+root="$PWD"
+work=$(mktemp -d)
+ln -s "$root" "$work/app"
+cd "$work"
+python3 app/tests/garage/fixture.py
+javac -d classes app/src/{RaceSource,VisualSource}.java app/tests/garage/CatalogCheck.java
+java -cp classes tr.pitlane.ugeditor.CatalogCheck > tables
+node app/tests/garage/visualtest.js
+```
+
+For touch tests, install Python Playwright, link a Chromium executable as `chrome` in the temporary directory and run `python3 app/tests/garage/quick.py`, `touch.py` and `v17.py` from there using the same script directory. The release APK uses a separate package ID and signing key from 1.0. The signing key is never included in source. Verify a download with `(cd downloads && sha256sum -c ../SHA256SUMS)`.

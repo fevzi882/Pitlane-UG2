@@ -5,7 +5,7 @@ import java.nio.channels.FileChannel;
 import java.util.Arrays;
 
 /** Bounded ISO 9660 lookup for the loose career asset in OpenUG2 PSP discs. */
-final class RaceSource {
+class RaceSource {
  static final int SECTOR=2048, LIMIT=65536;
  static class Problem extends IOException { final String code; Problem(String c){super(c);code=c;} }
  final FileChannel channel;

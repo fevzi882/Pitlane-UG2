@@ -1,0 +1,29 @@
+name: Publish Pitlane UG2 1.1
+on:
+  push:
+    branches: [main]
+    paths: ['downloads/Pitlane-UG2-1.1.apk']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the signed Android package and localized pages
+        run: |
+          (cd downloads && sha256sum -c ../SHA256SUMS)
+          node tests/verify.js
+          unzip -tq downloads/Pitlane-UG2-1.1.apk
+          for page in assets/*.html; do
+            unzip -p downloads/Pitlane-UG2-1.1.apk "$page" | cmp - "$page"
+          done
+      - name: Publish the verified APK, checksums and optional patch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.1 --target "$GITHUB_SHA" --title "Pitlane UG2 v1.1 · MYCARS" --notes-file RELEASE-1.1.md downloads/Pitlane-UG2-1.1.apk SHA256SUMS assets/Pitlane-Live.patch

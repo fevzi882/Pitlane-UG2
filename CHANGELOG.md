@@ -1,3 +1,11 @@
+# Pitlane UG2 1.1
+
+- Customize MYCARS body kits, hoods, rims and seven other customization categories. Thanks to Razor2007 for [issue #1](https://github.com/fevzi882/Pitlane-UG2/issues/1).
+- Load part names and sizes from the matching ISO. Add one car or all missing cars to MYCARS.
+- Locate career and MYCARS saves under PSP or SAVEDATA. Edit validated five-slot career garages.
+- Use six quick actions, larger editor tabs and a separate file information page.
+- Android package `tr.pitlane.ugeditor.stable` installs alongside earlier builds. See [installation instructions](RELEASE-1.1.md).
+
 # Pitlane UG2 1.0
 
 First public release of the Android save editor for OpenUG2-PSP.
@@ -7,6 +15,6 @@ First public release of the Android save editor for OpenUG2-PSP.
 - Recover selected results from a matching backup and undo changes in the current session.
 - Choose custom colors and export optional diagnostic reports.
 
-The public version is 1.0. The internal Android version code advances so that signed preview installations can upgrade in place. The home screen no longer displays a build badge.
+The home screen no longer displays a build badge.
 
 Back up your save folder and close PPSSPP before editing. Later layouts have limited support. A 120 Hz source patch requires a separate game build. Physical-device performance has not been verified.

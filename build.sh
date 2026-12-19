@@ -26,6 +26,6 @@ if [[ -z "${KEYSTORE:-}" ]]; then
   apksigner sign --ks "$KEYSTORE" --ks-pass pass:android --out out/Pitlane-debug.apk "$work/aligned.apk"
   apksigner verify --verbose out/Pitlane-debug.apk
 else
-  apksigner sign --ks "$KEYSTORE" --out out/Pitlane-UG2-1.0.apk "$work/aligned.apk"
-  apksigner verify --verbose out/Pitlane-UG2-1.0.apk
+  apksigner sign --ks "$KEYSTORE" ${PITLANE_PASS:+--ks-pass env:PITLANE_PASS} --out out/Pitlane-UG2-1.1.apk "$work/aligned.apk"
+  apksigner verify --verbose out/Pitlane-UG2-1.1.apk
 fi

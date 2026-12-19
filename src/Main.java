@@ -97,6 +97,7 @@ public class Main extends Activity {
  }catch(Exception bad){language="tr";}
  getWindow().setStatusBarColor(0xff0b1016);getWindow().setNavigationBarColor(0xff0b1016);
  try{
+ if((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0) WebView.setWebContentsDebuggingEnabled(true);
  web=new WebView(this);setContentView(web);web.setBackgroundColor(0xff0b1016);
  WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setBlockNetworkLoads(true);
  web.setWebChromeClient(new WebChromeClient());web.setWebViewClient(new WebViewClient(){public boolean shouldOverrideUrlLoading(WebView v,String url){return true;}});
@@ -177,6 +178,11 @@ public class Main extends Activity {
  }
  }
  void showSave(final Save file,final Store store){
+ if(onlyCars&&file.plain[2]!=77&&file.plain[2]!=83){
+  event("INFO GARAGE_PROFILE_SKIPPED");
+  folderHelp(loc("Bu dosya sürücü profilini içeriyor. Garajı bulmak için SAVEDATA klasörünü seç.","This is a driver profile. Select SAVEDATA to find your garage."),true);return;
+ }
+ if(onlyCars)event(file.plain[2]==83?"INFO ROUTE CAREER":"INFO ROUTE MYCARS");
  String data=Base64.encodeToString(file.plain,2);
  byte[] a=file.plain;
  String mode=file.encrypted?"MODE1 ":"PLAIN ";
@@ -191,7 +197,7 @@ public class Main extends Activity {
  if(file.folder.equals(prior.folder)&&prior.plain[2]==83)previousData=Base64.encodeToString(prior.plain,2);
  }catch(Exception invalid){event("INFO NO_RACE_BACKUP");}
  }
- web.evaluateJavascript("acceptFile('"+data+"',false,"+file.encrypted+","+(file.sfo!=null)+",'"+previousData+"')",ok->{if("true".equals(ok)){event("OK OPEN "+(file.encrypted?"MODE1 ":"PLAIN ")+(file.plain[2]==83?"CAREER":file.plain[2]==77?"MYCARS":"PROFILE"));session=file;source=store.ref[0];metaUri=store.ref[1];}});
+ web.evaluateJavascript("acceptFile('"+data+"',false,"+file.encrypted+","+(file.sfo!=null)+",'"+previousData+"',"+onlyCars+","+org.json.JSONObject.quote(file.folder)+")",ok->{if("true".equals(ok)){event("OK OPEN "+(file.encrypted?"MODE1 ":"PLAIN ")+(file.plain[2]==83?"CAREER":file.plain[2]==77?"MYCARS":"PROFILE"));session=file;source=store.ref[0];metaUri=store.ref[1];}});
  }
  void openPair(Store store)throws Exception{
  byte[][] before=new byte[2][];
@@ -218,37 +224,90 @@ public class Main extends Activity {
  next=new Save(pair[0],pair[1]);if(next.encrypted)event("OK MODE1_REENCRYPT");
  }
  store.apply(new byte[][]{session.raw,session.sfo},new byte[][]{next.raw,next.sfo},false);
+ if(next.plain[2]==77){
+  int oldCount=java.nio.ByteBuffer.wrap(session.plain).order(java.nio.ByteOrder.LITTLE_ENDIAN).getInt(8);
+  int newCount=java.nio.ByteBuffer.wrap(next.plain).order(java.nio.ByteOrder.LITTLE_ENDIAN).getInt(8);
+  event("OK MYCARS VERIFIED FROM "+oldCount+" TO "+newCount+" BYTES "+next.plain.length);
+ }
  session=next;event(restore?"OK RESTORE_VERIFIED":"OK SAVE_VERIFIED");
  if(restore)showSave(next,store);
  else web.evaluateJavascript("savedDirect('"+Base64.encodeToString(next.plain,2)+"')",null);
  msg(restore?"Yedek geri yüklendi ve doğrulandı.":"Kaydedildi ve doğrulandı. Önceki kayıt yedeklendi.");
- }catch(Exception e){issue(e);msg(e instanceof IOException&&e.getMessage()!=null?e.getMessage():"Kaydedilemedi. Klasör iznini kontrol edin.");}
+ }catch(Exception e){issue(e);
+ String reason=e instanceof IOException&&e.getMessage()!=null?e.getMessage():loc("Kaydedilemedi. Klasör iznini kontrol edin.","Cannot save. Check folder permissions.");
+ if(session!=null&&session.plain[2]==77)new AlertDialog.Builder(this).setTitle(loc("MYCARS kaydedilemedi","MYCARS save failed")).setMessage(reason).setPositiveButton("OK",null).show();else msg(reason);}
+
  }
+ boolean onlyCars;
  void folder(android.net.Uri tree)throws Exception{
- scanFolder(tree,android.provider.DocumentsContract.getTreeDocumentId(tree),true);
+  scanFolder(tree,android.provider.DocumentsContract.getTreeDocumentId(tree),true);
  }
- void scanFolder(android.net.Uri tree,String root,boolean parent)throws Exception{
- java.util.TreeMap<String,String> slots=new java.util.TreeMap<>();
- android.net.Uri children=android.provider.DocumentsContract.buildChildDocumentsUriUsingTree(tree,root);
- android.net.Uri bin=null,sfo=null;
- try(android.database.Cursor files=getContentResolver().query(children,new String[]{"document_id","_display_name"},null,null,null)){
- if(files==null){event("ERROR DIRECTORY_QUERY");throw new IOException();}
- while(files.moveToNext()){
- String name=files.getString(1);
- if(parent&&name!=null&&name.matches("(?i)NFSU2VIEW(CAREER|PROFILE|MYCARS)[0-7]?"))slots.put(name,files.getString(0));
- if("DATA.BIN".equalsIgnoreCase(name))bin=android.provider.DocumentsContract.buildDocumentUriUsingTree(tree,files.getString(0));
- if("PARAM.SFO".equalsIgnoreCase(name))sfo=android.provider.DocumentsContract.buildDocumentUriUsingTree(tree,files.getString(0));
- }}
- if(!slots.isEmpty()){
- String[] names=slots.keySet().toArray(new String[0]);
- event("INFO SLOT_COUNT "+names.length);
- new AlertDialog.Builder(this).setTitle("OpenUG2 · SAVEDATA").setItems(names,(dialog,index)->{
- try{scanFolder(tree,slots.get(names[index]),false);}
- catch(Exception ex){issue(ex);msg(ex instanceof IOException&&ex.getMessage()!=null?ex.getMessage():"Kayıt okunamadı. DATA.BIN ve PARAM.SFO dosyalarını kontrol edin.");}
- }).setNegativeButton(tr("İptal"),null).show();return;
+ void scanFolder(android.net.Uri tree,String root,boolean parent){
+  final boolean cars=onlyCars;
+  new Thread(()->{
+   try{
+    SaveFolders result=SaveFolders.scan(root,cars,id->{
+     android.net.Uri children=android.provider.DocumentsContract.buildChildDocumentsUriUsingTree(tree,id);
+     java.util.Map<String,String> entries=new java.util.LinkedHashMap<>();
+     try(android.database.Cursor files=getContentResolver().query(children,new String[]{"document_id","_display_name"},null,null,null)){
+      if(files==null)throw new IOException("DIRECTORY_QUERY");
+      while(files.moveToNext()){
+       String name=files.getString(1),doc=files.getString(0);
+       if(name!=null&&doc!=null)entries.put(name,doc);
+      }
+     }
+     return entries;
+    });
+    event(result.report());
+    runOnUiThread(()->{
+     if(isFinishing()||isDestroyed())return;
+     if(parent&&!result.slots.isEmpty()){
+      String[] names=result.slots.keySet().toArray(new String[0]);
+      String auto=result.autoTarget(cars);
+      if(auto!=null){event("INFO GARAGE_AUTO");scanFolder(tree,auto,false);return;}
+      String[] labels=new String[names.length];
+      for(int j=0;j<names.length;j++){
+       String code=names[j];
+       String type=code.contains("MYCARS")?loc("Araçlarım","My Cars"):code.contains("CAREER")?loc("Kariyer garajı","Career garage"):loc("Sürücü profili","Driver profile");
+       labels[j]=type+" · "+code;
+      }
+      new AlertDialog.Builder(this).setTitle(loc("Kaydı seç","Select save")).setItems(labels,(d,i)->scanFolder(tree,result.slots.get(names[i]),false)).setNegativeButton(tr("İptal"),null).show();
+      return;
+     }
+     if(result.bin==null){
+      event("ERROR NO_DATA_BIN");
+      String reason=result.sfo!=null?loc("PARAM.SFO var ama DATA.BIN bulunamadı. Bu klasörü değiştirmedim.","PARAM.SFO found without DATA.BIN. No changes made."):
+       cars&&result.other>0?loc("Sadece profil kaydı bulundu.","Only a driver profile was found."):
+       loc("Seçilen konumda uygun kayıt bulunamadı. PPSSPP’nin kullandığı PSP veya SAVEDATA klasörünü seç.","No matching save here. Select the PSP or SAVEDATA folder used by PPSSPP.");
+      folderHelp(reason,cars);return;
+     }
+     try{
+      if(cars&&root.toUpperCase(java.util.Locale.ROOT).matches(".*NFSU2VIEWPROFILE(IDX|[0-7]?)$")){
+       folderHelp(loc("Bu klasörde garaj yok. Bir üstteki SAVEDATA klasörünü seç.","This folder has no garage. Select the parent SAVEDATA folder."),true);return;
+      }
+      android.net.Uri bin=android.provider.DocumentsContract.buildDocumentUriUsingTree(tree,result.bin);
+      android.net.Uri sfo=result.sfo==null?null:android.provider.DocumentsContract.buildDocumentUriUsingTree(tree,result.sfo);
+      openPair(new Store(bin,sfo));
+     }catch(Exception ex){issue(ex);folderHelp(ex instanceof IOException&&ex.getMessage()!=null?ex.getMessage():loc("Kayıt okunamadı.","Cannot read save."),cars);}
+    });
+   }catch(Exception e){
+    event("ERROR DIRECTORY_QUERY");
+    runOnUiThread(()->{if(!isDestroyed()&&!isFinishing())folderHelp(loc("Klasör okunamadı. Dosya erişim iznini kontrol et.","Cannot list this folder. Check file access."),cars);});
+   }
+  },"Pitlane-Folders").start();
  }
- if(bin==null)throw new IOException("DATA.BIN yok. SAVEDATA içindeki tek bir kayıt klasörünü seçin.");
- openPair(new Store(bin,sfo));
+ void folderHelp(String reason,boolean cars){
+  String note=loc("PSP veya SAVEDATA klasörünü seç. Kariyer araçları CAREER içinde, ana menüden modifiye ettiğin araçlar MYCARS içinde saklanır.","Select PSP or SAVEDATA. CAREER holds career cars. MYCARS holds cars customized from the main menu.");
+  new AlertDialog.Builder(this).setTitle(loc("Kayıt açılamadı","Could not open save")).setMessage(reason+"\n\n"+note)
+    .setPositiveButton(loc("Klasör seç","Folder"),(d,w)->chooseSave(true,cars))
+    .setNeutralButton("DATA.BIN",(d,w)->chooseSave(false,cars))
+    .setNegativeButton(tr("İptal"),null).show();
+ }
+ void chooseSave(boolean folder,boolean cars){
+  onlyCars=cars;
+  try{Intent pick=folder?new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE):new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE);
+   startActivityForResult(pick.addFlags(3),folder?5:1);}
+  catch(Exception e){issue(e);msg(loc("Dosya seçici açılamadı.","File picker unavailable."));}
  }
  byte[] liveDelta,patchedSource;
  android.net.Uri inputSource;
@@ -410,6 +469,20 @@ public class Main extends Activity {
  getWindow().setStatusBarColor(top);getWindow().setNavigationBarColor(android.graphics.Color.HSVToColor(new float[]{h,.68f,.106f}));
  web.setBackgroundColor(top);
  }
+ int namesTicket;
+ void namesRead(android.net.Uri uri){
+  final int ticket=namesTicket;
+  new Thread(()->{
+   String encoded="";
+   try(java.io.InputStream in=getContentResolver().openInputStream(uri)){
+    java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();byte[] buf=new byte[8192];int n;
+    while((n=in.read(buf))>0){if(out.size()+n>589840)throw new IOException();out.write(buf,0,n);}
+    byte[] raw=out.toByteArray();if(RaceSource.magic(raw,"N2PN"))encoded=Base64.encodeToString(raw,2);
+   }catch(Exception ignored){}
+   final String js="importTitles("+ticket+",'"+encoded+"')";
+   runOnUiThread(()->{if(!isDestroyed()&&ticket==visualTicket)web.evaluateJavascript(js,null);});
+  },"ShopNames").start();
+ }
  public class Bridge{
  @JavascriptInterface public String getTone(){return "["+prefs().getInt("sky",354)+","+prefs().getInt("accent",6)+"]";}
  @JavascriptInterface public void putTone(int sky,int accent){
@@ -431,14 +504,57 @@ public class Main extends Activity {
  if(code==null||codes==null||!codes.has(code))return;
  runOnUiThread(()->{if(!language.equals(code)){prefs().edit().putString("ui.language",code).apply();recreate();}});
  }
- @JavascriptInterface public void tree(){runOnUiThread(()->{try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(3),5);}catch(Exception e){issue(e);msg("Klasör seçilemedi. Tek dosya açın.");}});}
+ @JavascriptInterface public void myCars(){
+  runOnUiThread(()->new AlertDialog.Builder(Main.this).setTitle(loc("Garajı bul","Find garage"))
+   .setMessage(loc("PPSSPP’yi kapat. PSP veya SAVEDATA klasörünü seç. Tek garaj varsa otomatik açılır. Birden fazla kayıt varsa seçebilirsin.","Close PPSSPP and select PSP or SAVEDATA. A single garage opens automatically. If several saves exist, choose one."))
+   .setPositiveButton(loc("Klasör seç","Folder"),(d,w)->chooseSave(true,true))
+   .setNeutralButton("DATA.BIN",(d,w)->chooseSave(false,true))
+   .setNegativeButton(loc("İptal","Cancel"),null).show());
+ }
+ @JavascriptInterface public void tree(){runOnUiThread(()->{onlyCars=false;try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(3),5);}catch(Exception e){issue(e);msg("Klasör seçilemedi. Tek dosya açın.");}});}
 
  @JavascriptInterface public void optionsFile(){runOnUiThread(()->{try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addFlags(3).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION),4);}catch(Exception e){issue(e);msg("Dosya seçici açılamadı.");}});}
  @JavascriptInterface public void lowMode(){runOnUiThread(()->{if(current!=null&&current.length!=61&&!prefs().contains(perfUri.toString()))togglePerf(true);});}
  @JavascriptInterface public void applyMode(){runOnUiThread(()->togglePerf());}
 
- @JavascriptInterface public void pick(final boolean map){runOnUiThread(new Runnable(){public void run(){try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addFlags(map?1:3).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),map?3:1);}catch(Exception e){issue(e);msg("Dosya seçici açılamadı.");}}});}
+ @JavascriptInterface public void pick(final boolean map){runOnUiThread(new Runnable(){public void run(){onlyCars=false;try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addFlags(map?1:3).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),map?3:1);}catch(Exception e){issue(e);msg("Dosya seçici açılamadı.");}}});}
  @JavascriptInterface public void save(final String data,final boolean backup){runOnUiThread(()->commitSave(data,backup));}
+ @JavascriptInterface public void pickNames(int ticket){
+  runOnUiThread(()->{
+   namesTicket=ticket;
+   try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").addFlags(1),32);}
+   catch(Exception e){msg("N2PN · "+e.getClass().getSimpleName());}
+  });
+ }
+ @JavascriptInterface public void visualPick(String model,int ticket){
+  if(!model.matches("[a-zA-Z0-9_-]{1,15}"))return;
+  runOnUiThread(()->{
+   visualModel=model;visualTicket=ticket;
+   try{ startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addFlags(1).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),31); }
+   catch(Exception e){msg("ISO · "+e.getClass().getSimpleName());}
+  });
+ }
+ @JavascriptInterface public void reloadGarage(String model,int ticket){
+  if(!model.matches("[a-zA-Z0-9_-]{1,15}"))return;
+  runOnUiThread(()->{if(currentIso!=null){visualModel=model;visualTicket=ticket;visualRead(currentIso);}});
+ }
+
+ }
+ android.net.Uri currentIso;
+ String visualModel; int visualTicket;
+ void visualRead(android.net.Uri uri){
+  final String model=visualModel;final int ticket=visualTicket;final Save target=session;
+  msg("tr".equals(language)?"Parça listesi okunuyor…":"Reading parts…");
+  new Thread(()->{
+   try(FileInputStream in=new android.os.ParcelFileDescriptor.AutoCloseInputStream(getContentResolver().openFileDescriptor(uri,"r"))){
+    org.json.JSONObject json=new org.json.JSONObject();
+    VisualSource source=new VisualSource(in.getChannel());
+    for(java.util.Map.Entry<String,byte[]> item:source.catalog(model).entrySet())
+     json.put(item.getKey(),Base64.encodeToString(item.getValue(),2));
+    String call="visualLoad("+ticket+","+json.toString()+")";
+    runOnUiThread(()->{if(!isDestroyed()&&session==target&&ticket==visualTicket){currentIso=uri;web.evaluateJavascript(call,null);}});
+   }catch(Exception e){runOnUiThread(()->msg("tr".equals(language)?"Katalog okunamadı. OpenUG2 PSP ISO dosyasını seç.":"Cannot read catalog. Choose an OpenUG2 PSP ISO."));}
+  },"VisualCatalog").start();
  }
  boolean readingRace;
  void importRaces(android.net.Uri uri){
@@ -469,6 +585,8 @@ public class Main extends Activity {
  if(req==7){writeEvents(i.getData());return;}
  if(req>=1&&req<=6)event("START "+new String[]{"","OPEN_FILE","COPY","RACE_TABLE","OPTIONS","OPEN_FOLDER","OPEN_SFO"}[req]);
  android.net.Uri uri=i.getData();
+ if(req==32){namesRead(uri);return;}
+ if(req==31){visualRead(uri);return;}
  if(req==15){gameProfile(null,uri);return;}
  if(req==16){
  new Thread(()->{
