@@ -1,19 +1,21 @@
-![Pitlane UG2 1.2](docs/pitlane.svg)
+![Pitlane UG2 1.3](docs/pitlane.svg)
 
-# Pitlane UG2
+# Pitlane UG2 1.3 · Cash Fix
 
-**[Download the Android APK](https://github.com/fevzi882/Pitlane-UG2/releases/download/v1.2/Pitlane-UG2-1.2.apk)** · **[Live demo](https://fevzi882.github.io/Pitlane-UG2/?lang=en)** · [Türkçe](README.tr.md) · [Installation](RELEASE-1.2.md) · [Build](BUILD.md) · [Changes](CHANGELOG.md)
+**[Download the Android APK](https://github.com/fevzi882/Pitlane-UG2/releases/download/v1.3/Pitlane-UG2-1.3.apk)** · [Live demo](https://fevzi882.github.io/Pitlane-UG2/?lang=en) · [Türkçe](README.tr.md) · [Installation](RELEASE-1.3.md) · [Build](BUILD.md) · [Changes](CHANGELOG.md)
 
 Edit [OpenUG2-PSP](https://github.com/jussimir-labs/OpenUG2-PSP) saves offline on Android 6 or later. Try **Demo garage** or **Demo save** before opening a real profile. The samples never write to your game.
 
 ## First run
 
-1. Install **Pitlane-UG2-1.2.apk**. Version 1.2 updates Rust Developer builds and coexists with version 1.1. Keep 1.1 installed if you need its local backups.
-2. Close PPSSPP. Copy your entire PSP/SAVEDATA folder to a safe location.
-3. Tap **Find garage** and select SAVEDATA or a profile folder. Keep DATA.BIN and PARAM.SFO together.
+In **Career → General**, set the balance to $100,000, $1,000,000 or $99,999,999. Each preset replaces the current balance. You can undo the change before saving.
+
+1. Close PPSSPP and back up `PSP/SAVEDATA`.
+2. Install directly over 1.2.1 or 1.2.2. Original 1.2 has a different signature. Preserve your local backups before uninstalling 1.2 and installing 1.3.
+3. Choose **Open folder → PSP/SAVEDATA/NFSU2VIEWCAREER**. Keep DATA.BIN and PARAM.SFO together.
 4. Edit one field, save, then start the game normally. Loading an old emulator state can overwrite your changes.
 
-## Inside 1.2
+## Inside 1.3
 
 | Area | What to try |
 | --- | --- |
@@ -23,6 +25,6 @@ Edit [OpenUG2-PSP](https://github.com/jussimir-labs/OpenUG2-PSP) saves offline o
 | Language | Search 249 choices by name or code. Some screens still use English. |
 | Recovery | Undo and redo during a session. Restore the last matching backup from File. |
 
-The [interactive demo](https://fevzi882.github.io/Pitlane-UG2/?lang=en) opens without an account. Switch between English and Turkish without losing your demo progress. The browser uses sample data. Native refraction runs in the APK.
+[Download the interactive web demo](docs/preview.html?raw=true) and open it locally. It uses sample data and simulates the controls. Native refraction runs in the APK.
 
-[Previous version](https://github.com/fevzi882/Pitlane-UG2/releases/tag/v1.1) · [Notices](NOTICE.md) · [Report an issue](https://github.com/fevzi882/Pitlane-UG2/issues/new)
+[Previous version](https://github.com/fevzi882/Pitlane-UG2/releases/tag/v1.2) · [Notices](NOTICE.md) · [Report an issue](https://github.com/fevzi882/Pitlane-UG2/issues/new)

@@ -213,3 +213,65 @@ fn appearance_upgrade_and_reset() {
     assert_eq!(b.lang, "de");
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn cash_buttons_are_local_and_reversible() {
+    struct NoIo;
+    impl Host for NoIo {
+        fn disc(&mut self, _: &str) -> Res<Disc> { panic!("unexpected disc read") }
+        fn io(&mut self, _: &str, _: &str, _: &[u8]) -> Res<Vec<u8>> {
+            panic!("cash buttons must never touch a file")
+        }
+    }
+    let mut a=App::default();
+    a.start(std::env::temp_dir().to_str().unwrap());
+    let mut host=NoIo;
+    for demo in [false,true] {
+        a.load(Save::demo(true),Target::default(),Pair::default(),demo);
+        let original=a.s.bytes.clone();
+        for value in [100_000,1_000_000,99_999_999]{
+            let cmd=format!("cash:{value}");
+            assert!(a.view()["rows"].to_string().contains(&cmd));
+            a.action(&mut host,&cmd,"").unwrap();
+            let result=a.s.bytes.clone();
+            let parsed=Save::parse(result.clone()).unwrap();
+            assert_eq!(num(&parsed.bytes,12,4),value);
+            assert_eq!(&original[..12],&result[..12]);
+            assert_eq!(&original[16..a.s.end-4],&result[16..a.s.end-4]);
+            a.action(&mut host,&cmd,"").unwrap();
+            assert_eq!(a.undo.len(),1);
+            a.action(&mut host,"undo","").unwrap();
+            assert_eq!(a.s.bytes,original);
+            a.action(&mut host,"redo","").unwrap();
+            assert_eq!(a.s.bytes,result);
+            a.action(&mut host,"undo","").unwrap();
+        }
+        assert!(a.cash_preset("121000004").is_err());
+        assert_eq!(a.s.bytes,original);
+    }
+    a.load(Save::demo(false),Target::default(),Pair::default(),true);
+    assert!(a.cash_preset("100000").is_err());
+    assert!(!a.view()["rows"].to_string().contains("cash:"));
+}
+
+#[test]
+fn extended_state_preserved_and_corruption_rejected() {
+    for v in [18,19] {
+        let mut b = Save::demo(true).output().unwrap();
+        set(&mut b, 4, 4, v);
+        b.splice(1844..1844, [0x55; 80]);
+        let k = b.len()-4;
+        let h = checksum(&b[12..k]);
+        set(&mut b,k,4,h);
+        b.extend([0; 16]);
+        let mut s = Save::parse(b.clone()).unwrap();
+        s.write(12,4,100000).unwrap();
+        let out = s.output().unwrap();
+        assert_eq!(&out[16..k], &b[16..k]);
+        assert_eq!(&out[k+4..], &b[k+4..]);
+        b[1845] ^= 1;
+        assert!(Save::parse(b.clone()).is_err());
+        b.truncate(24);
+        assert!(Save::parse(b).is_err());
+    }
+}

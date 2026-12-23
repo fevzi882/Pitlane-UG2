@@ -115,11 +115,23 @@ impl Save {
                 s.garage = true;
             }
             b"N2SV" => {
-                ensure(
-                    (1..=17).contains(&v) && n <= if v < 9 { 128 } else { 256 },
-                    "CAREER layout",
-                )?;
-                s.end = if v == 17 {
+                let diagnostic = |reason: &str| {
+                    format!("CAREER {reason} · v{v} · n={n} · {} B", a.len())
+                };
+                if !(1..=19).contains(&v) || n > if v < 9 { 128 } else { 256 } {
+                    return Err(diagnostic("format"));
+                }
+                s.end = if v >= 18 {
+                    // Validate the extended state without interpreting owned wheel data.
+                    let min = 1848 + 2 * n;
+                    let last = a.iter().rposition(|&b| b != 0).map_or(0, |i| i + 1);
+                    (min.max(last)..=a.len()).find(|&end| {
+                        let keys = end - 4 - 2 * n;
+                        n > 0 && a[24..24+n].iter().all(|&x| x <= 8)
+                            && (0..n).all(|i| num(&a, keys + 2*i, 2) & 0xfc00 == 0xc000)
+                            && checksum(&a[12..end-4]) == num(&a, end-4, 4)
+                    }).ok_or_else(|| diagnostic("structure/checksum"))?
+                } else if v == 17 {
                     1848 + n * 2
                 } else {
                     16 + SIZES[v] + if v >= 5 { n * 2 } else { 0 }

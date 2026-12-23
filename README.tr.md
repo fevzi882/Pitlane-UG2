@@ -1,16 +1,18 @@
-![Pitlane UG2 1.2](docs/pitlane.svg)
+![Pitlane UG2 1.3](docs/pitlane.svg)
 
-# Pitlane UG2
+# Pitlane UG2 1.3 · Cash Fix
 
-**[Android APK’sını indir](https://github.com/fevzi882/Pitlane-UG2/releases/download/v1.2/Pitlane-UG2-1.2.apk)** · **[Canlı önizleme](https://fevzi882.github.io/Pitlane-UG2/?lang=tr)** · [English](README.md) · [Kurulum](RELEASE-1.2.md) · [Derleme](BUILD.md)
+**[Android APK’sını indir](https://github.com/fevzi882/Pitlane-UG2/releases/download/v1.3/Pitlane-UG2-1.3.apk)** · [Canlı demo](https://fevzi882.github.io/Pitlane-UG2/?lang=tr) · [English](README.md) · [Kurulum](RELEASE-1.3.md) · [Derleme](BUILD.md)
 
 [OpenUG2-PSP](https://github.com/jussimir-labs/OpenUG2-PSP) kayıtlarını Android 6 veya üstünde çevrimdışı düzenle. **Örnek garaj** ve **Örnek kayıt** ile gerçek kaydına dokunmadan başlayabilirsin.
 
 ## İlk kullanım
 
-1. Pitlane-UG2-1.2.apk dosyasını kur. Rust Developer sürümünün üzerine güncelleyebilirsin. 1.1 ayrı kalır. Eski yedeklerine ulaşmak için onu silme.
-2. PPSSPP’yi kapat. PSP/SAVEDATA klasörünü yedekle.
-3. **Garajı bul** ile SAVEDATA veya profil klasörünü seç. DATA.BIN ve PARAM.SFO aynı klasörde kalsın.
+**Kariyer → Genel** bölümünde bakiyeyi 100.000 $, 1.000.000 $ veya 99.999.999 $ yap. Seçim mevcut bakiyeyi değiştirir. Kaydetmeden önce geri alabilirsin.
+
+1. PPSSPP’yi kapat ve `PSP/SAVEDATA` klasörünü yedekle.
+2. 1.2.1 veya 1.2.2 üzerine doğrudan kur. İlk 1.2 sürümünün imzası farklı. Uygulama içindeki yedekleri koruduktan sonra 1.2’yi kaldır ve 1.3’ü kur.
+3. **Klasör aç → PSP/SAVEDATA/NFSU2VIEWCAREER** yolunu seç. DATA.BIN ve PARAM.SFO birlikte kalsın.
 4. Tek bir değişiklik yapıp kaydet. Oyunu normal başlat. Eski bir emülatör durumu değişikliklerini geri alabilir.
 
 ## Neleri değiştirebilirsin?
@@ -21,6 +23,6 @@
 - **Dil** menüsünde 249 seçeneği ad veya kodla ara. Bazı metinler İngilizce kalabilir.
 - **Dosya** bölümünde son eşleşen yedeği geri yükle.
 
-[Canlı önizleme](https://fevzi882.github.io/Pitlane-UG2/?lang=tr) giriş yapmadan açılır. Türkçe ve İngilizce arasında geçerken demo ilerlemen korunur. Demo örnek verilerle çalışır. Optik kırılmayı APK’da deneyebilirsin.
+[Web demosunu indir](docs/preview.html?raw=true) ve tarayıcıda aç. Demo örnek verilerle çalışır. Optik kırılmayı APK’da deneyebilirsin.
 
-[Önceki sürüm](https://github.com/fevzi882/Pitlane-UG2/releases/tag/v1.1) · [Sorun bildir](https://github.com/fevzi882/Pitlane-UG2/issues/new)
+[Önceki sürüm](https://github.com/fevzi882/Pitlane-UG2/releases/tag/v1.2) · [Sorun bildir](https://github.com/fevzi882/Pitlane-UG2/issues/new)

@@ -11,8 +11,9 @@ d8 --min-api 23 --lib "$ANDROID_JAR" --output out out/classes/tr/pitlane/ugedito
 aapt package -f -M AndroidManifest.xml -S res -I "$ANDROID_JAR" -F out/base.apk
 (cd out && aapt add base.apk classes.dex lib/*/*.so)
 zipalign -f 4 out/base.apk out/align.apk
-if [ ! -f out/developer.p12 ];then
- keytool -genkeypair -alias developer -keystore out/developer.p12 -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 8000 -dname "CN=Pitlane Rust Developer"
+cp out/align.apk out/Pitlane-UG2-1.3-unsigned.apk
+if [ -n "${PITLANE_KEYSTORE:-}" ]; then
+  bash sign-update.sh "$PITLANE_KEYSTORE"
+else
+  echo "Unsigned. To sign locally, run bash sign-update.sh /path/to/developer.p12"
 fi
-apksigner sign --ks out/developer.p12 --ks-pass pass:android --out out/Pitlane-UG2-1.2.apk out/align.apk
-apksigner verify --verbose out/Pitlane-UG2-1.2.apk

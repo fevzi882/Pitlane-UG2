@@ -8,6 +8,6 @@
 <circle r="289" stroke-width="3"/><circle r="270" stroke-width="21" stroke-dasharray="3 11"/><circle r="238" stroke-width="2"/><circle r="216" stroke-width="12" stroke-dasharray="1 5"/>
 <path d="M-24 1 165-202 12 0Z" fill="#ffb394" stroke-width="1"/></g>
 <g fill="#ffab9d" transform="translate(84 56) skewX(-27)"><path d="M0 0h8v34H0zm14 0h8v34h-8zm14 0h8v34h-8z"/></g>
-<g font-family="Arial, sans-serif" fill="#fff1ed"><text x="136" y="83" font-size="23" letter-spacing="4">PITLANE</text>
-<text x="61" y="204" font-weight="700" font-size="110" letter-spacing="-6">UG2<tspan fill="#ffab9d"> 1.2</tspan></text>
+<g font-family="Arial, sans-serif" fill="#fff1ed"><text x="136" y="83" font-size="23" letter-spacing="4">PITLANE  ·  CASH FIX</text>
+<text x="61" y="204" font-weight="700" font-size="110" letter-spacing="-6">UG2<tspan fill="#ffab9d"> 1.3</tspan></text>
 <text x="69" y="251" font-size="21" letter-spacing="2">OPENUG2 PSP · ANDROID SAVE EDITOR</text></g></svg>

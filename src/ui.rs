@@ -133,7 +133,7 @@ impl App {
         ]);
         u.head(self.t("İlk kullanım", "Before editing"));
         u.text(self.t("PPSSPP’yi kapat ve PSP/SAVEDATA klasörünü yedekle. Garajı bul ile MYCARS veya CAREER kaydını seç. Örnekler telefona yazılmaz.","Close PPSSPP and back up PSP/SAVEDATA. Find garage opens a MYCARS or CAREER folder. Samples cannot be saved."));
-        u.text("Pitlane Rust  ·  1.2");
+        u.text("Pitlane Rust  ·  1.3");
         u.bottom = vec![
             json!([self.label(1), "home", true]),
             json!([self.label(2), "page:settings", false]),
@@ -151,7 +151,7 @@ impl App {
         ];
         u.head(self.t("Gelişmiş günlük", "Diagnostics"));
         u.text(&format!(
-            "Pitlane 1.2 · Rust · {}\n{}",
+            "Pitlane 1.3 · Rust · {}\n{}",
             self.lang,
             self.history
                 .iter()
@@ -197,7 +197,15 @@ impl App {
             (16, "İtibar", "Reputation"),
             (20, "Bitirilen yarış", "Race count"),
         ] {
-            u.num(self, self.t(t, e), p, 4, u32::MAX as i64)
+            u.num(self, self.t(t, e), p, 4, u32::MAX as i64);
+            if p == 12 && self.s.kind == Kind::Career {
+                u.text(self.t("Bakiyeyi seçilen tutara ayarla", "Set balance to"));
+                u.line(vec![
+                    (self.t("100.000 $", "$100,000"), "cash:100000"),
+                    (self.t("1.000.000 $", "$1,000,000"), "cash:1000000"),
+                ]);
+                u.button(self.t("99.999.999 $", "$99,999,999"), "cash:99999999");
+            }
         }
         if (11..17).contains(&self.s.version) {
             u.head(self.t("Etap ilerlemesi", "Stage progress"));

@@ -10,6 +10,7 @@ public class Main {
  native String send(String cmd,String arg);
  byte[] io(String op,String url,byte[] data)throws Exception {
 '''+codec+'''
+ if(op.equals("list"))return ("[[~DATA.BIN~,~"+url+"/DATA.BIN~,false]]").replace('~',(char)34).getBytes("UTF-8");
  if(op.equals("read"))return java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(url));
  if(op.equals("write")){java.nio.file.Files.write(java.nio.file.Paths.get(url),data);return new byte[0];}
  throw new IOException("Unknown op");
@@ -90,6 +91,57 @@ run('restore')
 assert f.read_bytes()==d
 run('restore')
 assert len(f.read_bytes())==360
+career=bytearray(1858)
+career[0:4]=b'N2SV'
+career[4]=17
+career[8]=5
+for offset,value in [(536,2),(537,1),(692,1),(776,2),(553,5),(797,5),(672,1),(1388,1)]:
+ career[offset]=value
+career[777:781]=b'\xfe'*4
+struct.pack_into('<II',career,12,45000,2500)
+struct.pack_into('<5H',career,1844,0xc000,0xc001,0xc002,0xc003,0xc103)
+h=2166136261
+for x in career[12:1854]:h=((h^x)*16777619)&0xffffffff
+struct.pack_into('<I',career,1854,h)
+file=Path("out/career.bin")
+file.write_bytes(career)
+ui=run("result:file out/career.bin")
+for amount in [100000,1000000,99999999]:
+ cmd="cash:"+str(amount)
+ assert cmd in json.dumps(ui)
+ ui=run(cmd)
+ assert find(ui,'Para')[3]==str(amount)
+ assert file.read_bytes()==career
+ assert find(run("undo"),'Para')[3]=="45000"
+ assert find(run("redo"),'Para')[3]==str(amount)
+ run("save")
+ data=file.read_bytes()
+ assert struct.unpack_from('<I',data,12)[0]==amount
+ assert data[:12]==career[:12] and data[16:-4]==career[16:-4]
+ assert find(run("result:file out/career.bin"),'Para')[3]==str(amount)
+ run('restore')
+ assert file.read_bytes()==career
+ ui=run("result:file out/career.bin")
+print("Cash presets and career file round trip PASS")
+
+folder=Path("out/NFSU2VIEWCAREER")
+folder.mkdir(exist_ok=True)
+extended=career[:1844]+bytes(range(64))+career[1844:]
+extended[4]=19
+h=2166136261
+for x in extended[12:-4]:h=((h^x)*16777619)&0xffffffff
+struct.pack_into("<I",extended,len(extended)-4,h)
+target=folder/"DATA.BIN"
+target.write_bytes(extended)
+run("pick:folder")
+assert find(run("result:folder "+str(folder)),"Para")[3]=="45000"
+run("cash:100000")
+run("save")
+assert target.read_bytes()[16:-4]==extended[16:-4]
+assert find(run("result:folder "+str(folder)),"Para")[3]=="100000"
+run("restore")
+assert target.read_bytes()==extended
+print("Folder v19 PASS")
 print('JNI PASS')
 p.terminate()
 subprocess.run(['java','-jar',os.environ['ECJ_JAR'],'-1.8','-proc:none','-d','out/mock','qa/GlassTest.java'],check=True)

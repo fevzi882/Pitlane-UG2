@@ -13,11 +13,11 @@ header{gap:22px}button:disabled{opacity:.5;cursor:default}
 @media(max-width:389px){header{flex-wrap:wrap}.languages{order:3;flex-basis:100%;margin:auto}.languages button{flex:1}}
 </style>
 <header><b><i></i>Pitlane</b><div class="languages" role="group" aria-label="Dil"><button lang="tr" data-lang="tr">Türkçe</button><button lang="en" data-lang="en">English</button></div><a href="https://github.com/fevzi882/Pitlane-UG2">GitHub</a></header>
-<main><div><small>ANDROID &nbsp; / &nbsp; SÜRÜM 1.2</small><h1>Pitlane <span>UG2</span></h1><p>Cam sekmeyi sürükle, rengini değiştir veya örnek garajı dene. Bu web demosu oyun kaydına dokunmaz.</p><a class=download href="https://github.com/fevzi882/Pitlane-UG2/releases/download/v1.2/Pitlane-UG2-1.2.apk">Android APK’sını indir</a></div>
+<main><div><small>ANDROID &nbsp; / &nbsp; 1.3 · CASH FIX</small><h1>Pitlane <span>UG2</span></h1><p>Cam sekmeyi sürükle, rengini değiştir veya örnek garajı dene. Bu web demosu oyun kaydına dokunmaz.</p><a class=download href="https://github.com/fevzi882/Pitlane-UG2/releases/download/v1.3/Pitlane-UG2-1.3.apk">Android APK’sını indir</a></div>
 <div class=panel><div class=row><b><i></i>Pitlane</b><span>Örnek kayıt</span></div><h2>UG2</h2>
 <nav aria-label="Demo bölümleri"><div id=lens></div><button>Görünüm</button><button>Garaj</button><button>Yarışlar</button></nav>
 <section><label>Tema rengi</label><div id=colors></div><label for=power>Cam parlaklığı</label><input type=range id=power min=35 max=100 value=95></section>
-<section hidden><label for=car>Araç</label><select id=car></select><div class=row><span>Motor seviyesi</span><button id=level>Stok</button></div></section>
+<section hidden><label for=car>Araç</label><select id=car></select><div class=row><span>Motor seviyesi</span><button id=level>Stok</button></div><label for="balance" id="money">Kariyer bakiyesi</label><select id="balance"><option>45.000 $</option><option>100.000 $</option><option>1.000.000 $</option><option>99.999.999 $</option></select></section>
 <section hidden><div class=row><span>Etap 1</span><output id=score>0 / 5</output></div><div class=row><button id=win>Yarış kazan</button><button id=undo>Geri al</button></div></section>
 </div></main>
 <footer><span>Web simülasyonu · Optik kırılmayı Android 13 ve üstünde deneyebilirsin.</span><a href="https://github.com/fevzi882/Pitlane-UG2/releases">Sürüm notları</a></footer>
@@ -37,7 +37,7 @@ const fleet=[["PEUGOT", "Peugeot 206", 12], ["FOCUS", "Ford Focus ZX3", 0], ["CO
 let wins=0;function race(n){wins=Math.min(5,Math.max(0,wins+n));$('#score').value=wins+' / 5';$('#undo').disabled=!wins;$('#win').disabled=wins===5}$('#undo').onclick=()=>race(-1);$('#win').onclick=()=>race(1);race(0)
 const translations=[
  ['title','Pitlane UG2 · Canlı önizleme','Pitlane UG2 · Live preview'],
- ['small','ANDROID   /   SÜRÜM 1.2','ANDROID   /   VERSION 1.2'],
+ ['small','ANDROID   /   1.3 · CASH FIX','ANDROID   /   1.3 · CASH FIX'],
  ['main p','Cam sekmeyi sürükle, rengini değiştir veya örnek garajı dene. Bu web demosu oyun kaydına dokunmaz.','Drag the glass tab, change its color or try the sample garage. This web demo leaves your game saves untouched.'],
  ['.download','Android APK’sını indir','Download Android APK'],
  ['.panel .row span','Örnek kayıt','Sample save'],
@@ -60,6 +60,8 @@ function setLang(code,remember=false){
  lang=code==='en'?'en':'tr';
  document.documentElement.lang=lang;
  const en=lang==='en';
+ $('#money').textContent=en?'Career balance':'Kariyer bakiyesi';
+ [45000,100000,1000000,99999999].forEach((n,i)=>$('#balance').options[i].textContent=en?'
  for(const [selector,tr,english] of translations)$(selector).textContent=en?english:tr;
  nav.setAttribute('aria-label',en?'Demo sections':'Demo bölümleri');
  $('.languages').setAttribute('aria-label',en?'Language':'Dil');
@@ -78,3 +80,42 @@ try{saved=localStorage.getItem('pitlane.language')}catch{}
 let request=new URLSearchParams(location.search).get('lang');
 setLang(['tr','en'].includes(request)?request:saved||(/^tr/i.test(navigator.language)?'tr':'en'));
 </script></html>
++n.toLocaleString('en-US'):n.toLocaleString('tr-TR')+' 
+ for(const [selector,tr,english] of translations)$(selector).textContent=en?english:tr;
+ nav.setAttribute('aria-label',en?'Demo sections':'Demo bölümleri');
+ $('.languages').setAttribute('aria-label',en?'Language':'Dil');
+ const names=en?['Cherry','Sunset','Forest','Ocean','Violet','Rose']:['Kiraz','Gün batımı','Orman','Okyanus','Mor','Gül'];
+ document.querySelectorAll('#colors button').forEach((b,i)=>b.setAttribute('aria-label',names[i]));
+ buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+ display();
+ if(remember){
+  try{localStorage.setItem('pitlane.language',lang)}catch{}
+  try{let url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url)}catch{}
+ }
+}
+buttons.forEach(b=>b.onclick=()=>setLang(b.dataset.lang,true));
+let saved;
+try{saved=localStorage.getItem('pitlane.language')}catch{}
+let request=new URLSearchParams(location.search).get('lang');
+setLang(['tr','en'].includes(request)?request:saved||(/^tr/i.test(navigator.language)?'tr':'en'));
+</script></html>
+);
+ for(const [selector,tr,english] of translations)$(selector).textContent=en?english:tr;
+ nav.setAttribute('aria-label',en?'Demo sections':'Demo bölümleri');
+ $('.languages').setAttribute('aria-label',en?'Language':'Dil');
+ const names=en?['Cherry','Sunset','Forest','Ocean','Violet','Rose']:['Kiraz','Gün batımı','Orman','Okyanus','Mor','Gül'];
+ document.querySelectorAll('#colors button').forEach((b,i)=>b.setAttribute('aria-label',names[i]));
+ buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+ display();
+ if(remember){
+  try{localStorage.setItem('pitlane.language',lang)}catch{}
+  try{let url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url)}catch{}
+ }
+}
+buttons.forEach(b=>b.onclick=()=>setLang(b.dataset.lang,true));
+let saved;
+try{saved=localStorage.getItem('pitlane.language')}catch{}
+let request=new URLSearchParams(location.search).get('lang');
+setLang(['tr','en'].includes(request)?request:saved||(/^tr/i.test(navigator.language)?'tr':'en'));
+</script></html>
+

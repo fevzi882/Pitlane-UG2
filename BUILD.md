@@ -1,3 +1,7 @@
+# Pitlane UG2 1.3 · Cash Fix
+
+Run the commands below to build an unsigned APK. Official updates require the private signing key, which is excluded from this repository.
+
 ## Mimari ve ölçüm
 
 Rust derlemesi üç Android hedefinde yerel libpitlane.so üretir. Oturum, arayüz modeli, garaj ve yarış kuralları, dosya doğrulama, ISO okuma, işlem geçmişi ve yedek yönetimi Rust içinde. Android görünüm bileşenleri, sistem dosya seçici, JNI çağrısının Android tarafı ve önceki Save.java uyumluluk kodu Java içinde. WebView, JavaScript ve WebAssembly kullanılmaz.
@@ -20,7 +24,7 @@ cargo build --locked
 bash build.sh
 ```
 
-Alternatif Java derleyicisi için ECJ_JAR değişkeni kullanılabilir. JNI duman testi için ECJ_JAR ayarlandıktan sonra `python3 qa/Smoke.py` çalıştırın. Test masaüstü JVM üzerinde sentetik dosyalar kullanır. build.sh ilk çalıştırmada yerel test anahtarı oluşturur. Anahtar ve kişisel kayıtlar pakete dahil edilmedi. Yeni anahtarla üretilen APK kurulu test sürümünün üzerine yüklenemez.
+JNI testi için ECJ_JAR ayarlandıktan sonra `python3 qa/Smoke.py` çalıştırın. build.sh varsayılan olarak imzasız APK üretir. İmzalamak için `bash sign-update.sh /path/to/Pitlane-Rust-Release.p12` çalıştırın. İmza anahtarı arşive dahil değildir.
 
 ## Kaynaklar
 

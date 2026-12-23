@@ -157,7 +157,7 @@ impl App {
         self.cars = standard();
         self.top = true;
         self.refresh();
-        self.log("OPEN")
+        self.log(&format!("OPEN {:?} v{} n={} {} B", self.s.kind, self.s.version, self.s.count, self.s.bytes.len()))
     }
     fn refresh(&mut self) {
         let model = self.model(self.s.slot);
@@ -293,6 +293,19 @@ impl App {
         self.refresh();
         self.top = true;
         Ok(())
+    }
+    fn cash_preset(&mut self, amount: &str) -> Res<()> {
+        ensure(
+            self.page == "edit" && self.tab == 0 && self.s.kind == Kind::Career,
+            "CAREER",
+        )?;
+        let value = match amount {
+            "100000" => 100_000,
+            "1000000" => 1_000_000,
+            "99999999" => 99_999_999,
+            _ => return Err("Cash preset".into()),
+        };
+        self.edit(|s| s.write(12, 4, value))
     }
     fn field_change(&mut self, i: usize, value: &str) -> Res<()> {
         let f = self.fields.get(i).ok_or("Field")?.clone();
@@ -571,6 +584,7 @@ impl App {
             }
             "add" => self.add(val()?, arg == "all")?,
             "fill" => self.add(*self.missing().first().ok_or("Garage")?, true)?,
+            "cash" => self.cash_preset(arg)?,
             "field" => self.field_change(id()?, v)?,
             "kit" => {
                 let (l, _) = self.s.base().ok_or("Slot")?;
@@ -664,9 +678,9 @@ impl App {
             "save" | "restore" => self.save(h, op == "restore")?,
             "log" => {
                 let log = match arg {
-                    "json" => json!({"version":"1.2","events":self.history}).to_string(),
+                    "json" => json!({"version":"1.3","events":self.history}).to_string(),
                     "csv" => format!("event\n{}", self.history.join("\n")),
-                    _ => format!("Pitlane Rust 1.2\n{}", self.history.join("\n")),
+                    _ => format!("Pitlane Rust 1.3\n{}", self.history.join("\n")),
                 };
                 self.export_as(&format!("Pitlane-Rust.{arg}"), log.into_bytes())
             }
@@ -682,7 +696,11 @@ impl App {
             Ok(()) => self.log(cmd),
             Err(e) => {
                 self.notice = e;
-                self.log(&format!("ERROR {cmd}"))
+                if self.notice.starts_with("CAREER ") {
+                    self.log(&format!("ERROR {cmd} · {}", self.notice));
+                } else {
+                    self.log(&format!("ERROR {cmd}"))
+                }
             }
         }
         self.view().to_string()
