@@ -1,4 +1,4 @@
-# Pitlane UG2 1.3 · Cash Fix
+# Pitlane UG2 1.3.1 · Race Selection
 
 Run the commands below to build an unsigned APK. Official updates require the private signing key, which is excluded from this repository.
 

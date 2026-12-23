@@ -1,15 +1,12 @@
+# Pitlane UG2 1.3.1 · Race Selection
+
+- Select individual races or whole stages in separate regular and hidden race lists.
+- Keep selections when collapsing a stage. See race types, track numbers and names from compatible ISOs.
+- [Installation and race selection / Kurulum ve yarış seçimi](RELEASE-1.3.1.md)
+
 # Pitlane UG2 1.3 · Cash Fix
 
-- Public release of the cash presets and extended career validation tested in 1.2.2.
-- Direct update from 1.2.1 and 1.2.2. See [installation notes in English and Turkish](RELEASE-1.3.md) for the original 1.2.
-
-## 1.2.2
-
-Validated extended career layouts (18/19), structural diagnostics and folder regression test. Same signing certificate as 1.2.1.
-
-## 1.2.1
-
-Career cash presets set the balance to $100,000, $1,000,000 or $99,999,999. Undo and redo are supported. Only Save writes to disk. New signing certificate.
+- Added cash presets, extended career validation and improved diagnostics.
 
 # Pitlane UG2 1.2
 

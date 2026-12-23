@@ -43,7 +43,8 @@ struct App {
     tab: usize,
     cat: usize,
     zone: usize,
-    hidden: bool,
+    expanded: [bool; 2],
+    stage_open: [[bool; 6]; 2],
     demo: bool,
     s: Save,
     orig: Vec<u8>,
@@ -54,7 +55,7 @@ struct App {
     undo: Vec<Save>,
     redo: Vec<Save>,
     map: Map,
-    chosen: BTreeSet<usize>,
+    chosen: [BTreeSet<usize>; 2],
     history: Vec<String>,
     cars: Fleet,
     disc: Option<Disc>,
@@ -149,8 +150,9 @@ impl App {
         self.zone = 0;
         self.undo.clear();
         self.redo.clear();
-        self.chosen.clear();
-        self.hidden = false;
+        self.chosen = Default::default();
+        self.expanded = [false; 2];
+        self.stage_open = [[false; 6]; 2];
         self.map = Map::default();
         self.disc = None;
         self.backup = None;
@@ -333,22 +335,21 @@ impl App {
             Ok(())
         })
     }
-    fn race_targets(&self) -> Vec<usize> {
+    fn race_targets(&self, hidden: bool) -> Vec<usize> {
         self.map
             .rows
             .iter()
             .enumerate()
             .filter(|(i, r)| {
-                r.hidden == self.hidden
-                    && self
-                        .chosen
-                        .contains(&if r.hidden { *i } else { r.stage as usize })
+                r.hidden == hidden
+                    && self.chosen[hidden as usize]
+                        .contains(i)
             })
             .map(|(i, _)| i)
             .collect()
     }
-    fn apply_races(&mut self, mode: &str) -> Res<()> {
-        let ids = self.race_targets();
+    fn apply_races(&mut self, hidden: bool, mode: &str) -> Res<()> {
+        let ids = self.race_targets(hidden);
         ensure(!ids.is_empty(), "Select races")?;
         let old = self.backup.clone().filter(|x| {
             x.kind == Kind::Career
@@ -490,7 +491,10 @@ impl App {
                     let mut d = h.disc(v)?;
                     if arg == "map" {
                         self.map = Map::parse(&d.table("career.n2cr")?, &self.s)?;
-                        self.chosen.clear()
+                        self.chosen = Default::default();
+                        self.map.load_names(&mut d);
+                        self.stage_open = [[false; 6]; 2];
+                        self.expanded = [false; 2]
                     } else {
                         let fleet = d
                             .table("cars.n2cl")
@@ -635,28 +639,45 @@ impl App {
                     Ok(())
                 })?
             }
-            "mode" => {
-                self.hidden = arg == "hidden";
-                self.chosen.clear()
-            }
-            "toggle" => {
-                let i = id()?;
-                if !self.chosen.remove(&i) {
-                    self.chosen.insert(i);
+            "fold_stage" | "whole_stage" | "fold_hidden" | "whole_hidden" => {
+                let hidden = op.ends_with("_hidden");
+                let k = hidden as usize;
+                let j = id()?;
+                ensure(self.expanded[k] && j < 6, "Stage")?;
+                let rows: Vec<_> = self.map.rows.iter().enumerate()
+                    .filter(|(_,r)| r.hidden == hidden && r.stage as usize == j)
+                    .map(|(i,_)|i).collect();
+                ensure(!rows.is_empty(),"Empty stage")?;
+                if op.starts_with("fold_") {
+                    self.stage_open[k][j] = !self.stage_open[k][j];
+                } else if rows.iter().all(|i| self.chosen[k].contains(i)) {
+                    for i in rows { self.chosen[k].remove(&i); }
+                } else {
+                    self.chosen[k].extend(rows);
                 }
             }
-            "select" => {
-                self.chosen.clear();
-                if arg == "all" {
-                    for (i, r) in self.map.rows.iter().enumerate() {
-                        if r.hidden == self.hidden {
-                            self.chosen
-                                .insert(if r.hidden { i } else { r.stage as usize });
-                        }
+            "stage" | "hidden" => {
+                let hidden = op == "hidden";
+                let k = hidden as usize;
+                if arg == "expand" {
+                    self.expanded[k] = !self.expanded[k];
+                    return Ok(());
+                }
+                ensure(self.expanded[k], "Closed group")?;
+                let available = || self.map.rows.iter().enumerate()
+                    .filter(|(_,r)| r.hidden == hidden)
+                    .map(|(i,_)| i);
+                match arg {
+                    "all" => self.chosen[k] = available().collect(),
+                    "none" => self.chosen[k].clear(),
+                    "win" | "clear" | "restore" => self.apply_races(hidden,arg)?,
+                    _ => {
+                        let i = id()?;
+                        ensure(available().any(|x| x == i), "Race selection")?;
+                        if !self.chosen[k].remove(&i) { self.chosen[k].insert(i); }
                     }
                 }
             }
-            "races" => self.apply_races(arg)?,
             "undo" | "redo" => {
                 let (a, b) = if op == "undo" {
                     (&mut self.undo, &mut self.redo)
@@ -678,9 +699,9 @@ impl App {
             "save" | "restore" => self.save(h, op == "restore")?,
             "log" => {
                 let log = match arg {
-                    "json" => json!({"version":"1.3","events":self.history}).to_string(),
+                    "json" => json!({"version":"1.3.1","events":self.history}).to_string(),
                     "csv" => format!("event\n{}", self.history.join("\n")),
-                    _ => format!("Pitlane Rust 1.3\n{}", self.history.join("\n")),
+                    _ => format!("Pitlane Rust 1.3.1\n{}", self.history.join("\n")),
                 };
                 self.export_as(&format!("Pitlane-Rust.{arg}"), log.into_bytes())
             }

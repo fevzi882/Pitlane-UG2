@@ -104,6 +104,8 @@ impl Disc {
         let n = num(&h, 8, 4);
         let m = num(&h, 12, 4);
         let len = match &h[..4] {
+            b"N2T3" if num(&h,4,4)<=4096 => 8+52*num(&h,4,4),
+            _ if key=="maps.n2tx" => return Err("Track directory".into()),
             b"N2RM" if n <= 40 && m < 4096 => 16 + n * 100 + m * 44,
             b"N2TC" if n <= 96 && m <= 40 => 16 + 48 * n + 1748 * m,
             b"N2VC" if n < 4096 => 12 + n * 60,
@@ -123,10 +125,22 @@ pub struct Race {
 }
 #[derive(Default)]
 pub struct Map {
+    pub names: BTreeMap<usize,String>,
     pub rows: Vec<Race>,
     pub dvd: Vec<u8>,
 }
 impl Map {
+    pub fn load_names(&mut self, d: &mut Disc) {
+        if let Ok(data) = d.table("maps.n2tx") {
+            for row in data[8..].chunks_exact(52) {
+                let id = num(row,0,4);
+                let title = name(row,8,32);
+                if !title.is_empty() && title!=id.to_string() && !title.chars().any(char::is_control) {
+                    self.names.insert(id,title);
+                }
+            }
+        }
+    }
     pub fn parse(a: &[u8], s: &Save) -> Res<Self> {
         let n = s.count;
         ensure(
@@ -193,7 +207,7 @@ impl Map {
                 race_type: a[o + 3],
             })
         }
-        Ok(Self { rows, dvd })
+        Ok(Self { rows, dvd, ..Self::default() })
     }
     pub fn modify(
         &self,

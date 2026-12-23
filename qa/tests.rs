@@ -275,3 +275,151 @@ fn extended_state_preserved_and_corruption_rejected() {
         assert!(Save::parse(b).is_err());
     }
 }
+
+#[test]
+fn race_checkboxes_are_independent_and_reversible() {
+    struct Mock;
+    impl Host for Mock {
+        fn disc(&mut self,_:&str)->Res<Disc>{panic!()}
+        fn io(&mut self,_:&str,_:&str,_:&[u8])->Res<Vec<u8>>{panic!()}
+    }
+    let mut a=App::default();
+    a.start(std::env::temp_dir().to_str().unwrap());
+    a.load(Save::demo(true),Target::default(),Pair::default(),true);
+    a.tab=2;
+    for (stage,hidden) in [(1,false),(1,false),(2,false),(1,true),(2,true)] {
+        a.map.rows.push(Race{stage,hidden,id:a.map.rows.len(),race_type:0});
+    }
+    let run=|a:&mut App,cmd:&str|a.action(&mut Mock,cmd,"").unwrap();
+    let checks=|a:&mut App|a.view()["rows"].as_array().unwrap().iter().filter(|x|x[0]=="check" || x[0]=="stage").map(|x|x[3].as_bool().unwrap()).collect::<Vec<_>>();
+    assert!(checks(&mut a).is_empty());
+    assert!(a.action(&mut Mock,"stage:win","").is_err());
+    run(&mut a,"stage:expand");
+    assert!(a.action(&mut Mock,"stage:win","").is_err());
+    run(&mut a,"fold_stage:1");
+    assert_eq!(checks(&mut a),[false,false,false,false]);
+    run(&mut a,"stage:1");
+    assert_eq!(checks(&mut a),[false,false,true,false]);
+    run(&mut a,"fold_stage:1");
+    assert_eq!(a.race_targets(false),[1]);
+    run(&mut a,"stage:win");
+    assert_eq!(&a.s.bytes[24..29], &[0,1,0,0,0]);
+    run(&mut a,"undo");
+    run(&mut a,"whole_stage:1");
+    run(&mut a,"whole_stage:1");
+    assert!(a.race_targets(false).is_empty());
+    run(&mut a,"whole_stage:1");
+    assert_eq!(checks(&mut a),[true,false]);
+    run(&mut a,"stage:win");
+    assert_eq!(&a.s.bytes[24..29], &[1,1,0,0,0]);
+    run(&mut a,"undo");
+    run(&mut a,"stage:2");
+    run(&mut a,"hidden:expand");
+    assert_eq!(checks(&mut a),[true,true,false,false]);
+    run(&mut a,"hidden:4");
+    run(&mut a,"hidden:win");
+    assert_eq!(&a.s.bytes[24..29], &[0,0,0,0,1]);
+    run(&mut a,"undo");
+    run(&mut a,"hidden:3");
+    run(&mut a,"stage:expand");
+    assert_eq!(checks(&mut a),[true,true]);
+    run(&mut a,"hidden:expand");
+    assert!(checks(&mut a).is_empty());
+    run(&mut a,"stage:expand");
+    assert_eq!(checks(&mut a),[true,true]);
+    run(&mut a,"stage:win");
+    assert_eq!(&a.s.bytes[24..29], &[1,1,1,0,0]);
+    run(&mut a,"stage:none");
+    run(&mut a,"hidden:expand");
+    assert_eq!(checks(&mut a),[false,false,true,true]);
+    run(&mut a,"hidden:win");
+    assert_eq!(&a.s.bytes[24..29], &[1,1,1,1,1]);
+    run(&mut a,"hidden:3");
+    run(&mut a,"hidden:clear");
+    assert_eq!(&a.s.bytes[24..29], &[1,1,1,1,0]);
+    run(&mut a,"undo");
+    run(&mut a,"redo");
+    assert_eq!(num(&a.s.bytes,20,4),4);
+}
+
+#[test]
+fn iso_names_and_nested_race_labels() {
+    let mut bytes=fixture::catalog();
+    let entry=41246;
+    bytes[entry..entry+44].fill(0);
+    bytes[entry]=44;
+    bytes[entry+2]=30;
+    set(&mut bytes,entry+10,4,3000000);
+    bytes[entry+32]=11;
+    bytes[entry+33..entry+44].copy_from_slice(b"maps.n2tx;1");
+    let start=30*2048;
+    bytes[start..start+4].copy_from_slice(b"N2T3");
+    set(&mut bytes,start+4,4,1);
+    set(&mut bytes,start+8,4,100);
+    bytes[start+16..start+25].copy_from_slice(b"Test Park");
+    let path=std::env::temp_dir().join(format!("race-names-{}.iso",std::process::id()));
+    fs::write(&path,bytes).unwrap();
+    let mut disc=Disc::open(fs::File::open(&path).unwrap()).unwrap();
+    fs::remove_file(path).unwrap();
+    let mut a=App::default();
+    a.start(std::env::temp_dir().to_str().unwrap());
+    a.load(Save::demo(true),Target::default(),Pair::default(),true);
+    a.map=Map::parse(include_bytes!("../demo.bin"),&a.s).unwrap();
+    a.map.load_names(&mut disc);
+    a.tab=2;
+    a.expanded[0]=true;
+    a.stage_open[0][1]=true;
+    let rows=a.view()["rows"].to_string();
+    assert!(rows.contains("Test Park · Sprint"),"{rows}");
+    assert!(rows.contains("#100"));
+    assert!(!rows.contains("#102"));
+}
+
+#[test]
+fn hidden_stages_keep_their_own_checks_and_arrows() {
+    struct Mock;
+    impl Host for Mock {
+        fn disc(&mut self,_:&str)->Res<Disc>{panic!()}
+        fn io(&mut self,_:&str,_:&str,_:&[u8])->Res<Vec<u8>>{panic!()}
+    }
+    let mut a=App::default();
+    a.start(std::env::temp_dir().to_str().unwrap());
+    a.load(Save::demo(true),Target::default(),Pair::default(),true);
+    a.tab=2;
+    for (stage,hidden) in [(2,false),(2,true),(2,true),(4,true),(4,false)] {
+        a.map.rows.push(Race{stage,hidden,id:4000+a.map.rows.len(),race_type:1});
+    }
+    let run=|a:&mut App,cmd:&str|a.action(&mut Mock,cmd,"").unwrap();
+    let rows=|a:&mut App|a.view()["rows"].as_array().unwrap().clone();
+    run(&mut a,"stage:expand");
+    run(&mut a,"whole_stage:2");
+    run(&mut a,"hidden:expand");
+    let list=rows(&mut a);
+    assert_eq!(list.iter().filter(|r|r[0]=="stage").count(),4);
+    assert!(list.iter().any(|r|r[2]=="whole_hidden:2" && r[4]=="fold_hidden:2"));
+    assert!(!list.iter().any(|r|r[0]=="check"));
+    assert!(a.action(&mut Mock,"whole_hidden:3","").is_err());
+    run(&mut a,"fold_hidden:2");
+    let list=rows(&mut a);
+    assert_eq!(list.iter().filter(|r|r[0]=="check").count(),2);
+    assert!(list.iter().any(|r|r[2]=="hidden:1" && r[1].as_str().unwrap().contains("#4001")));
+    assert!(!a.stage_open[0][2]);
+    run(&mut a,"hidden:1");
+    run(&mut a,"fold_hidden:2");
+    assert_eq!(a.race_targets(true),[1]);
+    run(&mut a,"hidden:win");
+    assert_eq!(&a.s.bytes[24..29], &[0,1,0,0,0]);
+    run(&mut a,"undo");
+    run(&mut a,"whole_hidden:2");
+    assert_eq!(a.race_targets(true),[1,2]);
+    run(&mut a,"fold_hidden:2");
+    assert!(rows(&mut a).iter().filter(|r|r[0]=="check").all(|r|r[3]==true));
+    run(&mut a,"whole_hidden:4");
+    run(&mut a,"hidden:win");
+    assert_eq!(&a.s.bytes[24..29], &[0,1,1,1,0]);
+    run(&mut a,"whole_hidden:2");
+    assert_eq!(a.race_targets(true),[3]);
+    run(&mut a,"hidden:none");
+    assert!(a.race_targets(true).is_empty());
+    assert_eq!(a.race_targets(false),[0]);
+}

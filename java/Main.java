@@ -197,6 +197,38 @@ public final class Main extends Activity {
    if(kind.equals("hero")){LinearLayout l=row();l.setOrientation(LinearLayout.VERTICAL);l.addView(label(title,57,Color.WHITE),-1,-2);l.addView(label(value,17,accent),-1,-2);return l;}
    if(kind.equals("h"))return label(title,21,Color.WHITE);
    if(kind.equals("t"))return label(title,14,0xffe9e0e4);
+   if(kind.equals("fold")){
+    TextView header=button(title,cmd,a.optBoolean(3));
+    header.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+    header.setPaddingRelative(dp(18),dp(12),dp(14),dp(12));
+    header.setTextSize(17);header.setMinHeight(dp(56));
+    header.setSelected(a.optBoolean(3));
+    return header;
+   }
+   if(kind.equals("stage")||kind.equals("check")){
+    boolean checked=a.optBoolean(3);
+    CheckBox box=new CheckBox(Main.this);
+    box.setText(title);box.setTextSize(16);box.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);
+    box.setMinHeight(dp(58));box.setPaddingRelative(dp(14),dp(10),dp(12),dp(10));
+    int fg=checked?ink:Color.WHITE;
+    box.setTextColor(fg);box.setButtonTintList(android.content.res.ColorStateList.valueOf(fg));
+    box.setChecked(checked);shape(box,checked?fill:card,18);
+    box.setOnClickListener(v->run(cmd,""));
+    if(kind.equals("stage")){
+     LinearLayout line=row();
+     line.addView(box,new LinearLayout.LayoutParams(0,-2,1));
+     TextView arrow=button(a.optBoolean(5)?"▼":"▶",a.optString(4),false);
+     arrow.setContentDescription(a.optString(6));arrow.setMinHeight(dp(58));
+     LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(dp(54),-2);
+     p.setMarginStart(dp(6));line.addView(arrow,p);
+     return line;
+    }
+    if(a.optBoolean(4)){
+     LinearLayout line=row();line.setPaddingRelative(dp(20),0,0,0);
+     line.addView(box,-1,-2);return line;
+    }
+    return box;
+   }
    if(kind.equals("b"))return button(title,cmd,false);
    LinearLayout l=row();l.setOrientation(LinearLayout.VERTICAL);shape(l,card,20);
    l.addView(label(title,14,accent),-1,-2);

@@ -133,7 +133,7 @@ impl App {
         ]);
         u.head(self.t("İlk kullanım", "Before editing"));
         u.text(self.t("PPSSPP’yi kapat ve PSP/SAVEDATA klasörünü yedekle. Garajı bul ile MYCARS veya CAREER kaydını seç. Örnekler telefona yazılmaz.","Close PPSSPP and back up PSP/SAVEDATA. Find garage opens a MYCARS or CAREER folder. Samples cannot be saved."));
-        u.text("Pitlane Rust  ·  1.3");
+        u.text("Pitlane Rust  ·  1.3.1");
         u.bottom = vec![
             json!([self.label(1), "home", true]),
             json!([self.label(2), "page:settings", false]),
@@ -151,7 +151,7 @@ impl App {
         ];
         u.head(self.t("Gelişmiş günlük", "Diagnostics"));
         u.text(&format!(
-            "Pitlane 1.3 · Rust · {}\n{}",
+            "Pitlane 1.3.1 · Rust · {}\n{}",
             self.lang,
             self.history
                 .iter()
@@ -252,67 +252,59 @@ impl App {
             ));
             return;
         }
-        u.line(vec![
-            (self.t("Etaplar", "Stages"), "mode:stage"),
-            (self.t("Gizli yarışlar", "Hidden races"), "mode:hidden"),
-        ]);
-        u.line(vec![
-            (self.t("Tümü", "Select all"), "select:all"),
-            (self.t("Temizle", "Clear"), "select:none"),
-        ]);
-        let count = self.race_targets().len();
-        u.head(&format!(
-            "{} · {count}",
-            self.t("Seçilen yarışlar", "Selected races")
-        ));
-        if count > 0 {
+        u.text(self.t("Ok yarışları açar. Etap kutusu tüm yarışları seçer. ★ Birincilik", "Tap the arrow to see races. Check a stage to select all its races. ★ Win"));
+        for hidden in [false,true] {
+            let k = hidden as usize;
+            let group = if hidden { "hidden" } else { "stage" };
+            let label = if hidden { self.t("Gizli yarışlar","Hidden races") } else { self.t("Etaplar","Stages") };
+            let selected = self.chosen[k].len();
+            let total = self.map.rows.iter().filter(|r|r.hidden==hidden).count();
+            let arrow = if self.expanded[k] { "▼" } else { "▶" };
+            let title = format!("{arrow}   {label}   ·   {selected} / {total}");
+            u.rows.push(json!(["fold",title,format!("{group}:expand"),self.expanded[k]]));
+            if !self.expanded[k] { continue; }
+            if total==0 {
+                u.text(self.t("Bu grupta yarış yok.","No races in this group."));
+                continue;
+            }
+            let count = self.race_targets(hidden).len();
+            let enabled = count > 0;
             u.line(vec![
-                (self.t("Bitir", "Win"), "races:win"),
-                (self.t("Sıfırla", "Reset wins"), "races:clear"),
+                (self.t("Tümünü seç", "Select all"), &format!("{group}:all")),
+                (self.t("Seçimi kaldır", "Deselect all"), &format!("{group}:none")),
             ]);
+            u.rows.push(json!(["row", [[format!("{} ({count})",self.t("Seçilenleri bitir","Finish selected")),format!("{group}:win"),enabled,enabled]]]));
+            let mut controls = vec![json!([self.t("Birincilikleri sıfırla", "Reset wins"),format!("{group}:clear"),false,enabled])];
             if self.backup.is_some() {
-                u.button(self.t("Yedekten geri al", "Restore ranks"), "races:restore")
+                controls.push(json!([self.t("Yedekten geri al", "Restore ranks"),format!("{group}:restore"),false,enabled]));
             }
-        }
-        let mark = |i| {
-            if self.chosen.contains(&i) {
-                "✓"
-            } else {
-                "○"
-            }
-        };
-        let stage = self.t("Etap", "Stage");
-        if self.hidden {
-            for (i, r) in self.map.rows.iter().enumerate().filter(|(_, r)| r.hidden) {
-                u.button(
-                    &format!(
-                        "{}  {stage} {} · #{} · {}  {}",
-                        mark(i),
-                        r.stage,
-                        r.id,
-                        r.race_type,
-                        if self.s.bytes[24 + i] == 1 { "★" } else { "" }
-                    ),
-                    &format!("toggle:{i}"),
-                )
-            }
-        } else {
+            u.rows.push(json!(["row",controls]));
+            let stage = |j: usize| if j==0 { self.t("Giriş","Intro").to_string() } else { format!("{} {j}", self.t("Etap","Stage")) };
             for j in 0..=5 {
-                let group = self
-                    .map
-                    .rows
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, r)| !r.hidden && r.stage == j);
-                let count = group.clone().count();
-                if count == 0 {
-                    continue;
+                let members: Vec<_> = self.map.rows.iter().enumerate()
+                    .filter(|(_,r)| r.hidden==hidden && r.stage as usize==j).collect();
+                if members.is_empty() { continue; }
+                let n = members.iter().filter(|(i,_)|self.chosen[k].contains(i)).count();
+                let won = members.iter().filter(|(i,_)|self.s.bytes[24+i]==1).count();
+                let partial = n>0 && n<members.len();
+                let label = format!("{}{}   ·   {n}/{} {}   ★ {won}",
+                    if partial {"−  "} else {""}, stage(j),members.len(),self.t("seçili","selected"));
+                u.rows.push(json!(["stage",label,format!("whole_{group}:{j}"),n==members.len(),
+                    format!("fold_{group}:{j}"), self.stage_open[k][j],
+                    format!("{} · {}",stage(j),if self.stage_open[k][j] {self.t("Kapat","Collapse")} else {self.t("Yarışları aç","Expand races")})]));
+                if !self.stage_open[k][j] { continue; }
+                for (pos,(i,r)) in members.into_iter().enumerate() {
+                    let kind = ["Circuit","Sprint","Street X","URL","Drag","Drift"]
+                        .get(r.race_type as usize).copied().unwrap_or(self.t("Yarış","Race"));
+                    let title = match self.map.names.get(&r.id) {
+                        Some(name) => format!("{name} · {kind}"),
+                        None => kind.to_owned(),
+                    };
+                    let star = if self.s.bytes[24+i]==1 { "  ★" } else { "" };
+                    let label = format!("{} · {} {}{star}\n{title} · {} #{}", stage(j),
+                        self.t("Yarış","Race"),pos+1,self.t("Pist","Track"),r.id);
+                    u.rows.push(json!(["check",label,format!("{group}:{i}"),self.chosen[k].contains(&i),true]));
                 }
-                let won = group.filter(|(i, _)| self.s.bytes[24 + i] == 1).count();
-                u.button(
-                    &format!("{}  {stage} {j}     {won} / {count}", mark(j as usize)),
-                    &format!("toggle:{j}"),
-                )
             }
         }
     }
