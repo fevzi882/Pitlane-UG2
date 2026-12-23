@@ -11,7 +11,7 @@ Edit [OpenUG2-PSP](https://github.com/jussimir-labs/OpenUG2-PSP) saves offline o
 In **Career → General**, set the balance to $100,000, $1,000,000 or $99,999,999. Each preset replaces the current balance. You can undo the change before saving.
 
 1. Close PPSSPP and back up `PSP/SAVEDATA`.
-2. Install directly over 1.2.1 or 1.2.2. Original 1.2 has a different signature. Preserve your local backups before uninstalling 1.2 and installing 1.3.
+2. Install the APK. If Android reports a signature conflict, copy your in-app backups to a safe location before uninstalling Pitlane. Uninstalling deletes those backups.
 3. Choose **Open folder → PSP/SAVEDATA/NFSU2VIEWCAREER**. Keep DATA.BIN and PARAM.SFO together.
 4. Edit one field, save, then start the game normally. Loading an old emulator state can overwrite your changes.
 

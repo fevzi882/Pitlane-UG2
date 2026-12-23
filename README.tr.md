@@ -11,7 +11,7 @@
 **Kariyer → Genel** bölümünde bakiyeyi 100.000 $, 1.000.000 $ veya 99.999.999 $ yap. Seçim mevcut bakiyeyi değiştirir. Kaydetmeden önce geri alabilirsin.
 
 1. PPSSPP’yi kapat ve `PSP/SAVEDATA` klasörünü yedekle.
-2. 1.2.1 veya 1.2.2 üzerine doğrudan kur. İlk 1.2 sürümünün imzası farklı. Uygulama içindeki yedekleri koruduktan sonra 1.2’yi kaldır ve 1.3’ü kur.
+2. APK’yı kur. Android imza çakışması bildirirse Pitlane’i kaldırmadan önce uygulama içindeki yedeklerini güvenli bir yere kopyala. Uygulamayı kaldırmak bu yedekleri siler.
 3. **Klasör aç → PSP/SAVEDATA/NFSU2VIEWCAREER** yolunu seç. DATA.BIN ve PARAM.SFO birlikte kalsın.
 4. Tek bir değişiklik yapıp kaydet. Oyunu normal başlat. Eski bir emülatör durumu değişikliklerini geri alabilir.
 
