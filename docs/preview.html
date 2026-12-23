@@ -61,7 +61,7 @@ function setLang(code,remember=false){
  document.documentElement.lang=lang;
  const en=lang==='en';
  $('#money').textContent=en?'Career balance':'Kariyer bakiyesi';
- [45000,100000,1000000,99999999].forEach((n,i)=>$('#balance').options[i].textContent=en?'
+ [45000,100000,1000000,99999999].forEach((n,i)=>$('#balance').options[i].textContent=en?'$'+n.toLocaleString('en-US'):n.toLocaleString('tr-TR')+' $');
  for(const [selector,tr,english] of translations)$(selector).textContent=en?english:tr;
  nav.setAttribute('aria-label',en?'Demo sections':'Demo bölümleri');
  $('.languages').setAttribute('aria-label',en?'Language':'Dil');
@@ -80,42 +80,3 @@ try{saved=localStorage.getItem('pitlane.language')}catch{}
 let request=new URLSearchParams(location.search).get('lang');
 setLang(['tr','en'].includes(request)?request:saved||(/^tr/i.test(navigator.language)?'tr':'en'));
 </script></html>
-+n.toLocaleString('en-US'):n.toLocaleString('tr-TR')+' 
- for(const [selector,tr,english] of translations)$(selector).textContent=en?english:tr;
- nav.setAttribute('aria-label',en?'Demo sections':'Demo bölümleri');
- $('.languages').setAttribute('aria-label',en?'Language':'Dil');
- const names=en?['Cherry','Sunset','Forest','Ocean','Violet','Rose']:['Kiraz','Gün batımı','Orman','Okyanus','Mor','Gül'];
- document.querySelectorAll('#colors button').forEach((b,i)=>b.setAttribute('aria-label',names[i]));
- buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
- display();
- if(remember){
-  try{localStorage.setItem('pitlane.language',lang)}catch{}
-  try{let url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url)}catch{}
- }
-}
-buttons.forEach(b=>b.onclick=()=>setLang(b.dataset.lang,true));
-let saved;
-try{saved=localStorage.getItem('pitlane.language')}catch{}
-let request=new URLSearchParams(location.search).get('lang');
-setLang(['tr','en'].includes(request)?request:saved||(/^tr/i.test(navigator.language)?'tr':'en'));
-</script></html>
-);
- for(const [selector,tr,english] of translations)$(selector).textContent=en?english:tr;
- nav.setAttribute('aria-label',en?'Demo sections':'Demo bölümleri');
- $('.languages').setAttribute('aria-label',en?'Language':'Dil');
- const names=en?['Cherry','Sunset','Forest','Ocean','Violet','Rose']:['Kiraz','Gün batımı','Orman','Okyanus','Mor','Gül'];
- document.querySelectorAll('#colors button').forEach((b,i)=>b.setAttribute('aria-label',names[i]));
- buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
- display();
- if(remember){
-  try{localStorage.setItem('pitlane.language',lang)}catch{}
-  try{let url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url)}catch{}
- }
-}
-buttons.forEach(b=>b.onclick=()=>setLang(b.dataset.lang,true));
-let saved;
-try{saved=localStorage.getItem('pitlane.language')}catch{}
-let request=new URLSearchParams(location.search).get('lang');
-setLang(['tr','en'].includes(request)?request:saved||(/^tr/i.test(navigator.language)?'tr':'en'));
-</script></html>
-
