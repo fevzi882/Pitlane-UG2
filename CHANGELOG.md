@@ -1,3 +1,9 @@
+# 1.3.2 · Stage Recovery
+
+- Persist race selections and distinguish wins from checked events.
+- Detect possible stage locks and offer reversible repair for verified edits.
+- [English / Türkçe](RELEASE-1.3.2.md)
+
 # Pitlane UG2 1.3.1 · Race Selection
 
 - Select individual races or whole stages in separate regular and hidden race lists.

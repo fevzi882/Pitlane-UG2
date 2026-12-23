@@ -133,7 +133,7 @@ impl App {
         ]);
         u.head(self.t("İlk kullanım", "Before editing"));
         u.text(self.t("PPSSPP’yi kapat ve PSP/SAVEDATA klasörünü yedekle. Garajı bul ile MYCARS veya CAREER kaydını seç. Örnekler telefona yazılmaz.","Close PPSSPP and back up PSP/SAVEDATA. Find garage opens a MYCARS or CAREER folder. Samples cannot be saved."));
-        u.text("Pitlane Rust  ·  1.3.1");
+        u.text("Pitlane Rust  ·  1.3.2");
         u.bottom = vec![
             json!([self.label(1), "home", true]),
             json!([self.label(2), "page:settings", false]),
@@ -151,7 +151,7 @@ impl App {
         ];
         u.head(self.t("Gelişmiş günlük", "Diagnostics"));
         u.text(&format!(
-            "Pitlane 1.3.1 · Rust · {}\n{}",
+            "Pitlane 1.3.2 · Rust · {}\n{}",
             self.lang,
             self.history
                 .iter()
@@ -191,6 +191,7 @@ impl App {
             ]));
             return;
         }
+        self.summary(u);
         u.head(self.t("Banka ve itibar", "Bank & reputation"));
         for (p, t, e) in [
             (12, "Para", "Cash"),
@@ -240,6 +241,7 @@ impl App {
         }
     }
     fn race_view(&self, u: &mut Ui) {
+        self.summary(u);
         u.head(self.t("Dünya haritası", "World Map"));
         u.button(
             self.t("ISO veya career.n2cr seç", "Load ISO or career.n2cr"),
@@ -247,12 +249,12 @@ impl App {
         );
         if self.map.rows.is_empty() {
             u.text(self.t(
-                "Etaplar için kaydınla eşleşen yarış listesini aç.",
-                "Choose the race table that matches your save.",
+                "Etapları görmek için eşleşen ISO veya career.n2cr dosyasını bir kez aç.",
+                "Load the matching ISO or career.n2cr once to see stages.",
             ));
             return;
         }
-        u.text(self.t("Ok yarışları açar. Etap kutusu tüm yarışları seçer. ★ Birincilik", "Tap the arrow to see races. Check a stage to select all its races. ★ Win"));
+        u.text(self.t("✓ İşlem seçimi   ★ Birincilik\nBitir, etabı açmaz. İlerlemek için finali oyunda tamamla.", "✓ Selected   ★ Won\nFinish only changes results. Play the final in-game to advance."));
         for hidden in [false,true] {
             let k = hidden as usize;
             let group = if hidden { "hidden" } else { "stage" };
@@ -260,7 +262,8 @@ impl App {
             let selected = self.chosen[k].len();
             let total = self.map.rows.iter().filter(|r|r.hidden==hidden).count();
             let arrow = if self.expanded[k] { "▼" } else { "▶" };
-            let title = format!("{arrow}   {label}   ·   {selected} / {total}");
+            let wins=self.map.rows.iter().enumerate().filter(|(i,r)|r.hidden==hidden && self.s.bytes[24+i]==1).count();
+            let title = format!("{arrow}  {label}   ★ {wins}/{total}   ✓ {selected}");
             u.rows.push(json!(["fold",title,format!("{group}:expand"),self.expanded[k]]));
             if !self.expanded[k] { continue; }
             if total==0 {
@@ -272,6 +275,10 @@ impl App {
             u.line(vec![
                 (self.t("Tümünü seç", "Select all"), &format!("{group}:all")),
                 (self.t("Seçimi kaldır", "Deselect all"), &format!("{group}:none")),
+            ]);
+            u.line(vec![
+                (self.t("Kazanılanları seç","Select wins"), &format!("{group}:won")),
+                (self.t("Seçili ve kazanılanları göster","Show selected and won"), &format!("{group}:reveal")),
             ]);
             u.rows.push(json!(["row", [[format!("{} ({count})",self.t("Seçilenleri bitir","Finish selected")),format!("{group}:win"),enabled,enabled]]]));
             let mut controls = vec![json!([self.t("Birincilikleri sıfırla", "Reset wins"),format!("{group}:clear"),false,enabled])];
@@ -300,7 +307,11 @@ impl App {
                         Some(name) => format!("{name} · {kind}"),
                         None => kind.to_owned(),
                     };
-                    let star = if self.s.bytes[24+i]==1 { "  ★" } else { "" };
+                    let star = match self.s.bytes[24+i] {
+                        1 => self.t("  ★ Kazanıldı","  ★ Won").to_string(),
+                        0 => self.t("  · Sonuç yok","  · No result").to_string(),
+                        x => format!("  · {} {x}",self.t("Sıra","Place"))
+                    };
                     let label = format!("{} · {} {}{star}\n{title} · {} #{}", stage(j),
                         self.t("Yarış","Race"),pos+1,self.t("Pist","Track"),r.id);
                     u.rows.push(json!(["check",label,format!("{group}:{i}"),self.chosen[k].contains(&i),true]));
@@ -338,7 +349,22 @@ impl App {
                     name(&self.s.bytes, 0, 4),
                     self.s.bytes.len()
                 ));
-                if !self.demo && self.backup.is_some() {
+                if !self.demo && self.s.kind==Kind::Career && self.s.version>=13 {
+                    if let Some(old)=self.matching_backup() {
+                        let n=self.s.count;
+                        let changes=(0..n).filter(|i|self.s.bytes[24+i]!=old.bytes[24+i]).count();
+                        let wins=old.bytes[24..24+n].iter().filter(|&&x|x==1).count();
+                        u.head(self.t("Yedek karşılaştırması","Backup comparison"));
+                        u.text(&format!("{} · {wins} ★\n{} · {changes}",self.t("Yedek","Backup"),self.t("Farklı sonuç","Different results")));
+                        if changes>0 && self.orig==self.s.bytes {
+                            u.text(self.t("Yarış sayısını ve tüm dereceleri yedekten alır. Sonraki yarışlar da etkilenir. Para ve araçlar korunur.","Reverts race count and all ranks, including later results. Keeps cash and cars."));
+                            u.button(self.t("Yedekteki sonuçları önizle","Preview backup results"),"confirm:preview_ranks");
+                        }
+                    } else {
+                        u.text(self.t("Eşleşen kariyer yedeği yok.","No matching career backup."));
+                    }
+                }
+                if !self.demo && self.backup.is_some() && (self.s.kind!=Kind::Career || self.matching_backup().is_some()) {
                     u.button(
                         self.t("Son yedeği geri yükle", "Restore last backup"),
                         "confirm:restore",

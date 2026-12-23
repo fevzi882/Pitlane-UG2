@@ -1,4 +1,4 @@
-# Pitlane UG2 1.3.1 · Race Selection
+# Pitlane UG2 1.3.2 · Stage Recovery
 
 Run the commands below to build an unsigned APK. Official updates require the private signing key, which is excluded from this repository.
 

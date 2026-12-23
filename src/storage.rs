@@ -109,12 +109,17 @@ impl Target {
         })
     }
     pub fn commit(&self, h: &mut dyn Host, dir: &Path, before: &Pair, after: &Pair) -> Res<()> {
+        self.commit_at(h,&key(dir,&self.bin),before,after)
+    }
+    pub fn commit_at(&self,h:&mut dyn Host,path:&Path,before:&Pair,after:&Pair)->Res<()> {
         ensure(self.read(h)? == *before, "File changed · Yeniden aç")?;
         ensure(
             !self.bin.is_empty() && self.meta.is_empty() == after.meta.is_empty(),
             "Save pair",
         )?;
-        atomic(&key(dir, &self.bin), &before.packed())?;
+        let snapshot=before.packed();
+        atomic(path,&snapshot)?;
+        ensure(fs::read(path).map_err(|_|"Backup")?==snapshot,"Backup verification")?;
         let mut touched = vec![];
         for (u, a, b) in [
             (&self.bin, &before.data, &after.data),

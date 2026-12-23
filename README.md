@@ -1,10 +1,18 @@
-![Pitlane UG2 1.3.1](docs/pitlane.svg)
+![Pitlane UG2 1.3.2](docs/pitlane.svg)
 
-# Pitlane UG2 1.3.1 · Race Selection
+# Pitlane UG2 1.3.2 · Stage Recovery
 
-**[Download the Android APK](https://github.com/fevzi882/Pitlane-UG2/releases/download/v1.3.1/Pitlane-UG2-1.3.1.apk)** · [Live demo](https://fevzi882.github.io/Pitlane-UG2/?lang=en) · [Türkçe](README.tr.md) · [Installation](RELEASE-1.3.1.md) · [Build](BUILD.md) · [Changes](CHANGELOG.md)
+**[Download the Android APK](https://github.com/fevzi882/Pitlane-UG2/releases/download/v1.3.2/Pitlane-UG2-1.3.2.apk)** · [Live demo](https://fevzi882.github.io/Pitlane-UG2/?lang=en) · [Türkçe](README.tr.md) · [Installation](RELEASE-1.3.2.md) · [Build](BUILD.md) · [Changes](CHANGELOG.md)
 
 Edit [OpenUG2-PSP](https://github.com/jussimir-labs/OpenUG2-PSP) saves offline on Android 6 or later. Try **Demo garage** or **Demo save** before opening a real profile. The samples never write to your game.
+
+### Stage recovery
+
+Race selections now persist for matching saves. Checkmarks show your selection and stars show wins.
+
+If a stage looks finished but the next one stays locked after **Finish selected**, close PPSSPP and copy `PSP/SAVEDATA`. Open the same career folder and load the matching ISO or `career.n2cr` if prompted. In **General** or **Races**, note the track number and tap **Repair and save**. Start the game normally and win that race without loading a save state.
+
+For stages 1–5, repair requires a matching local backup that confirms the edit. It backs up the current save separately and restores one race’s previous result, adjusting the race count. **Undo repair** is available until the save changes.
 
 ## First run
 
@@ -24,7 +32,7 @@ In **Career → General**, set the balance to $100,000, $1,000,000 or $99,999,99
 
 A compatible ISO supplies track names. With only `career.n2cr`, use the race type and track number.
 
-## Inside 1.3.1
+## Inside 1.3.2
 
 | Area | What to try |
 | --- | --- |
@@ -36,4 +44,4 @@ A compatible ISO supplies track names. With only `career.n2cr`, use the race typ
 
 [Download the interactive web demo](docs/preview.html?raw=true) and open it locally. It uses sample data and simulates the controls. Native refraction runs in the APK.
 
-[Previous version](https://github.com/fevzi882/Pitlane-UG2/releases/tag/v1.3) · [Notices](NOTICE.md) · [Report an issue](https://github.com/fevzi882/Pitlane-UG2/issues/new)
+[Previous version](https://github.com/fevzi882/Pitlane-UG2/releases/tag/v1.3.1) · [Notices](NOTICE.md) · [Report an issue](https://github.com/fevzi882/Pitlane-UG2/issues/new)

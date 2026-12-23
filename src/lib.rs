@@ -1,3 +1,5 @@
+mod recovery;
+mod progress;
 mod android;
 mod appearance;
 mod catalog;
@@ -52,6 +54,7 @@ struct App {
     target: Target,
     targets: Vec<Target>,
     backup: Option<Save>,
+    repair_undo: Option<Pair>,
     undo: Vec<Save>,
     redo: Vec<Save>,
     map: Map,
@@ -154,8 +157,10 @@ impl App {
         self.expanded = [false; 2];
         self.stage_open = [[false; 6]; 2];
         self.map = Map::default();
+        self.recall_map();
         self.disc = None;
         self.backup = None;
+        self.repair_undo = None;
         self.cars = standard();
         self.top = true;
         self.refresh();
@@ -221,10 +226,15 @@ impl App {
         let old = old.filter(|x| x.kind == s.kind && x.version == s.version);
         self.load(s, t, raw, false);
         self.backup = old;
+        self.recall_repair(h);
         Ok(())
     }
     fn save(&mut self, h: &mut dyn Host, restore: bool) -> Res<()> {
         ensure(!self.demo && !self.target.bin.is_empty(), "Demo")?;
+        if !restore && self.orig==self.s.bytes {
+            self.notice=self.t("Kayıt değişmedi. Önceki yedek korundu.","No changes. Previous backup kept.").into();
+            return Ok(());
+        }
         let pair = if restore {
             Pair::unpack(&fs::read(key(&self.dir, &self.target.bin)).map_err(|_| "Backup")?)?
         } else {
@@ -240,7 +250,11 @@ impl App {
         };
         let check = pair.open(h)?;
         ensure(check.kind == self.s.kind, "Save type")?;
+        if restore && self.s.kind==Kind::Career {
+            ensure(self.matching_backup().is_some() && self.backup.as_ref().is_some_and(|b| b.bytes==check.bytes),"Backup mismatch")?;
+        }
         self.target.commit(h, &self.dir, &self.before, &pair)?;
+        self.repair_undo=None;
         self.backup = Save::parse(self.orig.clone()).ok();
         self.before = pair;
         let slot = self.s.slot;
@@ -348,16 +362,14 @@ impl App {
             .map(|(i, _)| i)
             .collect()
     }
+    fn matching_backup(&self)->Option<&Save>{
+        self.backup.as_ref().filter(|x| x.kind==Kind::Career && x.version==self.s.version && x.count==self.s.count &&
+           (x.version<13 || x.bytes[x.end-4-2*x.count..x.end-4]==self.s.bytes[self.s.end-4-2*self.s.count..self.s.end-4]))
+    }
     fn apply_races(&mut self, hidden: bool, mode: &str) -> Res<()> {
         let ids = self.race_targets(hidden);
         ensure(!ids.is_empty(), "Select races")?;
-        let old = self.backup.clone().filter(|x| {
-            x.kind == Kind::Career
-                && x.count == self.s.count
-                && x.version == self.s.version
-                && x.bytes[x.end - 4 - 2 * x.count..x.end - 4]
-                    == self.s.bytes[self.s.end - 4 - 2 * self.s.count..self.s.end - 4]
-        });
+        let old = self.matching_backup().cloned();
         let map = std::mem::take(&mut self.map);
         let r = self.edit(|s| map.modify(s, &ids, mode, old.as_ref()));
         self.map = map;
@@ -490,11 +502,13 @@ impl App {
                 "iso" | "map" => {
                     let mut d = h.disc(v)?;
                     if arg == "map" {
-                        self.map = Map::parse(&d.table("career.n2cr")?, &self.s)?;
-                        self.chosen = Default::default();
-                        self.map.load_names(&mut d);
-                        self.stage_open = [[false; 6]; 2];
-                        self.expanded = [false; 2]
+                        let data=d.table("career.n2cr")?;
+                        let mut map=Map::parse(&data,&self.s)?;
+                        map.load_names(&mut d);
+                        if map.names.is_empty() && self.map.identity==map.identity { map.names=self.map.names.clone(); }
+                        self.map=map;
+                        self.read_checks();
+                        if self.remember_map(&data).is_err(){ self.log("Map cache write failed"); }
                     } else {
                         let fleet = d
                             .table("cars.n2cl")
@@ -661,6 +675,7 @@ impl App {
                 let k = hidden as usize;
                 if arg == "expand" {
                     self.expanded[k] = !self.expanded[k];
+                    if self.remember_checks().is_err(){self.log("Selection cache write failed");}
                     return Ok(());
                 }
                 ensure(self.expanded[k], "Closed group")?;
@@ -668,6 +683,14 @@ impl App {
                     .filter(|(_,r)| r.hidden == hidden)
                     .map(|(i,_)| i);
                 match arg {
+                    "won" => self.chosen[k]=available().filter(|&i|self.s.bytes[24+i]==1).collect(),
+                    "reveal" => {
+                        for i in available() {
+                            if self.chosen[k].contains(&i) || self.s.bytes[24+i]==1 {
+                                self.stage_open[k][self.map.rows[i].stage as usize]=true;
+                            }
+                        }
+                    }
                     "all" => self.chosen[k] = available().collect(),
                     "none" => self.chosen[k].clear(),
                     "win" | "clear" | "restore" => self.apply_races(hidden,arg)?,
@@ -677,6 +700,17 @@ impl App {
                         if !self.chosen[k].remove(&i) { self.chosen[k].insert(i); }
                     }
                 }
+            }
+            "repair_lock" => self.repair(h,false)?,
+            "undo_repair" => self.repair(h,true)?,
+            "preview_ranks" => {
+                let old=self.matching_backup().ok_or("Backup mismatch")?.clone();
+                ensure(self.s.version>=13 && self.orig==self.s.bytes,"Reopen save")?;
+                self.edit(|s|{
+                    s.bytes[20..24+s.count].copy_from_slice(&old.bytes[20..24+s.count]);
+                    Ok(())
+                })?;
+                self.notice=self.t("Önizleme · Kaydet veya geri al","Preview · Save or undo").into();
             }
             "undo" | "redo" => {
                 let (a, b) = if op == "undo" {
@@ -693,19 +727,22 @@ impl App {
                 self.request = json!([
                     "confirm",
                     arg,
-                    self.t("Seçili dosyayı güncelle?", "Update the selected file?")
+                    if arg=="restore" { self.t("Tüm kaydı son yedekle değiştir? Sonraki değişiklikler kaybolur.","Replace the entire save with the backup? Later changes will be lost.") } else if arg=="preview_ranks" { self.t("Yedekteki yarış dereceleri ve yarış sayısı önizlensin mi? Kaydetmeden dosyaya yazılmaz.","Preview backup ranks and race count? No file changes until Save.") } else { self.t("Seçili dosyayı güncelle?", "Update the selected file?") }
                 ])
             }
             "save" | "restore" => self.save(h, op == "restore")?,
             "log" => {
                 let log = match arg {
-                    "json" => json!({"version":"1.3.1","events":self.history}).to_string(),
+                    "json" => json!({"version":"1.3.2","events":self.history}).to_string(),
                     "csv" => format!("event\n{}", self.history.join("\n")),
-                    _ => format!("Pitlane Rust 1.3.1\n{}", self.history.join("\n")),
+                    _ => format!("Pitlane Rust 1.3.2\n{}", self.history.join("\n")),
                 };
                 self.export_as(&format!("Pitlane-Rust.{arg}"), log.into_bytes())
             }
             _ => return Err("Action".into()),
+        }
+        if matches!(op,"stage"|"hidden"|"fold_stage"|"whole_stage"|"fold_hidden"|"whole_hidden") && self.remember_checks().is_err(){
+            self.log("Selection cache write failed");
         }
         Ok(())
     }

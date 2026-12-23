@@ -1,10 +1,18 @@
-![Pitlane UG2 1.3.1](docs/pitlane.svg)
+![Pitlane UG2 1.3.2](docs/pitlane.svg)
 
-# Pitlane UG2 1.3.1 · Race Selection
+# Pitlane UG2 1.3.2 · Stage Recovery
 
-**[Android APK’sını indir](https://github.com/fevzi882/Pitlane-UG2/releases/download/v1.3.1/Pitlane-UG2-1.3.1.apk)** · [Canlı demo](https://fevzi882.github.io/Pitlane-UG2/?lang=tr) · [English](README.md) · [Kurulum](RELEASE-1.3.1.md) · [Derleme](BUILD.md)
+**[Android APK’sını indir](https://github.com/fevzi882/Pitlane-UG2/releases/download/v1.3.2/Pitlane-UG2-1.3.2.apk)** · [Canlı demo](https://fevzi882.github.io/Pitlane-UG2/?lang=tr) · [English](README.md) · [Kurulum](RELEASE-1.3.2.md) · [Derleme](BUILD.md)
 
 [OpenUG2-PSP](https://github.com/jussimir-labs/OpenUG2-PSP) kayıtlarını Android 6 veya üstünde çevrimdışı düzenle. **Örnek garaj** ve **Örnek kayıt** ile gerçek kaydına dokunmadan başlayabilirsin.
+
+### Etap onarımı
+
+Eşleşen kaydı yeniden açtığında yarış seçimlerin korunur. Tikler seçtiğin yarışları, yıldızlar birincilikleri gösterir.
+
+**Seçilenleri bitir** sonrasında yeni etap açılmıyorsa PPSSPP’yi kapat ve `PSP/SAVEDATA` klasörünü yedekle. Aynı kariyer klasörünü aç. İstenirse oyunun ISO dosyasını veya `career.n2cr` dosyasını seç. **Genel** veya **Yarışlar** ekranında pist numarasını not et ve **Kilidi onar ve kaydet** düğmesine dokun. Eski emülatör durumunu yüklemeden oyunu normal başlat ve o yarışı kazan.
+
+Etap 1–5 için onarım, yerel yedekle düzenleme doğrulanırsa açılır. Uygulama ayrı bir yedek alır, tek bir yarışın eski derecesini geri getirir ve yarış sayısını düzeltir. Kayıt değişene kadar **Onarımı geri al** seçeneğini kullanabilirsin.
 
 ## İlk kullanım
 
@@ -34,4 +42,4 @@ Uyumlu ISO’dan pist adları okunur. Yalnızca `career.n2cr` kullanıyorsan yar
 
 [Web demosunu indir](docs/preview.html?raw=true) ve tarayıcıda aç. Demo örnek verilerle çalışır. Optik kırılmayı APK’da deneyebilirsin.
 
-[Önceki sürüm](https://github.com/fevzi882/Pitlane-UG2/releases/tag/v1.3) · [Sorun bildir](https://github.com/fevzi882/Pitlane-UG2/issues/new)
+[Önceki sürüm](https://github.com/fevzi882/Pitlane-UG2/releases/tag/v1.3.1) · [Sorun bildir](https://github.com/fevzi882/Pitlane-UG2/issues/new)

@@ -125,6 +125,9 @@ pub struct Race {
 }
 #[derive(Default)]
 pub struct Map {
+    pub identity: usize,
+    pub later: BTreeSet<usize>,
+    pub finals: BTreeMap<usize,usize>,
     pub names: BTreeMap<usize,String>,
     pub rows: Vec<Race>,
     pub dvd: Vec<u8>,
@@ -179,9 +182,10 @@ impl Map {
             .map(|o| a[o])
             .collect();
         let records = block(32, 1024)?;
-        block(16, 6)?;
+        let rules=block(16, 6)?;
         ensure(records.len() == n && dvd.len() <= 16, "Map count")?;
         let mut rows = vec![];
+        let mut later=BTreeSet::new();
         let mut place = 0;
         for (i, r) in records.into_iter().enumerate() {
             let o = 12 + i * 12;
@@ -191,6 +195,7 @@ impl Map {
                     i > 0 && a[o + 11] > 0 && a[o + 11] == a[o - 1] && stage == a[o - 10],
                     "Map group",
                 )?;
+                later.insert(i);
                 place += 1
             } else {
                 place = 0
@@ -207,7 +212,14 @@ impl Map {
                 race_type: a[o + 3],
             })
         }
-        Ok(Self { rows, dvd, ..Self::default() })
+        let mut finals=BTreeMap::new();
+        for (stage,o) in rules.into_iter().enumerate() {
+            let i=num(a,o+8,2);
+            if stage>=2 && i<n && rows[i].stage as usize==stage && !rows[i].hidden {
+                finals.insert(stage,i);
+            }
+        }
+        Ok(Self { rows, dvd, finals, later, identity:checksum(a), ..Self::default() })
     }
     pub fn modify(
         &self,

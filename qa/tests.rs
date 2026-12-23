@@ -423,3 +423,141 @@ fn hidden_stages_keep_their_own_checks_and_arrows() {
     assert!(a.race_targets(true).is_empty());
     assert_eq!(a.race_targets(false),[0]);
 }
+
+#[test]
+fn reopen_checks_wins_and_reversible_backup_preview() {
+    struct Mock;
+    impl Host for Mock {
+        fn disc(&mut self,_:&str)->Res<Disc>{panic!()}
+        fn io(&mut self,_:&str,_:&str,_:&[u8])->Res<Vec<u8>>{panic!()}
+    }
+    let dir=std::env::temp_dir().join(format!("race-state-{}-{}",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+    fs::create_dir_all(&dir).unwrap();
+    let make=|file:&str,save:Save| {
+        let mut a=App::default();
+        a.start(dir.to_str().unwrap());
+        a.load(save,Target{bin:file.into(),..Target::default()},Pair::default(),false);
+        a.tab=2;
+        a
+    };
+    let old=Save::demo(true);
+    let mut a=make("career",old.clone());
+    let data=include_bytes!("../demo.bin");
+    a.map=Map::parse(data,&a.s).unwrap();
+    a.remember_map(data).unwrap();
+    a.action(&mut Mock,"stage:expand","").unwrap();
+    a.action(&mut Mock,"fold_stage:1","").unwrap();
+    a.action(&mut Mock,"stage:0","").unwrap();
+    let mut updated=old.clone();
+    updated.write(12,4,99999).unwrap();
+    a.map.modify(&mut updated,&[1],"win",None).unwrap();
+    let saved=Save::parse(updated.output().unwrap()).unwrap();
+    let mut b=make("career",saved.clone());
+    assert_eq!(b.race_targets(false),[0]);
+    assert!(b.stage_open[0][1]);
+    assert!(b.expanded[0]);
+    assert!(b.view()["rows"].to_string().contains("★"));
+    b.action(&mut Mock,"stage:won","").unwrap();
+    assert!(b.race_targets(false).is_empty());
+    b.action(&mut Mock,"hidden:expand","").unwrap();
+    b.action(&mut Mock,"hidden:won","").unwrap();
+    assert_eq!(b.race_targets(true),[1]);
+    b.backup=Some(old);
+    b.action(&mut Mock,"preview_ranks","").unwrap();
+    assert_eq!(b.s.bytes[25],0);
+    assert_eq!(num(&b.s.bytes,12,4),99999);
+    b.action(&mut Mock,"undo","").unwrap();
+    assert_eq!(b.s.bytes,saved.bytes);
+    assert!(make("other",saved.clone()).map.rows.is_empty());
+    let mut incompatible=saved;
+    let k=incompatible.end-6;
+    incompatible.bytes[k]^=1;
+    assert!(make("career",incompatible).map.rows.is_empty());
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn recovery_keeps_genuine_wins_and_all_unrelated_bytes() {
+    struct Memory(Pair);
+    impl Host for Memory {
+        fn disc(&mut self,_:&str)->Res<Disc>{panic!()}
+        fn io(&mut self,op:&str,u:&str,b:&[u8])->Res<Vec<u8>>{
+            match op {
+                "read"=> Ok(if u=="bin"{self.0.data.clone()}else{self.0.meta.clone()}),
+                "write"=>{if u=="bin"{self.0.data=b.to_vec()}else{self.0.meta=b.to_vec()} Ok(vec![])},
+                "decode"=>Ok(Pair::unpack(b)?.data),
+                "encode"=>{let n:usize=u.parse().unwrap();Ok(Pair{data:b[n..].to_vec(),meta:self.0.meta.clone()}.packed())}
+                _=>panic!()
+            }
+        }
+    }
+    let dir=std::env::temp_dir().join(format!("pit-repair-{:?}",std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+    fs::create_dir(&dir).unwrap();
+    let mut a=App::default();
+    a.start(dir.to_str().unwrap());
+    let mut old=Save::demo(true);
+    old.bytes[24]=1;
+    old.bytes[25]=2;
+    set(&mut old.bytes,20,4,19);
+    old.bytes=old.output().unwrap();
+    let backup=Pair{data:old.bytes.clone(),meta:vec![81;24]};
+    atomic(&key(&dir,"bin"),&backup.packed()).unwrap();
+    let mut map=Map::default();
+    for stage in [1,1,2,2,3] {
+        map.rows.push(Race{stage,hidden:false,id:4050+map.rows.len(),race_type:1});
+    }
+    let mut now=old.clone();
+    map.modify(&mut now,&[1,2,3],"win",None).unwrap();
+    let before=Pair{data:now.output().unwrap(),meta:backup.meta.clone()};
+    let mut h=Memory(before.clone());
+    let target=Target{label:"career".into(),bin:"bin".into(),meta:"sfo".into()};
+    a.open(&mut h,target.clone()).unwrap();
+    a.map=map;
+    assert!(a.view()["rows"].to_string().contains("repair_lock"));
+    h.0.meta[0]=22;
+    assert!(a.action(&mut h,"repair_lock","").is_err());
+    assert_eq!(h.0.data,before.data);
+    h.0=before.clone();
+    a.action(&mut h,"repair_lock","").unwrap();
+    assert_eq!(&h.0.data[24..29],&[1,2,1,1,0]);
+    assert_eq!(num(&h.0.data,20,4),21);
+    assert_eq!(&h.0.data[..20],&before.data[..20]);
+    assert_eq!(&h.0.data[26..now.end-4],&before.data[26..now.end-4]);
+    assert_eq!(fs::read(key(&dir,"bin")).unwrap(),backup.packed());
+    assert!(a.action(&mut h,"repair_lock","").is_err());
+    let mut b=App::default();
+    b.start(dir.to_str().unwrap());
+    b.open(&mut h,target).unwrap();
+    b.action(&mut h,"undo_repair","").unwrap();
+    assert_eq!(h.0,before);
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn recovery_rejects_unproven_wins_and_checks_final() {
+    let mut a=App::default();
+    let mut old=Save::demo(true);
+    old.bytes[692]=2;
+    old.bytes=old.output().unwrap();
+    let mut map=Map::default();
+    for i in 0..5 {map.rows.push(Race{stage:2,hidden:false,id:i,race_type:2})}
+    map.finals.insert(2,3);
+    let mut current=old.clone();
+    map.modify(&mut current,&[1,3],"win",None).unwrap();
+    current.bytes=current.output().unwrap();
+    a.load(current,Target{bin:"x".into(),..Target::default()},Pair::default(),false);
+    a.map=map;
+    assert!(a.repair_plan().is_none());
+    a.backup=Some(old.clone());
+    assert_eq!(a.repair_plan().unwrap().0,3);
+    a.map.dvd.push(2);
+    assert!(a.repair_plan().is_none());
+    a.map.dvd.clear();
+    a.backup=Some(a.s.clone());
+    assert!(a.repair_plan().is_none());
+    old.bytes[12]^=1;
+    a.backup=Some(old);
+    assert!(a.repair_plan().is_none());
+    a.backup=None;
+    assert!(a.repair_plan().is_none());
+}
