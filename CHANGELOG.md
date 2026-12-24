@@ -1,3 +1,9 @@
+# 1.3.3 · Garage
+
+- Add multiple cars to compatible career and MYCARS saves. Fill available slots and undo additions in one step.
+- Apply V4 to selected vehicles and recover randomized settings from a matching backup.
+- [English / Türkçe](RELEASE-1.3.3.md)
+
 # 1.3.2 · Stage Recovery
 
 - Persist race selections and distinguish wins from checked events.
@@ -40,3 +46,4 @@ First public release of the Android save editor for OpenUG2-PSP.
 The home screen no longer displays a build badge.
 
 Back up your save folder and close PPSSPP before editing. Later layouts have limited support. A 120 Hz source patch requires a separate game build. Physical-device performance has not been verified.
+

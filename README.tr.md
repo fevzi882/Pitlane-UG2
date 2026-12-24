@@ -1,10 +1,16 @@
-![Pitlane UG2 1.3.2](docs/pitlane.svg)
+![Pitlane UG2 1.3.3](docs/pitlane.svg)
 
-# Pitlane UG2 1.3.2 · Stage Recovery
+# Pitlane UG2 1.3.3 · Garaj
 
-**[Android APK’sını indir](https://github.com/fevzi882/Pitlane-UG2/releases/download/v1.3.2/Pitlane-UG2-1.3.2.apk)** · [Canlı demo](https://fevzi882.github.io/Pitlane-UG2/?lang=tr) · [English](README.md) · [Kurulum](RELEASE-1.3.2.md) · [Derleme](BUILD.md)
+**[Son kararlı APK’yı indir](https://github.com/fevzi882/Pitlane-UG2/releases/latest)** · [Canlı demo](https://fevzi882.github.io/Pitlane-UG2/?lang=tr) · [English](README.md) · [Kurulum](RELEASE-1.3.3.md) · [Derleme](BUILD.md)
 
 [OpenUG2-PSP](https://github.com/jussimir-labs/OpenUG2-PSP) kayıtlarını Android 6 veya üstünde çevrimdışı düzenle. **Örnek garaj** ve **Örnek kayıt** ile gerçek kaydına dokunmadan başlayabilirsin.
+
+### Garaj ve araç seçimi
+
+PPSSPP’yi kapat ve `PSP/SAVEDATA` klasörünü yedekle. **Genel → Araç ekle** veya **Garaj → Araç ekle** yolunu izle. Bir veya birkaç model seçip **Ekle**’ye dokun. **Boş yerleri doldur** mevcut seçimlerini korur. Kariyer garajı 5, MYCARS 20 araç alır. Araç eklemek kilitli bir kariyer yuvasını açabilir. Garajı kontrol edip **Kaydet**’e dokun.
+
+**Garaj → Rastgeleleştir → V4** menüsünde değiştirmek istediğin araçları seç ve sonucu incele. Kaydetmeden önce değişiklikleri geri alabilirsin. Kaydettiysen aynı klasörü yeniden aç ve **Genel** bölümündeki rastgele ayarları geri alma seçeneğini kontrol et. Tam yedeği yüklemek, yedekten sonraki oyun ilerlemeni de geri alır.
 
 ### Etap onarımı
 
@@ -42,4 +48,5 @@ Uyumlu ISO’dan pist adları okunur. Yalnızca `career.n2cr` kullanıyorsan yar
 
 [Web demosunu indir](docs/preview.html?raw=true) ve tarayıcıda aç. Demo örnek verilerle çalışır. Optik kırılmayı APK’da deneyebilirsin.
 
-[Önceki sürüm](https://github.com/fevzi882/Pitlane-UG2/releases/tag/v1.3.1) · [Sorun bildir](https://github.com/fevzi882/Pitlane-UG2/issues/new)
+[Önceki sürüm](https://github.com/fevzi882/Pitlane-UG2/releases/tag/v1.3.2) · [Sorun bildir](https://github.com/fevzi882/Pitlane-UG2/issues/new)
+

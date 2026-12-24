@@ -561,3 +561,231 @@ fn recovery_rejects_unproven_wins_and_checks_final() {
     a.backup=None;
     assert!(a.repair_plan().is_none());
 }
+
+#[test]
+fn randomizer_scopes_and_undo() {
+    struct NoIO;
+    impl Host for NoIO {
+        fn disc(&mut self,_:&str)->Res<Disc>{panic!()}
+        fn io(&mut self,_:&str,_:&str,_:&[u8])->Res<Vec<u8>>{panic!()}
+    }
+    for career in [false,true] {
+        let mut s=Save::demo(career);
+        s.add(3,"350Z",11).unwrap();
+        s.slot=0;
+        s.bytes=s.output().unwrap();
+        let (l,t)=s.base().unwrap();
+        let old=s.bytes.clone();
+        let mut a=App::default();
+        a.start(std::env::temp_dir().to_str().unwrap());
+        a.load(s,Target::default(),Pair::default(),true);
+        a.tab=1;
+        assert!(a.view()["rows"].to_string().contains("randomize"));
+        for mode in 1..=4 {
+            a.action(&mut NoIO,"randomize",&mode.to_string()).unwrap();
+            if mode==4 {
+                a.select_v4("all").unwrap(); a.select_v4("apply").unwrap(); assert_eq!(a.request[1],"random_selected");
+                assert_eq!(a.s.bytes,old);
+                a.action(&mut NoIO,"random_selected","").unwrap();
+            }
+            let now=a.s.bytes.clone();
+            Save::parse(now.clone()).unwrap();
+            assert_eq!(a.s.slot,0);
+            assert_ne!(old[l],now[l]);
+            assert_eq!(now[l+106]!=0,mode>=2);
+            let n=match mode{3=>3,4=>9,_=>0};
+            assert!(now[t..t+n].iter().all(|x|(1..=3).contains(x)));
+            assert_eq!(now[t+n..t+34],old[t+n..t+34]);
+            let second=if career {902}else{208};
+            assert_eq!(old[second]!=now[second],mode==4);
+            if career {
+                assert_eq!(now[..540],old[..540]);
+                assert_eq!(now[692..784],old[692..784]);
+                assert_eq!(now[540..658],now[784..902]);
+                assert_eq!(now[658..692],now[1374..1408]);
+                assert_eq!(now[1020..1374],old[1020..1374]);
+                assert_eq!(now[1442..1854],old[1442..1854]);
+            }
+            assert_eq!(a.undo.len(),1);
+            a.action(&mut NoIO,"undo","").unwrap();
+            assert_eq!(a.s.bytes,old);
+            a.action(&mut NoIO,"redo","").unwrap();
+            assert_eq!(a.s.bytes,now);
+            a.action(&mut NoIO,"undo","").unwrap();
+        }
+        assert!(a.randomize(5).is_err());
+        assert_eq!(a.s.bytes,old);
+    }
+}
+#[test]
+fn randomizer_full_garage() {
+    let mut s=Save::demo(false);
+    for i in 1..20 {s.add(i,"350Z",14).unwrap()}
+    s.bytes=s.output().unwrap();
+    let mut a=App::default();
+    a.load(s,Target::default(),Pair::default(),true);
+    for _ in 0..10 {
+        let old=a.s.bytes.clone();
+        a.randomize(4).unwrap(); a.select_v4("all").unwrap(); a.roll_garage(4).unwrap();
+        Save::parse(a.s.bytes.clone()).unwrap();
+        for i in 0..20 {
+            let p=40+168*i;
+            assert_ne!(old[p],a.s.bytes[p]);
+            assert_eq!(old[p-16..p],a.s.bytes[p-16..p]);
+            assert!(a.s.bytes[p+118..p+127].iter().all(|n|(1..=3).contains(n)));
+        }
+    }
+}
+
+#[test]
+fn v4_selected_slots_only() {
+    for career in [true,false] {
+        let mut s=Save::demo(career);
+        s.add(3,"350Z",10).unwrap();
+        s.add(4,"RX8",9).unwrap();
+        s.slot=0;
+        s.bytes=s.output().unwrap();
+        let original=s.bytes.clone();
+        let mut a=App::default();
+        a.load(s,Target::default(),Pair::default(),true);
+        a.randomize(4).unwrap();
+        assert!(a.select_v4("apply").is_err());
+        assert!(a.select_v4("3").is_err());
+        a.select_v4("all").unwrap();
+        a.select_v4("none").unwrap();
+        a.select_v4("1").unwrap();
+        a.roll_garage(4).unwrap();
+        let first=if career{540}else{40};
+        let second=if career{902}else{208};
+        let third=if career{1020}else{376};
+        assert_eq!(original[first..first+152],a.s.bytes[first..first+152]);
+        assert_ne!(original[second],a.s.bytes[second]);
+        assert_eq!(original[third..third+118],a.s.bytes[third..third+118]);
+        if career {
+            assert_eq!(original[784..902],a.s.bytes[784..902]);
+            assert_eq!(original[1374..1408],a.s.bytes[1374..1408]);
+            assert_eq!(original[1442..1476],a.s.bytes[1442..1476]);
+        }
+        a.select_v4("all").unwrap();
+        a.select_v4("1").unwrap();
+        let before=a.s.bytes.clone();
+        a.roll_garage(4).unwrap();
+        assert_ne!(before[first],a.s.bytes[first]);
+        assert_eq!(before[second..second+118],a.s.bytes[second..second+118]);
+        assert_ne!(before[third],a.s.bytes[third]);
+        a.select_v4("cancel").unwrap();
+        assert!(a.roll_garage(4).is_err());
+    }
+}
+#[test]
+fn v4_recovery_and_corrupt_pair() {
+    struct Memory(Pair);
+    impl Host for Memory {
+        fn disc(&mut self,_:&str)->Res<Disc>{panic!()}
+        fn io(&mut self,op:&str,u:&str,b:&[u8])->Res<Vec<u8>>{
+            match op {
+                "read"=> Ok(if u=="bin"{self.0.data.clone()}else{self.0.meta.clone()}),
+                "write"=>{if u=="bin"{self.0.data=b.to_vec()}else{self.0.meta=b.to_vec()} Ok(vec![])},
+                "decode"=>Ok(Pair::unpack(b)?.data),
+                "encode"=>{let n:usize=u.parse().unwrap();Ok(Pair{data:b[n..].to_vec(),meta:self.0.meta.clone()}.packed())}
+                _=>panic!()
+            }
+        }
+    }
+    let dir=std::env::temp_dir().join(format!("pit-v4-{}",std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let mut a=App::default();
+    a.start(dir.to_str().unwrap());
+    let mut s=Save::demo(true);
+    s.write(640,2,42).unwrap();
+    s.write(674,2,1).unwrap();
+    let original=Pair{data:s.output().unwrap(),meta:vec![55;128]};
+    let mut h=Memory(original.clone());
+    let t=Target{label:"career".into(),bin:"bin".into(),meta:"meta".into()};
+    a.open(&mut h,t.clone()).unwrap();
+    a.randomize(4).unwrap();
+    a.select_v4("all").unwrap();
+    a.action(&mut h,"random_selected","").unwrap();
+    assert_eq!(a.s.bytes[658],0);
+    assert_eq!(a.s.bytes[640],42);
+    assert_eq!(h.0,original);
+    a.save(&mut h,false).unwrap();
+    let rolled=h.0.clone();
+    a.open(&mut h,t.clone()).unwrap();
+    a.ask_garage_revert().unwrap();
+    a.revert_garage(&mut h).unwrap();
+    assert_eq!(h.0,original);
+    assert_eq!(fs::read(key(&dir,"bin")).unwrap(),original.packed());
+    let mut changed=Save::parse(rolled.data.clone()).unwrap();
+    changed.write(12,4,123456).unwrap();
+    changed.write(24,1,1).unwrap();
+    h.0.data=changed.output().unwrap();
+    a.open(&mut h,t.clone()).unwrap();
+    a.revert_garage(&mut h).unwrap();
+    assert_eq!(a.s.bytes[540..692],original.data[540..692]);
+    assert_eq!(num(&a.s.bytes,12,4),123456);
+    assert_eq!(a.s.bytes[24],1);
+    assert_eq!(h.0.data,changed.output().unwrap());
+    h.0.data[540]^=1;
+    a.open(&mut h,t.clone()).unwrap();
+    assert_eq!(a.request[1],"rescue_pair");
+    h.0.meta[0]^=1;
+    assert!(a.rescue_pair(&mut h).is_err());
+    h.0.meta[0]^=1;
+    a.open(&mut h,t).unwrap();
+    a.rescue_pair(&mut h).unwrap();
+    assert_eq!(h.0,original);
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn add_selection_all_supported_layouts() {
+    for v in 11..=19 {
+        let mut b=Save::demo(true).bytes;
+        let end=if v<=16 {16+SIZES[v]+10} else {1858+(v-17)*64};
+        let keys=b[1844..1854].to_vec();
+        b.resize(end,0);
+        b[4]=v as u8;
+        if v>=18 {b[1844..end-14].fill(33);}
+        b[end-14..end-4].copy_from_slice(&keys);
+        let h=checksum(&b[12..end-4]);set(&mut b,end-4,4,h);
+        let save=Save::parse(b.clone()).unwrap();
+        let mut a=App::default();
+        a.start(std::env::temp_dir().to_str().unwrap());
+        a.load(save,Target::default(),Pair::default(),true);
+        assert!(a.view()["rows"].to_string().contains("cars:open"));
+        a.choose_cars("open").unwrap();
+        assert!(a.choose_cars("2").is_err());
+        a.choose_cars("3").unwrap();
+        a.choose_cars("fill").unwrap();
+        assert!(a.choose_cars("9").is_err());
+        assert_eq!(a.s.bytes,b);
+        a.choose_cars("apply").unwrap();
+        assert!(a.choose_cars("open").is_err());
+        assert_eq!(a.undo.len(),1);
+        assert_eq!(a.undo[0].bytes,b);
+        assert_eq!(a.s.bytes[537],5);
+        assert_eq!(a.s.bytes[776],2);
+        assert_eq!(a.s.bytes[781],0);
+        assert_eq!(a.s.bytes[0..537],b[0..537]);
+        assert_eq!(a.s.bytes[538..776],b[538..776]);
+        assert_eq!(a.s.bytes[1544..end-4],b[1544..end-4]);
+        assert!(Save::parse(a.s.bytes).unwrap().garage);
+    }
+}
+#[test]
+fn mycars_selection_clears_and_adds_two() {
+    let mut a=App::default();
+    a.load(Save::demo(false),Target::default(),Pair::default(),true);
+    a.choose_cars("open").unwrap();
+    a.choose_cars("fill").unwrap();
+    assert_eq!(a.adding.as_ref().unwrap().len(),19);
+    a.choose_cars("clear").unwrap();
+    assert!(a.choose_cars("apply").is_err());
+    a.choose_cars("1").unwrap();
+    a.choose_cars("2").unwrap();
+    a.choose_cars("apply").unwrap();
+    assert_eq!(a.s.count,3);
+    assert_eq!(a.undo.len(),1);
+    assert_eq!(Save::parse(a.s.bytes).unwrap().count,3);
+}

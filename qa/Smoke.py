@@ -53,6 +53,11 @@ assert run("start out")["look"]["glass"]
 assert not run("resetlook")["look"]["glass"]
 run("back")
 ui=run("demo:garage")
+assert [x[0] for x in find(ui,"Randomizer")[4]]==[1,2,3,4]
+assert len([r for r in run("randomize 4")["rows"] if r[0]=="check"])>0
+run("v4:all")
+assert run("v4:apply")["intent"][1]=="random_selected"
+run("v4:cancel")
 assert [v[0] for v in find(ui,"Gövde seti")[4]]==[0,1,3]
 assert 'showcodes' not in json.dumps(ui)
 assert [v[1] for v in find(ui,"Gövde seti")[4]]==["Stok","SNYPER *","WOLFPACK *"]
@@ -145,6 +150,25 @@ assert find(run("result:folder "+str(folder)),"Para")[3]=="100000"
 run("restore")
 assert target.read_bytes()==extended
 print("Folder v19 PASS")
+run("tab:1")
+run("randomize 4")
+run("v4:0")
+assert run("v4:apply")["intent"][1]=="random_selected"
+def recovery_cmd(cmd):
+ p.stdin.write(cmd+'\n');p.stdin.flush()
+ r=json.loads(p.stdout.readline())
+ assert 'rows' in r
+ return r
+assert recovery_cmd("random_selected")["info"].startswith("V4")
+assert target.read_bytes()==extended
+run("save")
+assert target.read_bytes()!=extended
+view=run("result:folder "+str(folder))
+assert "ask_garage_revert" in json.dumps(view)
+assert run("ask_garage_revert")["intent"][1]=="garage_revert"
+assert "geri yüklendi" in recovery_cmd("garage_revert")["info"]
+assert target.read_bytes()==extended
+print("V4 selected slot and recovery JNI PASS")
 print('JNI PASS')
 p.terminate()
 subprocess.run(['java','-jar',os.environ['ECJ_JAR'],'-1.8','-proc:none','-d','out/mock','qa/GlassTest.java'],check=True)

@@ -1,4 +1,4 @@
-# Pitlane UG2 1.3.2 · Stage Recovery
+# Pitlane UG2 1.3.3 · Garage
 
 Run the commands below to build an unsigned APK. Official updates require the private signing key, which is excluded from this repository.
 
@@ -37,3 +37,4 @@ Android 13 ve üzerinde Ayarlar → Görünüm → Liquid Glass → Optik kırı
 Otomatik mod ardışık çizim sürelerini izler. Yavaşlama sürerse kırılmayı önce etkileşimdeki yüzeylerle sınırlar, ardından geçerli efekt oturumunda kapatır. Hafif seçeneği manuel olarak da kullanılabilir. Cihazda kare hızı garantisi yoktur.
 
 Testler için önce cargo test --locked ve cargo build --locked, sonra python qa/Smoke.py çalıştırın. İsteğe bağlı python qa/Shader.py testi skia-python ve numpy ile üç profilin görüntü çıktısını karşılaştırır.
+

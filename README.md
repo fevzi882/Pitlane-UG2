@@ -1,10 +1,16 @@
-![Pitlane UG2 1.3.2](docs/pitlane.svg)
+![Pitlane UG2 1.3.3](docs/pitlane.svg)
 
-# Pitlane UG2 1.3.2 · Stage Recovery
+# Pitlane UG2 1.3.3 · Garage
 
-**[Download the Android APK](https://github.com/fevzi882/Pitlane-UG2/releases/download/v1.3.2/Pitlane-UG2-1.3.2.apk)** · [Live demo](https://fevzi882.github.io/Pitlane-UG2/?lang=en) · [Türkçe](README.tr.md) · [Installation](RELEASE-1.3.2.md) · [Build](BUILD.md) · [Changes](CHANGELOG.md)
+**[Download the latest stable APK](https://github.com/fevzi882/Pitlane-UG2/releases/latest)** · [Live demo](https://fevzi882.github.io/Pitlane-UG2/?lang=en) · [Türkçe](README.tr.md) · [Installation](RELEASE-1.3.3.md) · [Build](BUILD.md) · [Changes](CHANGELOG.md)
 
 Edit [OpenUG2-PSP](https://github.com/jussimir-labs/OpenUG2-PSP) saves offline on Android 6 or later. Try **Demo garage** or **Demo save** before opening a real profile. The samples never write to your game.
+
+### Garage and car selection
+
+Close PPSSPP and copy `PSP/SAVEDATA` before editing. Open **General → Add car** or **Garage → Add car**. Pick one or more models, then tap **Add**. **Fill free slots** keeps your choices. Career holds 5 cars and MYCARS holds 20. Adding a car can unlock a career slot. Review the garage before tapping **Save**.
+
+In **Garage → Randomizer → V4**, select the cars to change and preview the result. Undo unwanted edits before saving. After saving, reopen the same folder and check **General → Revert randomized settings**. Restoring an entire backup also rolls back any progress made since that backup.
 
 ### Stage recovery
 
@@ -32,7 +38,7 @@ In **Career → General**, set the balance to $100,000, $1,000,000 or $99,999,99
 
 A compatible ISO supplies track names. With only `career.n2cr`, use the race type and track number.
 
-## Inside 1.3.2
+## Inside 1.3.3
 
 | Area | What to try |
 | --- | --- |
@@ -44,4 +50,5 @@ A compatible ISO supplies track names. With only `career.n2cr`, use the race typ
 
 [Download the interactive web demo](docs/preview.html?raw=true) and open it locally. It uses sample data and simulates the controls. Native refraction runs in the APK.
 
-[Previous version](https://github.com/fevzi882/Pitlane-UG2/releases/tag/v1.3.1) · [Notices](NOTICE.md) · [Report an issue](https://github.com/fevzi882/Pitlane-UG2/issues/new)
+[Previous version](https://github.com/fevzi882/Pitlane-UG2/releases/tag/v1.3.2) · [Notices](NOTICE.md) · [Report an issue](https://github.com/fevzi882/Pitlane-UG2/issues/new)
+

@@ -237,7 +237,7 @@ impl Save {
             set(&mut self.bytes, 8, 4, self.count);
             (p + 16, p + 134)
         } else {
-            ensure(self.version == 17 && id < 40, "CAREER")?;
+            ensure(self.kind==Kind::Career && (11..=19).contains(&self.version) && id<40 && garage_ok(&self.bytes), "CAREER")?;
             let j = (0..5)
                 .find(|i| self.bytes[776 + i] == 254)
                 .ok_or("Garage full")?;

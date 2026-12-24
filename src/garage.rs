@@ -19,22 +19,7 @@ impl App {
                 opts.clone(),
             )
         }
-        if opts.len() < capacity && (cars || self.s.version == 17) {
-            let choices: Choices = self
-                .missing()
-                .into_iter()
-                .map(|j| (j, self.cars[j].1.clone()))
-                .collect();
-            if !choices.is_empty() {
-                u.pick(
-                    self.t("Araç ekle", "Add car"),
-                    "add",
-                    &format!("{} / {}", opts.len(), capacity),
-                    choices,
-                );
-                u.button(self.t("Boş yerleri doldur", "Fill free slots"), "fill")
-            }
-        }
+        self.add_button(u);
         if self.disc.is_none() {
             u.text(self.t(
                 "Varsayılan araç sırası ABD sürümüne aittir.",
@@ -52,6 +37,7 @@ impl App {
         } else {
             u.button(self.t("Kataloğu unut", "Forget catalog"), "forget")
         }
+        self.randomizer_panel(u);
         let categories = if self.tr() {
             [
                 "Gövde",
@@ -457,5 +443,126 @@ impl App {
                 }
             }
         }
+    }
+}
+
+impl App {
+    fn free_cars(&self) -> usize {
+        if !self.s.garage {
+            return 0;
+        }
+        let cap = if self.s.kind == Kind::Cars { 20 } else { 5 };
+        (0..cap)
+            .filter(|&i| !self.s.available(i))
+            .count()
+            .min(self.missing().len())
+    }
+    pub(super) fn add_button(&self, u: &mut Ui) {
+        let free = self.free_cars();
+        if free == 0 {
+            u.text(self.t(
+                "Araç ekle · Garaj dolu veya eklenebilecek model kalmadı.",
+                "Add car · Garage full or no models left.",
+            ));
+        } else {
+            u.button(
+                &format!(
+                    "{} · {free} {}",
+                    self.t("Araç ekle", "Add car"),
+                    self.t("boş yer", "free slots")
+                ),
+                "cars:open",
+            );
+        }
+    }
+    pub(super) fn add_view(&self, u: &mut Ui, selected: &BTreeSet<usize>) {
+        let free = self.free_cars();
+        u.head(&format!(
+            "{} · {} / {free}",
+            self.t("Araç ekle", "Add car"),
+            selected.len()
+        ));
+        if self.s.kind == Kind::Career {
+            u.text(self.t(
+                "Kariyerde gerekirse kapalı yuvalar açılır. Mevcut araçlar korunur.",
+                "Closed career slots will unlock as needed. Existing cars stay in place.",
+            ));
+        }
+        if self.disc.is_none() {
+            u.text(self.t(
+                "Standart ABD listesi. Farklı bir sürüm için önce Garaj’dan ISO seç.",
+                "Default US list. For another edition, select its ISO from Garage first.",
+            ));
+        }
+        u.line(vec![
+            (self.t("Boş yerleri doldur", "Fill free slots"), "cars:fill"),
+            (self.t("Temizle", "Clear"), "cars:clear"),
+        ]);
+        for i in self.missing() {
+            u.rows.push(json!([
+                "check",
+                self.cars[i].1,
+                format!("cars:{i}"),
+                selected.contains(&i),
+                true
+            ]));
+        }
+        u.bottom = vec![
+            json!([self.t("Vazgeç", "Cancel"), "back", false, true]),
+            json!([
+                format!("{} ({})", self.t("Ekle", "Add"), selected.len()),
+                "cars:apply",
+                true,
+                !selected.is_empty()
+            ]),
+        ];
+    }
+    pub(super) fn choose_cars(&mut self, arg: &str) -> Res<()> {
+        let free = self.free_cars();
+        ensure(free > 0 && self.page == "edit", "Garage full")?;
+        if arg == "open" {
+            self.adding = Some(BTreeSet::new());
+            self.top = true;
+            return Ok(());
+        }
+        let missing = self.missing();
+        let full = self.t(
+            "Boş yer yok. Önce bir seçimi kaldır.",
+            "No space. Uncheck a car first.",
+        );
+        let selected = self.adding.as_mut().ok_or("Selection")?;
+        match arg {
+            "fill" => {
+                for id in missing {
+                    if selected.len() >= free {
+                        break;
+                    }
+                    selected.insert(id);
+                }
+            }
+            "clear" => selected.clear(),
+            "apply" => {
+                ensure(!selected.is_empty() && selected.len() <= free, "Selection")?;
+                let ids = selected.iter().copied().collect();
+                self.insert_cars(ids)?;
+                self.adding = None;
+                self.tab = 1;
+                self.notice = self
+                    .t(
+                        "Araçlar eklendi · Kaydet veya geri al",
+                        "Cars added · Save or undo",
+                    )
+                    .into();
+            }
+            _ => {
+                let i = integer(arg)?;
+                ensure(missing.contains(&i), "Car")?;
+                if !selected.remove(&i) {
+                    ensure(selected.len() < free, full)?;
+                    selected.insert(i);
+                }
+            }
+        }
+        Ok(())
     }
 }

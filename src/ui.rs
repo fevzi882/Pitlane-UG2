@@ -133,7 +133,7 @@ impl App {
         ]);
         u.head(self.t("İlk kullanım", "Before editing"));
         u.text(self.t("PPSSPP’yi kapat ve PSP/SAVEDATA klasörünü yedekle. Garajı bul ile MYCARS veya CAREER kaydını seç. Örnekler telefona yazılmaz.","Close PPSSPP and back up PSP/SAVEDATA. Find garage opens a MYCARS or CAREER folder. Samples cannot be saved."));
-        u.text("Pitlane Rust  ·  1.3.2");
+        u.text("Pitlane Rust  ·  1.3.3");
         u.bottom = vec![
             json!([self.label(1), "home", true]),
             json!([self.label(2), "page:settings", false]),
@@ -151,7 +151,7 @@ impl App {
         ];
         u.head(self.t("Gelişmiş günlük", "Diagnostics"));
         u.text(&format!(
-            "Pitlane 1.3.2 · Rust · {}\n{}",
+            "Pitlane 1.3.3 · Rust · {}\n{}",
             self.lang,
             self.history
                 .iter()
@@ -181,6 +181,7 @@ impl App {
         u.button(self.t("Yama dosyası seç", "Choose patch"), "pick:patch")
     }
     fn general_view(&self, u: &mut Ui) {
+        self.garage_recovery_view(u);
         if self.s.kind == Kind::Profile {
             u.head(self.t("Profil", "Profile"));
             u.rows.push(json!([
@@ -191,6 +192,7 @@ impl App {
             ]));
             return;
         }
+        if self.s.garage {self.add_button(u)} else {u.text(self.t("Araç ekle · Garaj düzeni doğrulanamadı.","Add car · Garage layout could not be verified."))}
         self.summary(u);
         u.head(self.t("Banka ve itibar", "Bank & reputation"));
         for (p, t, e) in [
@@ -320,6 +322,8 @@ impl App {
         }
     }
     fn editor_view(&self, u: &mut Ui) {
+        if let Some(set)=&self.adding {self.add_view(u,set);return}
+        if let Some(set)=&self.v4 {self.v4_view(u,set);return}
         for (i, ok) in [
             self.s.kind != Kind::Cars,
             self.s.garage,
@@ -343,6 +347,7 @@ impl App {
             2 => self.race_view(u),
             _ => {
                 u.head(self.label(16));
+                self.garage_recovery_view(u);
                 u.text(&format!(
                     "{}\n{} · {} B",
                     self.target.label,

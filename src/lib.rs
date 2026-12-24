@@ -1,3 +1,5 @@
+mod garage_restore;
+mod randomizer;
 mod recovery;
 mod progress;
 mod android;
@@ -33,6 +35,9 @@ fn integer(s: &str) -> Res<usize> {
 }
 #[derive(Default)]
 struct App {
+    adding: Option<BTreeSet<usize>>,
+    rescue: Option<(Target,Pair,Pair)>,
+    v4: Option<BTreeSet<usize>>,
     dir: PathBuf,
     lang: String,
     labels: BTreeMap<String, Vec<String>>,
@@ -138,6 +143,8 @@ impl App {
         self.history.push(format!("{clock} · {v}"))
     }
     fn load(&mut self, s: Save, target: Target, raw: Pair, demo: bool) {
+        self.adding=None;
+        self.v4=None;
         self.demo = demo;
         self.target = target;
         self.before = raw;
@@ -217,8 +224,12 @@ impl App {
             .collect()
     }
     fn open(&mut self, h: &mut dyn Host, t: Target) -> Res<()> {
+        self.rescue=None;
         let raw = t.read(h)?;
-        let s = raw.open(h)?;
+        let s = match raw.open(h) {
+            Ok(s)=>s,
+            Err(e)=>return self.offer_last_career(h,t,raw,e),
+        };
         let old = fs::read(key(&self.dir, &t.bin))
             .ok()
             .and_then(|a| Pair::unpack(&a).ok())
@@ -295,10 +306,16 @@ impl App {
             (0..5).filter(|&i| !self.s.available(i)).count()
         };
         ensure(space > 0, "Garage full")?;
+        ids.truncate(if all {space} else {1});
+        self.insert_cars(ids)
+    }
+    fn insert_cars(&mut self,ids:Vec<usize>)->Res<()> {
+        let missing=self.missing();
+        ensure(!ids.is_empty()&&ids.iter().all(|i|missing.contains(i))&&ids.iter().collect::<BTreeSet<_>>().len()==ids.len(),"Car selection")?;
         let cars = self.cars.clone();
         self.edit(|s| {
             let mut first = None;
-            for i in ids.into_iter().take(if all { space } else { 1 }) {
+            for i in ids {
                 let (code, _, paint) = &cars[i];
                 s.add(i, code, *paint)?;
                 first.get_or_insert(s.slot);
@@ -438,7 +455,10 @@ impl App {
                 self.page = arg.into();
                 self.top = true
             }
+            "back" if self.adding.is_some()=>{self.adding=None; self.top=true;}
+            "back" if self.v4.is_some() => { self.v4=None; self.top=true; }
             "back" | "home" => {
+                self.v4=None;
                 if self.page == "home" {
                     self.request = json!(["exit"])
                 } else if self.page == "edit" && self.orig != self.s.bytes {
@@ -574,6 +594,7 @@ impl App {
             },
             "target" => self.open(h, self.targets.get(id()?).ok_or("Target")?.clone())?,
             "tab" => {
+                self.v4=None;
                 self.tab = id()?;
                 self.top = true
             }
@@ -600,6 +621,7 @@ impl App {
                 ));
                 self.refresh()
             }
+            "cars" => self.choose_cars(arg)?,
             "add" => self.add(val()?, arg == "all")?,
             "fill" => self.add(*self.missing().first().ok_or("Garage")?, true)?,
             "cash" => self.cash_preset(arg)?,
@@ -625,6 +647,16 @@ impl App {
                     Ok(())
                 })?
             }
+            "randomize" => self.randomize(val()?)?,
+            "v4" => self.select_v4(arg)?,
+            "random_selected" => {
+                self.roll_garage(4)?;
+                self.v4=None;
+                self.top=true;
+            }
+            "rescue_pair" => self.rescue_pair(h)?,
+            "garage_revert" => self.revert_garage(h)?,
+            "ask_garage_revert" => self.ask_garage_revert()?,
             "pack" => {
                 let (_, t) = self.s.base().ok_or("Slot")?;
                 self.edit(|s| {
@@ -733,9 +765,9 @@ impl App {
             "save" | "restore" => self.save(h, op == "restore")?,
             "log" => {
                 let log = match arg {
-                    "json" => json!({"version":"1.3.2","events":self.history}).to_string(),
+                    "json" => json!({"version":"1.3.3","events":self.history}).to_string(),
                     "csv" => format!("event\n{}", self.history.join("\n")),
-                    _ => format!("Pitlane Rust 1.3.2\n{}", self.history.join("\n")),
+                    _ => format!("Pitlane Rust 1.3.3\n{}", self.history.join("\n")),
                 };
                 self.export_as(&format!("Pitlane-Rust.{arg}"), log.into_bytes())
             }
