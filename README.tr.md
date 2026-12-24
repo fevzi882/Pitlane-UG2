@@ -2,11 +2,13 @@
 
 # Pitlane UG2 1.3.3 · Garaj
 
-**[Son kararlı APK’yı indir](https://github.com/fevzi882/Pitlane-UG2/releases/latest)** · [Canlı demo](https://fevzi882.github.io/Pitlane-UG2/?lang=tr) · [English](README.md) · [Kurulum](RELEASE-1.3.3.md) · [Derleme](BUILD.md)
+**[Son kararlı APK’yı indir](https://github.com/fevzi882/Pitlane-UG2/releases/download/v1.3.3/Pitlane-UG2-1.3.3-62.apk)** · [Canlı demo](https://fevzi882.github.io/Pitlane-UG2/?lang=tr) · [English](README.md) · [Kurulum](RELEASE-1.3.3.md) · [Derleme](BUILD.md)
 
 [OpenUG2-PSP](https://github.com/jussimir-labs/OpenUG2-PSP) kayıtlarını Android 6 veya üstünde çevrimdışı düzenle. **Örnek garaj** ve **Örnek kayıt** ile gerçek kaydına dokunmadan başlayabilirsin.
 
 ### Garaj ve araç seçimi
+
+62. derlemede Liquid Glass açıkken Ekle ve Uygula düğmelerinin tepki vermemesi düzeltildi. Canlı demo örnek garajları tarayıcıda saklar. Oyun kayıtlarını düzenlemek için APK’yı kullan.
 
 PPSSPP’yi kapat ve `PSP/SAVEDATA` klasörünü yedekle. **Genel → Araç ekle** veya **Garaj → Araç ekle** yolunu izle. Bir veya birkaç model seçip **Ekle**’ye dokun. **Boş yerleri doldur** mevcut seçimlerini korur. Kariyer garajı 5, MYCARS 20 araç alır. Araç eklemek kilitli bir kariyer yuvasını açabilir. Garajı kontrol edip **Kaydet**’e dokun.
 

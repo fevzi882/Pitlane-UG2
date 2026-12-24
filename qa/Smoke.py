@@ -31,7 +31,7 @@ p=subprocess.Popen(['java','-Djava.library.path=target/debug','-cp','out/mock','
 def run(cmd):
  p.stdin.write(cmd+'\n');p.stdin.flush()
  result=json.loads(p.stdout.readline())
- assert 'rows' in result and (cmd.startswith('language ') or result['info'] in ('','Kaydedildi ve doğrulandı','Saved and verified')),(cmd,result.get('info'))
+ assert 'rows' in result and (cmd.startswith('language ') or cmd=="cars:apply" or result['info'] in ('','Kaydedildi ve doğrulandı','Saved and verified')),(cmd,result.get('info'))
  return result
 def find(ui,label):return next(row for row in ui['rows'] if row[1]==label)
 run("start out")
@@ -88,6 +88,25 @@ for x in a[24:]:h=((h^x)*16777619)&0xffffffff
 struct.pack_into('<I',a,20,h)
 f=Path('out/mock.bin');f.write_bytes(a)
 run('result:file out/mock.bin')
+assert run("glass")["look"]["glass"]
+def pick_cars(*ids):
+ view=run("cars:open")
+ assert not view["bottom"][1][3]
+ for i in ids:
+  view=run("cars:"+str(i))
+ assert view["bottom"][1][3]
+ view=run(view["bottom"][1][1])
+ assert "eklendi" in view["info"],view["info"]
+ assert any(r[2]=="slot" and len(r[4])==1+len(ids) for r in view["rows"] if len(r)>4)
+ assert view["bottom"][-1][3]
+pick_cars(1,2)
+assert f.read_bytes()==a
+run("save")
+assert len(f.read_bytes())==528 and f.read_bytes()[192:197]==b'FOCUS' and f.read_bytes()[360:367]==b'COROLLA'
+assert 'Ford Focus' in str(run('result:file out/mock.bin'))
+run("restore")
+assert f.read_bytes()==a
+print('MYCARS picker save/reopen/restore PASS')
 run('kit 3')
 run('save')
 d=f.read_bytes()
@@ -150,6 +169,15 @@ assert find(run("result:folder "+str(folder)),"Para")[3]=="100000"
 run("restore")
 assert target.read_bytes()==extended
 print("Folder v19 PASS")
+pick_cars(3,4)
+assert target.read_bytes()==extended
+run("save")
+assert target.read_bytes()[777:779]==bytes([3,4])
+run("result:folder "+str(folder))
+assert "Nissan 240SX" in str(run("tab:1"))
+run("restore")
+assert target.read_bytes()==extended
+print("Career picker save/reopen/restore PASS")
 run("tab:1")
 run("randomize 4")
 run("v4:0")

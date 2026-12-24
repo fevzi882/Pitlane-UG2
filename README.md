@@ -2,11 +2,13 @@
 
 # Pitlane UG2 1.3.3 · Garage
 
-**[Download the latest stable APK](https://github.com/fevzi882/Pitlane-UG2/releases/latest)** · [Live demo](https://fevzi882.github.io/Pitlane-UG2/?lang=en) · [Türkçe](README.tr.md) · [Installation](RELEASE-1.3.3.md) · [Build](BUILD.md) · [Changes](CHANGELOG.md)
+**[Download the latest stable APK](https://github.com/fevzi882/Pitlane-UG2/releases/download/v1.3.3/Pitlane-UG2-1.3.3-62.apk)** · [Live demo](https://fevzi882.github.io/Pitlane-UG2/?lang=en) · [Türkçe](README.tr.md) · [Installation](RELEASE-1.3.3.md) · [Build](BUILD.md) · [Changes](CHANGELOG.md)
 
 Edit [OpenUG2-PSP](https://github.com/jussimir-labs/OpenUG2-PSP) saves offline on Android 6 or later. Try **Demo garage** or **Demo save** before opening a real profile. The samples never write to your game.
 
 ### Garage and car selection
+
+Build 62 fixes Add and Apply taps when Liquid Glass is on. The live demo stores sample garages in your browser. Use the APK to edit game saves.
 
 Close PPSSPP and copy `PSP/SAVEDATA` before editing. Open **General → Add car** or **Garage → Add car**. Pick one or more models, then tap **Add**. **Fill free slots** keeps your choices. Career holds 5 cars and MYCARS holds 20. Adding a car can unlock a career slot. Review the garage before tapping **Save**.
 

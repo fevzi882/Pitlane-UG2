@@ -1,5 +1,6 @@
 # 1.3.3 · Garage
 
+- Build 62 fixes Liquid Glass taps on Add and Apply. Try multi-car selection and V4 in the browser demo.
 - Add multiple cars to compatible career and MYCARS saves. Fill available slots and undo additions in one step.
 - Apply V4 to selected vehicles and recover randomized settings from a matching backup.
 - [English / Türkçe](RELEASE-1.3.3.md)

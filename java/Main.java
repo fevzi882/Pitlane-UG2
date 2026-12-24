@@ -74,7 +74,8 @@ public final class Main extends Activity {
   float from=l.getBackground() instanceof Glass?((Glass)l.getBackground()).f[6]:-1;
   l.setBackground(null);l.setOnTouchListener(null);l.removeAllViews();
   int active=-1;
-  if(glass&&(l==tabs||(l==bottom&&data.length()==2)))for(int j=0;j<data.length();j++)if(data.optJSONArray(j).optBoolean(2))active=j;
+  // Action buttons must still click when highlighted. Only tabs slide.
+  if(glass&&l==tabs)for(int j=0;j<data.length();j++)if(data.optJSONArray(j).optBoolean(2))active=j;
   for(int i=0;i<data.length();i++){
    JSONArray d=data.optJSONArray(i);TextView t=button(d.optString(0),d.optString(1),d.optBoolean(2));
    if(!d.optBoolean(3,true)){t.setEnabled(false);t.setAlpha(.46f);}
