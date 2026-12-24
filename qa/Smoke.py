@@ -31,7 +31,7 @@ p=subprocess.Popen(['java','-Djava.library.path=target/debug','-cp','out/mock','
 def run(cmd):
  p.stdin.write(cmd+'\n');p.stdin.flush()
  result=json.loads(p.stdout.readline())
- assert 'rows' in result and (cmd.startswith('language ') or cmd=="cars:apply" or result['info'] in ('','Kaydedildi ve doğrulandı','Saved and verified')),(cmd,result.get('info'))
+ assert 'rows' in result and (cmd.startswith('language ') or cmd=="cars:apply" or cmd.startswith("remove_car:") or result['info'] in ('','Kaydedildi ve doğrulandı','Saved and verified')),(cmd,result.get('info'))
  return result
 def find(ui,label):return next(row for row in ui['rows'] if row[1]==label)
 run("start out")
@@ -99,6 +99,29 @@ def pick_cars(*ids):
  assert "eklendi" in view["info"],view["info"]
  assert any(r[2]=="slot" and len(r[4])==1+len(ids) for r in view["rows"] if len(r)>4)
  assert view["bottom"][-1][3]
+def remove_test(path,reopen,career):
+ before=path.read_bytes()
+ run("tab:1")
+ run("slot 1")
+ question=run("ask_remove")["intent"]
+ assert question[:2]==["confirm","remove_car:1"]
+ assert path.read_bytes()==before
+ def count_slots(ui):
+  return len(next(r for r in ui["rows"] if len(r)>4 and r[2]=="slot")[4])
+ assert count_slots(run(question[1]))==2
+ assert count_slots(run("undo"))==3
+ assert count_slots(run("redo"))==2
+ assert path.read_bytes()==before
+ run("save")
+ if career:
+  assert path.read_bytes()[776:779]==bytes([2,254,4])
+ else:
+  assert len(path.read_bytes())==360
+ run(reopen)
+ assert count_slots(run("tab:1"))==2
+ run("restore")
+ assert path.read_bytes()==before
+ print("Removal confirm, undo, redo, save, reopen and restore PASS",path)
 pick_cars(1,2)
 assert f.read_bytes()==a
 run("save")
@@ -107,6 +130,11 @@ assert 'Ford Focus' in str(run('result:file out/mock.bin'))
 run("restore")
 assert f.read_bytes()==a
 print('MYCARS picker save/reopen/restore PASS')
+pick_cars(1,2)
+run('save')
+remove_test(f,'result:file out/mock.bin',False)
+f.write_bytes(a)
+run('result:file out/mock.bin')
 run('kit 3')
 run('save')
 d=f.read_bytes()
@@ -178,6 +206,11 @@ assert "Nissan 240SX" in str(run("tab:1"))
 run("restore")
 assert target.read_bytes()==extended
 print("Career picker save/reopen/restore PASS")
+pick_cars(3,4)
+run("save")
+remove_test(target,"result:folder "+str(folder),True)
+target.write_bytes(extended)
+run("result:folder "+str(folder))
 run("tab:1")
 run("randomize 4")
 run("v4:0")

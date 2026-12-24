@@ -20,6 +20,13 @@ impl App {
             )
         }
         self.add_button(u);
+        if opts.len() > 1 {
+            u.button(&format!("{} · {}", self.t("Aracı kaldır", "Remove car"),
+                self.car_name(self.s.slot)), "ask_remove");
+        } else if opts.len() == 1 {
+            u.text(self.t("Son araç kaldırılamaz. Önce başka bir araç ekle.",
+                          "Add another car before removing the last one."));
+        }
         if self.disc.is_none() {
             u.text(self.t(
                 "Varsayılan araç sırası ABD sürümüne aittir.",

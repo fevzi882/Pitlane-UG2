@@ -621,6 +621,34 @@ impl App {
                 ));
                 self.refresh()
             }
+            "ask_remove" | "remove_car" => {
+                let i = self.s.slot;
+                ensure(self.page == "edit" && self.tab == 1 && self.s.available(i)
+                    && self.adding.is_none() && self.v4.is_none(), "Garage")?;
+                let next = (0..20).find(|&j| j != i && self.s.available(j))
+                    .ok_or(self.t("Son araç kaldırılamaz.", "Cannot remove the last car."))?;
+                let name = self.car_name(i);
+                if op == "ask_remove" {
+                    let mut msg = if self.tr() {
+                        format!("{}. yuvadaki {name} ve modifiyeleri kaldırılsın mı?", i+1)
+                    } else {
+                        format!("Remove {name} and its upgrades from slot {}?", i+1)
+                    };
+                    if self.s.kind == Kind::Career && self.s.bytes[781] as usize == i {
+                        let replacement = self.car_name(next);
+                        msg.push_str(&if self.tr() { format!(" Yeni aktif araç {replacement} olacak.") }
+                                     else { format!(" {replacement} will become the active car.") });
+                    }
+                    self.request = json!(["confirm", format!("remove_car:{i}"), msg]);
+                } else {
+                    ensure(id()? == i, "Slot")?;
+                    self.edit(|s| s.remove_car(i))?;
+                    self.refresh();
+                    self.top = true;
+                    self.notice = if self.demo {self.t("Örnek araç kaldırıldı", "Sample car removed")}
+                        else {self.t("Araç kaldırıldı · Kaydet veya geri al", "Car removed · Save or undo")}.into();
+                }
+            }
             "cars" => self.choose_cars(arg)?,
             "add" => self.add(val()?, arg == "all")?,
             "fill" => self.add(*self.missing().first().ok_or("Garage")?, true)?,
@@ -765,9 +793,9 @@ impl App {
             "save" | "restore" => self.save(h, op == "restore")?,
             "log" => {
                 let log = match arg {
-                    "json" => json!({"version":"1.3.3","events":self.history}).to_string(),
+                    "json" => json!({"version":"1.3.4","events":self.history}).to_string(),
                     "csv" => format!("event\n{}", self.history.join("\n")),
-                    _ => format!("Pitlane Rust 1.3.3\n{}", self.history.join("\n")),
+                    _ => format!("Pitlane Rust 1.3.4\n{}", self.history.join("\n")),
                 };
                 self.export_as(&format!("Pitlane-Rust.{arg}"), log.into_bytes())
             }

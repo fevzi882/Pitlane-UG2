@@ -11,7 +11,7 @@ d8 --min-api 23 --lib "$ANDROID_JAR" --output out out/classes/tr/pitlane/ugedito
 aapt package -f -M AndroidManifest.xml -S res -I "$ANDROID_JAR" -F out/base.apk
 (cd out && aapt add base.apk classes.dex lib/*/*.so)
 zipalign -f 4 out/base.apk out/align.apk
-cp out/align.apk out/Pitlane-UG2-1.3.3-unsigned.apk
+cp out/align.apk out/Pitlane-UG2-1.3.4-unsigned.apk
 if [ -n "${PITLANE_KEYSTORE:-}" ]; then
   bash sign-update.sh "$PITLANE_KEYSTORE"
 else

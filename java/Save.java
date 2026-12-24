@@ -64,30 +64,39 @@ final class Save {
  require(known(plain),"OpenUG2 Mode 1 kaydı tanınmadı.");
  if(meta!=null)require(folder.contains(plain[2]=='S'?"CAREER":plain[2]=='M'?"MYCARS":"PROFILE"),"Profil ve kayıt türü farklı.");
  }
- boolean validGrowth(byte[] a){
-  if(plain.length<24||a.length<=plain.length||a.length>3384||!magicMC(plain)||!magicMC(a))return false;
+ boolean validResize(byte[] a){
+  if(plain.length<24||a.length<24||a.length>3384||!magicMC(plain)||!magicMC(a))return false;
   ByteBuffer old=ByteBuffer.wrap(plain).order(ByteOrder.LITTLE_ENDIAN);
   ByteBuffer now=ByteBuffer.wrap(a).order(ByteOrder.LITTLE_ENDIAN);
   int count=now.getInt(8),before=old.getInt(8);
-  if(before<0||count<=before||count>20||plain.length!=24+168*before||a.length!=24+168*count)return false;
+  if(before<0||before>20||count<1||count>20||plain.length!=24+168*before||a.length!=24+168*count)return false;
   for(ByteBuffer z:new ByteBuffer[]{old,now})if(z.getInt(4)!=1||z.getInt(12)!=118||z.getInt(16)!=34)return false;
   int h=0x811c9dc5;for(int i=24;i<a.length;i++)h=(h^(a[i]&255))*16777619;
   if(h!=now.getInt(20))return false;
   java.util.Set<String> used=new java.util.HashSet<>();
+  int cursor=0; boolean appending=false;
   for(int j=0;j<count;j++){
    int p=24+j*168;
-   if(j<before)for(int k=0;k<16;k++)if(a[p+k]!=plain[p+k])return false;
+   // Surviving MYCARS records retain their order. New vehicles follow them.
+   boolean retained=false;
+   while(!appending&&cursor<before){
+    int q=24+168*cursor++;
+    boolean same=true;
+    for(int k=0;k<16;k++)if(a[p+k]!=plain[q+k]){same=false;break;}
+    if(same){retained=true;break;}
+   }
+   if(!retained)appending=true;
    int len=0;while(len<16&&a[p+len]!=0)len++;
    if(len==0||len==16||(a[p+16]&255)>=150||a[p+29]!=5||a[p+148]!=1)return false;
    String code=new String(a,p,len,java.nio.charset.StandardCharsets.US_ASCII);
-   if(j>=before&&(!code.matches("[A-Z0-9_-]+")||used.contains(code)))return false;
+   if(!retained&&(!code.matches("[A-Z0-9_-]+")||used.contains(code)))return false;
    used.add(code);
   }
   return true;
  }
  static boolean magicMC(byte[] a){return a[0]=='N'&&a[1]=='2'&&a[2]=='M'&&a[3]=='C';}
  byte[][] build(byte[] edited,boolean backup)throws Exception{
- require((edited.length==plain.length||validGrowth(edited))&&str(edited,0,4).equals(str(plain,0,4)),"Kayıt değişmiş. Tekrar açın.");
+ require((edited.length==plain.length||validResize(edited))&&str(edited,0,4).equals(str(plain,0,4)),"Kayıt değişmiş. Tekrar açın.");
  if(backup)return new byte[][]{raw,sfo};
  if(!encrypted)return new byte[][]{edited,sfo};
  byte[] out=encrypt(edited),m=sfo.clone();

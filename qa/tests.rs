@@ -789,3 +789,54 @@ fn mycars_selection_clears_and_adds_two() {
     assert_eq!(a.undo.len(),1);
     assert_eq!(Save::parse(a.s.bytes).unwrap().count,3);
 }
+
+#[test]
+fn removal_keeps_last_car_and_rejects_bad_slots() {
+    for career in [false,true] {
+        let mut s = Save::demo(career);
+        let old = s.bytes.clone();
+        assert!(s.remove_car(0).is_err());
+        assert!(s.remove_car(usize::MAX).is_err());
+        assert_eq!(s.bytes,old);
+    }
+}
+#[test]
+fn remove_middle_mycar_preserves_records_and_refills() {
+    let mut s = Save::demo(false);
+    s.add(1,"FOCUS",11).unwrap();
+    s.add(2,"COROLLA",22).unwrap();
+    let old=s.output().unwrap();
+    s.remove_car(1).unwrap();
+    let mut s=Save::parse(s.output().unwrap()).unwrap();
+    assert_eq!(s.count,2);
+    assert_eq!(&s.bytes[24..192],&old[24..192]);
+    assert_eq!(&s.bytes[192..],&old[360..]);
+    s.add(1,"FOCUS",11).unwrap();
+    s.remove_car(2).unwrap();
+    assert_eq!(s.slot,1);
+    s.remove_car(0).unwrap();
+    assert_eq!(s.slot,0);
+    assert_eq!(Save::parse(s.output().unwrap()).unwrap().count,1);
+}
+#[test]
+fn career_remove_active_and_spare_preserves_races_and_mirrors() {
+    let mut s=Save::demo(true);
+    s.add(3,"240SX",17).unwrap();
+    s.add(4,"MIATA",27).unwrap();
+    let old=s.output().unwrap();
+    s.remove_car(1).unwrap();
+    assert_eq!(s.bytes[781],0);
+    assert_eq!(s.bytes[778],4);
+    assert_eq!(&s.bytes[536..776],&old[536..776]);
+    s.remove_car(0).unwrap();
+    let mut s=Save::parse(s.output().unwrap()).unwrap();
+    assert_eq!(s.slot,2);
+    assert_eq!(s.bytes[536],4);
+    assert_eq!(s.bytes[540],27);
+    assert_eq!(&s.bytes[12..536],&old[12..536]);
+    assert_eq!(&s.bytes[1544..1854],&old[1544..1854]);
+    assert!(s.remove_car(2).is_err());
+    s.add(2,"COROLLA",0).unwrap();
+    assert_eq!(s.slot,0);
+    assert_eq!(Save::parse(s.output().unwrap()).unwrap().slot,2);
+}

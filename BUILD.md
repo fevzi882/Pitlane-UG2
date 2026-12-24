@@ -1,4 +1,4 @@
-# Pitlane UG2 1.3.3 · Garage
+# Pitlane UG2 1.3.4 · Garage
 
 Run the commands below to build an unsigned APK. Official updates require the private signing key, which is excluded from this repository.
 

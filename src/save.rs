@@ -253,6 +253,40 @@ impl Save {
         self.bytes[t + 14] = 1;
         Ok(())
     }
+    pub fn remove_car(&mut self, i: usize) -> Res<()> {
+        ensure(self.available(i), "Slot")?;
+        let next = (0..20).find(|&j| j != i && self.available(j)).ok_or("Last car")?;
+        match self.kind {
+            Kind::Cars => {
+                ensure(self.bytes.len() == 24 + 168 * self.count, "MYCARS layout")?;
+                let start = 24 + 168 * i;
+                self.bytes.drain(start..start + 168);
+                self.count -= 1;
+                self.end = self.bytes.len();
+                set(&mut self.bytes, 8, 4, self.count);
+                self.slot = i.min(self.count - 1);
+            }
+            Kind::Career => {
+                ensure((11..=19).contains(&self.version) && garage_ok(&self.bytes), "CAREER")?;
+                // Fixed slot IDs must stay stable, including when there are holes.
+                let b = &mut self.bytes;
+                if b[781] as usize == i {
+                    b[781] = next as u8;
+                    b[536] = b[776 + next];
+                    let look = 784 + next * 118;
+                    let tune = 1374 + next * 34;
+                    b.copy_within(look..look + 118, 540);
+                    b.copy_within(tune..tune + 34, 658);
+                }
+                b[776 + i] = 254;
+                b[784+i*118..784+(i+1)*118].fill(0);
+                b[1374+i*34..1374+(i+1)*34].fill(0);
+                self.slot = b[781] as usize;
+            }
+            _ => return Err("Garage".into()),
+        }
+        Ok(())
+    }
     pub fn demo(career: bool) -> Self {
         if career {
             let mut b = vec![0; 1858];

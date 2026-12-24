@@ -133,7 +133,7 @@ impl App {
         ]);
         u.head(self.t("İlk kullanım", "Before editing"));
         u.text(self.t("PPSSPP’yi kapat ve PSP/SAVEDATA klasörünü yedekle. Garajı bul ile MYCARS veya CAREER kaydını seç. Örnekler telefona yazılmaz.","Close PPSSPP and back up PSP/SAVEDATA. Find garage opens a MYCARS or CAREER folder. Samples cannot be saved."));
-        u.text("Pitlane Rust  ·  1.3.3");
+        u.text("Pitlane Rust  ·  1.3.4");
         u.bottom = vec![
             json!([self.label(1), "home", true]),
             json!([self.label(2), "page:settings", false]),
@@ -151,7 +151,7 @@ impl App {
         ];
         u.head(self.t("Gelişmiş günlük", "Diagnostics"));
         u.text(&format!(
-            "Pitlane 1.3.3 · Rust · {}\n{}",
+            "Pitlane 1.3.4 · Rust · {}\n{}",
             self.lang,
             self.history
                 .iter()
