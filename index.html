@@ -24,9 +24,12 @@ main>*{min-width:0}.panel h2{font-size:32px;margin:6px 0 14px}
 #garage label{margin:10px 0 5px;font-size:14px}#garage #choices label{margin:0}
 #garage .row{padding:9px 0}#paint,#trim{display:block}#paint:before,#trim:before{content:'';display:inline-block;background:var(--color);width:11px;height:11px;border-radius:50%;margin-right:6px}
 @media(max-width:760px){.panel h2{display:none}.panel nav{margin-top:14px}main{gap:16px;padding:15px 0}header{padding:12px 0}.panel{padding:16px 13px}h1{font-size:39px}main p{font-size:14px;margin:5px 0}.pair button{padding:8px 10px}nav button{font-size:13px}}
+#remove{width:100%;border:1px solid #ffb4ac65;color:#ffc5bb;font-size:14px;margin-top:8px}
+#verify{background:#200d13;border:1px solid #ffb4ac65;border-radius:20px;padding:14px;margin-top:9px}
+#verify .pair{margin-bottom:0}#accept{background:#ffc5bb;color:#2e0b11}
 </style>
 <header><b><i></i>Pitlane</b><div class="languages" role="group" aria-label="Dil"><button lang="tr" data-lang="tr">Türkçe</button><button lang="en" data-lang="en">English</button></div><a href="https://github.com/fevzi882/Pitlane-UG2">GitHub</a></header>
-<main><div><small>ANDROID &nbsp; / &nbsp; 1.3.3 · GARAGE</small><h1>Pitlane <span>UG2</span></h1><p>Garajına araç ekle, motoru geliştir veya V4 ile seçtiğin araçları değiştir. Bu web demosu oyun kaydına dokunmaz.</p><a class=download href="https://github.com/fevzi882/Pitlane-UG2/releases/download/v1.3.3/Pitlane-UG2-1.3.3-62.apk">Android APK’sını indir</a></div>
+<main><div><small>ANDROID &nbsp; / &nbsp; 1.3.3 · GARAGE</small><h1>Pitlane <span>UG2</span></h1><p>Garajına araç ekle, seçtiğin aracı kaldır veya V4 ile araçlarını değiştir. Bu web demosu oyun kaydına dokunmaz.</p><a class=download href="https://github.com/fevzi882/Pitlane-UG2/releases/download/v1.3.3/Pitlane-UG2-1.3.3-62.apk">Android APK’sını indir · 62</a></div>
 <div class=panel><div class=row><b><i></i>Pitlane</b><span>Örnek kayıt</span></div><h2>UG2</h2>
 <nav aria-label="Demo bölümleri"><div id=lens></div><button>Görünüm</button><button>Garaj</button><button>Yarışlar</button></nav>
 <section><label>Tema rengi</label><div id=colors></div><label for=power>Cam parlaklığı</label><input type=range id=power min=35 max=100 value=95></section>
@@ -37,6 +40,11 @@ main>*{min-width:0}.panel h2{font-size:32px;margin:6px 0 14px}
 <div class=pair><button id=add></button><button id=revert data-word=revert></button></div>
 <div role=status id=notice></div>
 <label for=car>Araç</label><select id=car></select>
+<button id=remove data-word=remove></button>
+<div id=verify hidden role=group aria-labelledby=question>
+<div id=question></div>
+<div class=pair><button id=keep data-word=cancel></button><button id=accept data-word=remove></button></div>
+</div>
 <div class=row><span id=motor>Motor seviyesi</span><button id=level></button></div>
 <div class=row><div><span data-word=paint></span><strong id=paint></strong></div><div><span data-word=trim></span><strong id=trim></strong></div></div>
 <label for=mode>Randomizer</label><div class=pair><select id=mode><option value=1></option><option value=2></option><option value=3></option><option value=4 selected></option></select><button id=roll data-word=apply></button></div>
@@ -81,6 +89,8 @@ function saveLocal(){
  catch{message='volatile'}
 }
 const words={
+ remove:['Aracı kaldır','Remove car'],removed:['Araç kaldırıldı','Car removed'],
+ last:['Son araç kaldırılamaz','Keep at least one car'],
  add:['Araç ekle','Add car'],revert:['Geri al','Undo'],cancel:['Vazgeç','Cancel'],clear:['Temizle','Clear'],
  fill:['Boş yerleri doldur','Fill free slots'],all:['Tümünü seç','Select all'],full:['Garaj dolu','Garage full'],
  added:['Araçlar eklendi','Cars added'],changed:['Ayarlar değişti','Settings changed'],undone:['Geri alındı','Undone'],
@@ -107,7 +117,9 @@ function updatePicker(){
   box.checked=selected.has(+box.value);box.disabled=!box.checked&&selected.size>=max;
  }
 }
+let pendingRemoval=null;
 function display(){
+ pendingRemoval=null;$('#verify').hidden=true;$('#remove').hidden=false;
  const g=garage(),c=current();
  for(const e of document.querySelectorAll('[data-word]'))e.textContent=word(e.dataset.word);
  $('#slots').textContent=g.cars.length+' / '+limit();
@@ -127,6 +139,8 @@ function display(){
  $('#car').replaceChildren(...g.cars.map((v,i)=>new Option((i+1)+' · '+fleet[v.id][1],v.id)));
  $('#car').value=g.active;
  $('#add').disabled=!free();$('#add').textContent=word(free()?'add':'full');
+ $('#remove').disabled=g.cars.length<2;
+ $('#remove').textContent=word(g.cars.length<2?'last':'remove');
  $('#revert').disabled=!historyByGarage[which].length;
  $('#level').textContent=c.level?tr('Seviye ','Level ')+c.level:tr('Stok','Stock');
  const colors=lang==='tr'?['Stok','Kiraz','Altın','Nane','Mavi','Mor']:['Stock','Cherry','Gold','Mint','Blue','Purple'];
@@ -159,6 +173,19 @@ $('#commit').onclick=()=>{
   snapshot();for(const c of g.cars)if(selected.has(c.id))shuffle(c,4);finish('changed');
  }
 };
+$('#remove').onclick=()=>{
+ const g=garage(),c=current();if(g.cars.length<2)return;
+ pendingRemoval=c;const name=fleet[c.id][1];
+ $('#question').textContent=tr(name+' ve modifiyeleri garajdan kaldırılsın mı?', 'Remove '+name+' and its upgrades from this garage?');
+ $('#remove').hidden=true;$('#verify').hidden=false;$('#keep').focus();
+};
+$('#keep').onclick=()=>{display();$('#remove').focus()};
+$('#accept').onclick=()=>{
+ const g=garage();if(!pendingRemoval||current()!==pendingRemoval||g.cars.length<2)return;
+ const i=g.cars.indexOf(pendingRemoval);
+ snapshot();g.cars.splice(i,1);g.active=g.cars[Math.min(i,g.cars.length-1)].id;
+ finish('removed');$('#car').focus();
+};
 $('#car').onchange=e=>{garage().active=+e.target.value;finish('')};
 $('#level').onclick=()=>{snapshot();current().level=(current().level+1)%4;finish('changed')};
 $('#roll').onclick=()=>{const mode=+$('#mode').value;if(mode===4)return openPicker('v4');snapshot();shuffle(current(),mode);finish('changed')};
@@ -167,8 +194,8 @@ let wins=0;function race(n){wins=Math.min(5,Math.max(0,wins+n));$('#score').valu
 const translations=[
  ['title','Pitlane UG2 1.3.3 · Canlı önizleme','Pitlane UG2 1.3.3 · Live preview'],
  ['small','ANDROID   /   1.3.3 · GARAGE','ANDROID   /   1.3.3 · GARAGE'],
- ['main p','Garajına araç ekle, motoru geliştir veya V4 ile seçtiğin araçları değiştir. Bu web demosu oyun kaydına dokunmaz.','Add cars, tune the engine or use V4 on selected vehicles. This web demo leaves your game saves untouched.'],
- ['.download','Android APK’sını indir','Download Android APK'],
+ ['main p','Garajına araç ekle, seçtiğin aracı kaldır veya V4 ile araçlarını değiştir. Bu web demosu oyun kaydına dokunmaz.','Add or remove cars and use V4 to customize selected vehicles. This web demo leaves your game saves untouched.'],
+ ['.download','Android APK’sını indir · 62','Download Android APK · 62'],
  ['.panel .row span','Örnek kayıt','Sample save'],
  ['nav button:first-of-type','Görünüm','Appearance'],
  ['nav button:nth-of-type(2)','Garaj','Garage'],
