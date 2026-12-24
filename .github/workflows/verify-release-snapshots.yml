@@ -94,40 +94,23 @@ jobs:
                   print(v['reason'])
                   time.sleep(2)
               return False
-          def sign(tag,old,tree):
-              msg='Verify Pitlane UG2 '+tag+' release snapshot'
-              c=api('git/commits',{'message':msg,'tree':tree,'parents':[old]})
-              if verify(c['sha'],old,tree): return c['sha']
-              branch='release-verification-'+os.environ['GITHUB_RUN_ID']+'-'+tag
-              api('git/refs',{'ref':'refs/heads/'+branch,'sha':old})
-              try:
-                  data={'branch':{'repositoryNameWithOwner':repo,'branchName':branch},'expectedHeadOid':old,'message':{'headline':msg}}
-                  query='mutation($input:CreateCommitOnBranchInput!){createCommitOnBranch(input:$input){commit{oid}}}'
-                  result=api('graphql',{'query':query,'variables':{'input':data}})
-                  if result.get('errors'):
-                      print(result['errors'])
-                      check(api('git/ref/heads/'+branch)['object']['sha']==old,'Unexpected branch change')
-                      readme=api('contents/README.md?ref='+old)
-                      data['fileChanges']={'additions':[{'path':'README.md','contents':''.join(readme['content'].split())}]}
-                      result=api('graphql',{'query':query,'variables':{'input':data}})
-                  check(not result.get('errors'),str(result.get('errors')))
-                  sha=result['data']['createCommitOnBranch']['commit']['oid']
-                  check(verify(sha,old,tree), 'Signature missing')
-                  return sha
-              finally:
-                  api('git/refs/heads/'+branch,method='DELETE')
-          before={}; ready={}
-          for tag,(old,tree,_,_) in expected.items():
-              before[tag]=assets(tag)
-              current=ref(tag)
-              if current!=old:
-                  check(verify(current,old,tree),'Unexpected tag target '+tag)
-                  continue
-              ready[tag]=sign(tag,old,tree)
-              print('Verified',tag,ready[tag],flush=True)
-          for tag,sha in ready.items():
+          signed = {"v1.1":"e5b58df06b05479ab5151b0fa535f9daea43d5b3","v1.2":"be4bd4faadcf824f68d648b40ff765338a6ace34","v1.3":"40bd26befbf617ca455675a1189f6d49b97463d6","v1.3.1":"b4b2a71ce707e576996a3d87fcc71a5979ae0803","v1.3.2":"6779b4f34a1ced05da4f7e6aab79be1621b057f7","v1.3.3":"37ac1b6e07ca6078837003051521460b3006036d","v1.3.4":"0912a8e1e6c9df887c8fb8293a823e64a8e94a3a"}
+
+          before={}
+          for tag,sha in signed.items():
               old,tree,_,_=expected[tag]
-              check(ref(tag)==old and assets(tag)==before[tag] and verify(sha,old,tree),'Concurrent change')
-              api('git/refs/tags/'+tag,{'sha':sha,'force':False},'PATCH')
+              before[tag]=assets(tag)
+              check(ref(tag) in (old,sha),'Unexpected tag change')
+              check(verify(sha,old,tree),'Invalid signature or snapshot')
+              if ref(tag)==old:
+                  check(api('git/ref/heads/signed-snapshot/'+tag)['object']['sha']==sha,'Branch mismatch')
+          for tag,sha in signed.items():
+              old,tree,_,_=expected[tag]
+              if ref(tag)==old:
+                  check(assets(tag)==before[tag] and verify(sha,old,tree),'Concurrent change')
+                  api('git/refs/tags/'+tag,{'sha':sha,'force':True},'PATCH')
               check(ref(tag)==sha and assets(tag)==before[tag],tag)
               print('Updated',tag,sha,flush=True)
+          for tag,sha in signed.items():
+              if ref(tag)==sha and api('git/ref/heads/signed-snapshot/'+tag)['object']['sha']==sha:
+                  api('git/refs/heads/signed-snapshot/'+tag,method='DELETE')
