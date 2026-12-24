@@ -1,0 +1,133 @@
+name: Verify historical release snapshots
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/verify-release-snapshots.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    if: github.repository == 'fevzi882/Pitlane-UG2' && github.actor == 'fevzi882' && github.event.deleted == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify signatures and identical source trees before moving release tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          expected = {
+            "v1.1": [
+              "f57b8772996f55f371e2fde2f4154286eb2957de",
+              "b076860a146d2eeae1331be7902107b729be9a9c",
+              488899440,
+              "sha256:03b4c6d6253448fcd80efd32f5adea5f71edf3b1220c4f6a0b01f6963cace9ec"
+            ],
+            "v1.2": [
+              "2620c6d3d52e244ba90c525f991343ac31a87d73",
+              "1f087964b279bde734f089173721264aee4b0518",
+              489064649,
+              "sha256:8894b8cdf9d85a2c20de6124c15ed2f886d4fed9a89db80b445bf347db5b9c8a"
+            ],
+            "v1.3": [
+              "1f905ada63a1e3999f5662f0fb64bbcf4c308012",
+              "8c590f7c4b42a1756562db534bf6ef4891049ffd",
+              494055361,
+              "sha256:39cc8fc2c0978a6a5f0d03d75fff4afc166f4c266d2b7613187fea65fb9298c9"
+            ],
+            "v1.3.1": [
+              "3c3ed900f972b733893880f0825cdcb0a9e64296",
+              "da6a1a05655fe51ecf7f8668c41f61f2363c3d4b",
+              494211478,
+              "sha256:d77f31e093a5dd3d2f8595ec5878d595334eec645fb746dddc049139da9c77f4"
+            ],
+            "v1.3.2": [
+              "50d2f385c1bf50c9e5b383f4ddbfc11ed47132d3",
+              "2ed992cc9af0e94eabe24264334525a305426273",
+              494381549,
+              "sha256:1bdfd3cef6aeec59315569349ab9f24a3d7864743bf66292a059ba68b42c7e0c"
+            ],
+            "v1.3.3": [
+              "242723d9503692f662143cb2cc29d88b9cf1cb66",
+              "50a722732943ebcfcad2f0af928de80a545574c1",
+              495802782,
+              "sha256:5716eefacd1b5cd54f5070ce00699115009f6c16354ecb4e15d1b951b609a538"
+            ],
+            "v1.3.4": [
+              "dc3b534e8d11c29aaa71917689ad9379c28224b6",
+              "1fe4c5414d9e9d02e1b631c3b443f9b0b74537f2",
+              495855206,
+              "sha256:b398d6c34c4e366d0b01afe41f71aa8b942a2df0d1d20296459567906866ace4"
+            ]
+          }
+          import json, os, time, urllib.request, urllib.error
+          repo = 'fevzi882/Pitlane-UG2'
+          root = 'https://api.github.com/repos/' + repo + '/'
+          def api(path, body=None, method=None):
+              url = 'https://api.github.com/graphql' if path == 'graphql' else root + path
+              req = urllib.request.Request(url, data=None if body is None else json.dumps(body).encode(), method=method,
+                  headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'], 'Content-Type':'application/json',
+                           'Accept':'application/vnd.github+json', 'User-Agent':'Pitlane-release-verification'})
+              try:
+                  with urllib.request.urlopen(req, timeout=35) as res:
+                      return json.loads(res.read() or b'null')
+              except urllib.error.HTTPError as e:
+                  print(path, e.code, e.read().decode()[:600],flush=True)
+                  raise
+          def check(ok, why):
+              if not ok: raise RuntimeError(why)
+          def ref(tag):
+              return api('git/ref/tags/'+tag)['object']['sha']
+          def assets(tag):
+              r=api('releases/tags/'+tag)
+              check(r['id']==expected[tag][2] and not r['immutable'] and not r['prerelease'] and not r['draft'],tag)
+              files={a['id']:(a['name'],a['digest']) for a in r['assets']}
+              check([h for n,h in files.values() if n.endswith('.apk')]==[expected[tag][3]],'APK mismatch '+tag)
+              return files
+          def verify(sha,old,tree):
+              for i in range(4):
+                  c=api('git/commits/'+sha)
+                  check(c['tree']['sha']==tree and [p['sha'] for p in c['parents']]==[old], 'Content mismatch')
+                  v=c['verification']
+                  if v['verified'] and v['reason']=='valid': return True
+                  if v['reason']=='unsigned': return False
+                  print(v['reason'])
+                  time.sleep(2)
+              return False
+          def sign(tag,old,tree):
+              msg='Verify Pitlane UG2 '+tag+' release snapshot'
+              c=api('git/commits',{'message':msg,'tree':tree,'parents':[old]})
+              if verify(c['sha'],old,tree): return c['sha']
+              branch='release-verification-'+os.environ['GITHUB_RUN_ID']+'-'+tag
+              api('git/refs',{'ref':'refs/heads/'+branch,'sha':old})
+              try:
+                  data={'branch':{'repositoryNameWithOwner':repo,'branchName':branch},'expectedHeadOid':old,'message':{'headline':msg}}
+                  query='mutation($input:CreateCommitOnBranchInput!){createCommitOnBranch(input:$input){commit{oid}}}'
+                  result=api('graphql',{'query':query,'variables':{'input':data}})
+                  if result.get('errors'):
+                      print(result['errors'])
+                      check(api('git/ref/heads/'+branch)['object']['sha']==old,'Unexpected branch change')
+                      readme=api('contents/README.md?ref='+old)
+                      data['fileChanges']={'additions':[{'path':'README.md','contents':''.join(readme['content'].split())}]}
+                      result=api('graphql',{'query':query,'variables':{'input':data}})
+                  check(not result.get('errors'),str(result.get('errors')))
+                  sha=result['data']['createCommitOnBranch']['commit']['oid']
+                  check(verify(sha,old,tree), 'Signature missing')
+                  return sha
+              finally:
+                  api('git/refs/heads/'+branch,method='DELETE')
+          before={}; ready={}
+          for tag,(old,tree,_,_) in expected.items():
+              before[tag]=assets(tag)
+              current=ref(tag)
+              if current!=old:
+                  check(verify(current,old,tree),'Unexpected tag target '+tag)
+                  continue
+              ready[tag]=sign(tag,old,tree)
+              print('Verified',tag,ready[tag],flush=True)
+          for tag,sha in ready.items():
+              old,tree,_,_=expected[tag]
+              check(ref(tag)==old and assets(tag)==before[tag] and verify(sha,old,tree),'Concurrent change')
+              api('git/refs/tags/'+tag,{'sha':sha,'force':False},'PATCH')
+              check(ref(tag)==sha and assets(tag)==before[tag],tag)
+              print('Updated',tag,sha,flush=True)
